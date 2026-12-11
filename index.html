@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажёр: Платёжное поручение 2026</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* Вкладки кейсов */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 12px;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      text-align: left;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tab-btn:hover { border-color: #3b82f6; }
+    .tab-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .tab-btn.done {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+    .tab-status { font-size: 15px; }
+
+    /* Карточка условия задачи */
+    .scenario-box {
+      background: #fff;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .scenario-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+    .scenario-text {
+      margin: 0;
+      color: #374151;
+    }
+
+    /* Бланк платежки 0401060 */
+    .order-wrapper {
+      overflow-x: auto;
+      padding: 4px;
+    }
+    .order-sheet {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid #1f2937;
+      border-radius: 6px;
+      padding: 14px;
+      min-width: 680px;
+      transition: all 0.35s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .order-sheet.success-glow {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28), 0 8px 24px rgba(22, 163, 74, 0.2);
+    }
+
+    /* Штамп ИСПОЛНЕНО */
+    .stamp {
+      display: none;
+      position: absolute;
+      top: 16px;
+      right: 90px;
+      border: 3px solid #16a34a;
+      color: #15803d;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 6px;
+      transform: rotate(-8deg);
+      background: rgba(240, 253, 244, 0.92);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .order-sheet.success-glow .stamp { display: block; }
+
+    /* Шапка формы */
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .order-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .order-title {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+    }
+    .mini-field {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .mini-val {
+      border-bottom: 1px solid #111;
+      padding: 1px 10px;
+      font-weight: 600;
+      min-width: 75px;
+      text-align: center;
+    }
+    .mini-label {
+      font-size: 10px;
+      color: #6b7280;
+    }
+    .top-right-boxes {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .form-code {
+      border: 1px solid #111;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .box-101 {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .box-101-label {
+      font-size: 10px;
+      color: #4b5563;
+      text-align: right;
+    }
+
+    /* Таблица бланка */
+    .pp-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .pp-table td {
+      border: 1px solid #374151;
+      padding: 5px 7px;
+      vertical-align: top;
+      word-wrap: break-word;
+    }
+    .cell-label {
+      font-size: 10px;
+      color: #6b7280;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .cell-val {
+      font-weight: 600;
+      color: #111827;
+      font-size: 12px;
+    }
+
+    /* Выпадающие поля (интерактив) */
+    select.pp-select {
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 2px solid #60a5fa;
+      border-radius: 5px;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s;
+    }
+    select.pp-select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    select.pp-select.is-valid {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    select.pp-select.is-invalid {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    .field-tag {
+      display: inline-block;
+      background: #2563eb;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Бюджетная строка 104-110 */
+    .budget-row td {
+      text-align: center;
+      padding: 4px;
+    }
+
+    /* Кнопки управления */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-check {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-check:hover { background: #1d4ed8; }
+    .btn-reset {
+      background: #e5e7eb;
+      color: #374151;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #d1d5db; }
+
+    /* Блок обратной связи */
+    .feedback {
+      margin-top: 12px;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: none;
+    }
+    .feedback.error {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .feedback.success {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+    .feedback ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+    .feedback li { margin-bottom: 4px; }
+
+    /* Финальный баннер с кодовым словом для Stepik */
+    .stepik-victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.25);
+    }
+    .stepik-victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 16px;
+      background: #fff;
+      color: #15803d;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      border-radius: 6px;
+      user-select: all;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Вкладки 3 кейсов -->
+    <div class="tabs" id="tabs"></div>
+
+    <!-- Условие текущего кейса -->
+    <div class="scenario-box">
+      <div class="scenario-title" id="sc-title"></div>
+      <p class="scenario-text" id="sc-text"></p>
+    </div>
+
+    <!-- Бланк платежного поручения -->
+    <div class="order-wrapper">
+      <div class="order-sheet" id="order-sheet">
+        <div class="stamp">ИСПОЛНЕНО ✓</div>
+
+        <div class="order-top">
+          <div class="order-title-row">
+            <span class="order-title">ПЛАТЕЖНОЕ ПОРУЧЕНИЕ № <span id="f-num"></span></span>
+            <div class="mini-field">
+              <span class="mini-val" id="f-date"></span>
+              <span class="mini-label">Дата</span>
+            </div>
+            <div class="mini-field">
+              <span class="mini-val">электронно</span>
+              <span class="mini-label">Вид платежа</span>
+            </div>
+          </div>
+
+          <div class="top-right-boxes">
+            <div class="form-code">0401060</div>
+            <div class="box-101">
+              <span class="box-101-label"><span class="field-tag">101</span>Статус</span>
+              <div style="width: 90px;" id="slot-101"></div>
+            </div>
+          </div>
+        </div>
+
+        <table class="pp-table">
+          <!-- Сумма прописью -->
+          <tr>
+            <td colspan="4">
+              <span class="cell-label">Сумма прописью</span>
+              <span class="cell-val" id="f-sum-words"></span>
+            </td>
+          </tr>
+
+          <!-- Плательщик + Сумма -->
+          <tr>
+            <td style="width:26%;">
+              <span class="cell-label">ИНН (60)</span>
+              <span class="cell-val" id="f-payer-inn"></span>
+            </td>
+            <td style="width:24%;">
+              <span class="cell-label"><span class="field-tag">102</span>КПП плательщика</span>
+              <div id="slot-payer-kpp"></div>
+            </td>
+            <td style="width:14%;">
+              <span class="cell-label"><span class="field-tag">7</span>Сумма</span>
+            </td>
+            <td style="width:36%;" id="slot-sum"></td>
+          </tr>
+
+          <tr>
+            <td colspan="2" rowspan="2">
+              <span class="cell-label">Плательщик (8)</span>
+              <span class="cell-val" id="f-payer-name"></span>
+            </td>
+            <td><span class="cell-label">Сч. № (9)</span></td>
+            <td><span class="cell-val" id="f-payer-acc"></span></td>
+          </tr>
+          <tr>
+            <td><span class="cell-label">БИК (11)</span></td>
+            <td><span class="cell-val">044525225</span></td>
+          </tr>
+
+          <tr>
+            <td colspan="2">
+              <span class="cell-label">Банк плательщика (10)</span>
+              <span class="cell-val">ПАО «Пример-Банк», г. Москва</span>
+            </td>
+            <td><span class="cell-label">Сч. № (12)</span></td>
+            <td><span class="cell-val">30101810400000000225</span></td>
+          </tr>
+
+          <!-- Банк получателя -->
+          <tr>
+            <td colspan="2" rowspan="2">
+              <span class="cell-label">Банк получателя (13)</span>
+              <span class="cell-val" id="f-rec-bank"></span>
+            </td>
+            <td><span class="cell-label">БИК (14)</span></td>
+            <td><span class="cell-val" id="f-rec-bik"></span></td>
+          </tr>
+          <tr>
+            <td><span class="cell-label">Сч. № (15)</span></td>
+            <td><span class="cell-val" id="f-rec-corr"></span></td>
+          </tr>
+
+          <!-- Получатель + Счет 17 -->
+          <tr>
+            <td>
+              <span class="cell-label">ИНН получателя (61)</span>
+              <span class="cell-val" id="f-rec-inn"></span>
+            </td>
+            <td>
+              <span class="cell-label">КПП получателя (103)</span>
+              <span class="cell-val" id="f-rec-kpp"></span>
+            </td>
+            <td><span class="cell-label"><span class="field-tag">17</span>Сч. №</span></td>
+            <td id="slot-rec-acc"></td>
+          </tr>
+
+          <!-- Получатель + Поля 20, 21 -->
+          <tr>
+            <td colspan="2" rowspan="2">
+              <span class="cell-label"><span class="field-tag">16</span>Получатель</span>
+              <div id="slot-rec-name"></div>
+            </td>
+            <td>
+              <span class="cell-label">Вид оп.</span>
+              <span class="cell-val">01</span>
+            </td>
+            <td>
+              <span class="cell-label"><span class="field-tag">21</span>Очер. плат.</span>
+              <div id="slot-priority"></div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span class="cell-label"><span class="field-tag">20</span>Наз. пл. (Код)</span>
+              <div id="slot-code20"></div>
+            </td>
+            <td>
+              <span class="cell-label">Код (УИН, 22)</span>
+              <span class="cell-val">0</span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Бюджетная строка 104–110 -->
+        <table class="pp-table budget-row" style="margin-top:-1px;">
+          <tr>
+            <td style="width:36%;">
+              <span class="cell-label"><span class="field-tag">104</span>КБК</span>
+              <div id="slot-kbk"></div>
+            </td>
+            <td style="width:18%;">
+              <span class="cell-label"><span class="field-tag">105</span>ОКТМО</span>
+              <div id="slot-oktmo"></div>
+            </td>
+            <td style="width:9%;">
+              <span class="cell-label">106</span>
+              <span class="cell-val" id="f-106"></span>
+            </td>
+            <td style="width:14%;">
+              <span class="cell-label"><span class="field-tag">107</span>Период</span>
+              <div id="slot-107"></div>
+            </td>
+            <td style="width:8%;">
+              <span class="cell-label">108</span>
+              <span class="cell-val" id="f-108"></span>
+            </td>
+            <td style="width:8%;">
+              <span class="cell-label">109</span>
+              <span class="cell-val" id="f-109"></span>
+            </td>
+            <td style="width:7%;">
+              <span class="cell-label">110</span>
+              <span class="cell-val"></span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Назначение платежа (Поле 24) -->
+        <table class="pp-table" style="margin-top:-1px;">
+          <tr>
+            <td>
+              <span class="cell-label"><span class="field-tag">24</span>Назначение платежа (до 210 символов)</span>
+              <div id="slot-purpose"></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="controls">
+      <button class="btn-check" id="btn-check">Проверить платёжку</button>
+      <button class="btn-reset" id="btn-reset">Сбросить поля</button>
+      <span id="progress-text" style="margin-left:auto; font-weight:600; color:#4b5563;"></span>
+    </div>
+
+    <!-- Сообщение об ошибках / успехе -->
+    <div class="feedback" id="feedback"></div>
+
+    <!-- Финальное кодовое слово для Stepik -->
+    <div class="stepik-victory" id="stepik-victory">
+      <div style="font-size:16px; font-weight:700;">🏆 Отлично! Вы безошибочно заполнили все 3 платёжных поручения!</div>
+      <div style="margin-top:4px; font-size:13px;">Скопируйте это кодовое слово и вставьте в поле ответа Stepik ниже, чтобы получить баллы и открыть следующий урок:</div>
+      <div class="secret-code">ПЛАТЕЖКА-2026</div>
+    </div>
+  </div>
+
+  <script>
+    const CASES = [
+      {
+        id: "supplier",
+        tabTitle: "Кейс 1: Поставщик (НДС 22%)",
+        title: "Кейс 1. Оплата поставщику за товар (ОСНО, ставка НДС 22% с 2026 года)",
+        text: "15.05.2026 ООО «Вектор» оплачивает поставщику ООО «СтройСнаб» 122 000 руб. (в т.ч. НДС 22% — 22 000 руб.) за партию кирпича по договору № 14 от 10.05.2026 и счету № 88 от 12.05.2026. Внимание: проверьте счет получателя, чтобы не нарваться на 115-ФЗ!",
+        staticData: {
+          num: "145",
+          date: "15.05.2026",
+          sumWords: "Сто двадцать две тысячи рублей 00 копеек",
+          payerInn: "7701234567",
+          payerKpp: "770101001",
+          payerName: "ООО «Вектор»",
+          payerAcc: "40702810100000077701",
+          sum: "122 000-00",
+          recBank: "АО «Деловой Банк», г. Москва",
+          recBik: "044525999",
+          recCorr: "30101810900000000999",
+          recInn: "7708998877",
+          recKpp: "770801001",
+          recName: "ООО «СтройСнаб»",
+          f106: "",
+          f107: "",
+          f108: "",
+          f109: "",
+          oktmo: ""
+        },
+        fields: {
+          "slot-101": {
+            label: "Поле 101 (Статус)",
+            correct: "empty",
+            options: [
+              { v: "", t: "— выберите —" },
+              { v: "empty", t: "(не заполняется)" },
+              { v: "01", t: "01" },
+              { v: "02", t: "02" }
+            ],
+            hint: "Поле 101 заполняется ТОЛЬКО для платежей в бюджет (налоги, взносы, пошлины). При оплате поставщику оставляем пустым."
+          },
+          "slot-rec-acc": {
+            label: "Поле 17 (Счет получателя)",
+            correct: "40702",
+            options: [
+              { v: "", t: "— выберите счет —" },
+              { v: "40702", t: "40702810500000012345" },
+              { v: "40817", t: "40817810500000012345" },
+              { v: "30101", t: "30101810900000000999" }
+            ],
+            hint: "Счет коммерческого ООО начинается на 40702! 40817 — это личная карта физлица (риск 115-ФЗ!), а 30101 — корреспондентский счет банка."
+          },
+          "slot-priority": {
+            label: "Поле 21 (Очередность)",
+            correct: "5",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "1", t: "1" },
+              { v: "3", t: "3" },
+              { v: "5", t: "5" }
+            ],
+            hint: "Обычные платежи контрагентам (товары, работы, услуги) всегда идут по 5-й очереди (ст. 855 ГК РФ)."
+          },
+          "slot-code20": {
+            label: "Поле 20 (Код дохода)",
+            correct: "empty",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "empty", t: "(пусто)" },
+              { v: "1", t: "1" },
+              { v: "2", t: "2" }
+            ],
+            hint: "Поле 20 (код вида дохода) заполняется только при выплатах физическим лицам. Для ООО оставляем пустым."
+          },
+          "slot-kbk": {
+            label: "Поле 104 (КБК)",
+            correct: "empty",
+            options: [
+              { v: "", t: "— выберите —" },
+              { v: "empty", t: "(не заполняется)" },
+              { v: "enp", t: "18201061201010000510" }
+            ],
+            hint: "КБК указывают только в бюджетных платежах. Для оплаты коммерческому поставщику поле 104 пустое."
+          },
+          "slot-purpose": {
+            label: "Поле 24 (Назначение платежа)",
+            correct: "ok",
+            options: [
+              { v: "", t: "— выберите формулировку назначения —" },
+              { v: "bad1", t: "Перевод средств за товары" },
+              { v: "bad2", t: "Оплата за кирпич по дог. № 14 от 10.05.2026. В т.ч. НДС 20% — 20 333,33 руб." },
+              { v: "ok", t: "Оплата за кирпич по дог. № 14 от 10.05.2026, сч. № 88 от 12.05.2026. В т.ч. НДС 22% — 22 000,00 руб." },
+              { v: "bad3", t: "Оплата по договору № 14 от 10.05.2026. Без НДС" }
+            ],
+            hint: "Нужна конкретика (что купили, номер договора и счета — против 115-ФЗ) и актуальная с 2026 года ставка НДС 22% (22 000 руб.)."
+          }
+        }
+      },
+      {
+        id: "salary",
+        tabTitle: "Кейс 2: Зарплата должнику",
+        title: "Кейс 2. Выплата зарплаты сотруднику, с которого удержаны алименты (штрафы с 01.09.2026!)",
+        text: "05.10.2026 ООО «Вектор» перечисляет зарплату за сентябрь сотруднику Иванову А.П. на его личный счет. Начислено к выдаче 60 000 руб., но по исполнительному листу уже удержаны алименты 15 000 руб. (их отправляем отдельной платежкой). Заполните платежку для самого Иванова без риска штрафа до 100 000 руб.!",
+        staticData: {
+          num: "218",
+          date: "05.10.2026",
+          sumWords: "Выберите сумму в поле 7 →",
+          payerInn: "7701234567",
+          payerKpp: "770101001",
+          payerName: "ООО «Вектор»",
+          payerAcc: "40702810100000077701",
+          recBank: "ПАО «Пример-Банк», г. Москва",
+          recBik: "044525225",
+          recCorr: "30101810400000000225",
+          recInn: "772011223344",
+          recKpp: "0",
+          recName: "Иванов Алексей Петрович",
+          kbk: "",
+          oktmo: "",
+          f106: "",
+          f107: "",
+          f108: "",
+          f109: ""
+        },
+        dynamicSumWords: {
+          "": "Выберите сумму в поле 7 →",
+          "45000": "Сорок пять тысяч рублей 00 копеек",
+          "60000": "Шестьдесят тысяч рублей 00 копеек",
+          "15000": "Пятнадцать тысяч рублей 00 копеек"
+        },
+        fields: {
+          "slot-101": {
+            label: "Поле 101 (Статус)",
+            correct: "empty",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "empty", t: "(пусто)" },
+              { v: "01", t: "01" },
+              { v: "13", t: "13" }
+            ],
+            hint: "При выплате зарплаты физлицу поле 101 не заполняется."
+          },
+          "slot-sum": {
+            label: "Поле 7 (Сумма)",
+            correct: "45000",
+            options: [
+              { v: "", t: "— выберите сумму —" },
+              { v: "60000", t: "60 000-00" },
+              { v: "45000", t: "45 000-00" },
+              { v: "15000", t: "15 000-00" }
+            ],
+            hint: "Сотруднику перечисляем остаток после удержания алиментов: 60 000 − 15 000 = 45 000 руб."
+          },
+          "slot-rec-acc": {
+            label: "Поле 17 (Счет получателя)",
+            correct: "40817",
+            options: [
+              { v: "", t: "— выберите счет —" },
+              { v: "40817", t: "40817810900000055432" },
+              { v: "40702", t: "40702810900000055432" }
+            ],
+            hint: "Личные счета граждан-резидентов начинаются на 40817 (а 40702 — это счет организации)."
+          },
+          "slot-priority": {
+            label: "Поле 21 (Очередность)",
+            correct: "3",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "1", t: "1" },
+              { v: "3", t: "3" },
+              { v: "5", t: "5" }
+            ],
+            hint: "Обычная зарплата сотруднику по трудовому договору — это 3-я очередь! (1-я очередь — для самой платежки на алименты)."
+          },
+          "slot-code20": {
+            label: "Поле 20 (Код вида дохода)",
+            correct: "1",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "1", t: "1" },
+              { v: "2", t: "2" },
+              { v: "empty", t: "(пусто)" }
+            ],
+            hint: "Для зарплаты ставим код «1» (доход, с которого возможно взыскание). Код «2» — для защищенных выплат (алименты, суточные)."
+          },
+          "slot-purpose": {
+            label: "Поле 24 (Назначение платежа)",
+            correct: "ok",
+            options: [
+              { v: "", t: "— выберите формулировку назначения —" },
+              { v: "bad1", t: "Заработная плата за сентябрь 2026 г." },
+              { v: "bad2", t: "Заработная плата за сентябрь 2026 г. (удержаны алименты 15 000 руб.)" },
+              { v: "ok", t: "Заработная плата за сентябрь 2026 г. //ВЗС//15000-00//" },
+              { v: "bad3", t: "Зарплата и командировочные суточные за сентябрь //ВЗС//15000-00//" }
+            ],
+            hint: "Удержанную сумму по исполнительному листу нужно указывать строго в формате //ВЗС//15000-00// (с 01.09.2026 за ошибку штраф до 100 000 руб.!), и нельзя смешивать зарплату с суточными."
+          }
+        }
+      },
+      {
+        id: "enp",
+        tabTitle: "Кейс 3: Налоги ЕНП (Приказ 58н)",
+        title: "Кейс 3. Пополнение Единого налогового счета (новые правила с 1 апреля 2026 года!)",
+        text: "26.05.2026 ООО «Вектор» (ИНН 7701234567, КПП 770101001) добровольно перечисляет 250 000 руб. на ЕНС для уплаты НДС и НДФЛ. Будьте предельно внимательны: с 1 апреля 2026 года действует новый Приказ Минфина № 58н (изменились правила для КПП, ОКТМО и назначения платежа!).",
+        staticData: {
+          num: "309",
+          date: "26.05.2026",
+          sumWords: "Двести пятьдесят тысяч рублей 00 копеек",
+          payerInn: "7701234567",
+          payerName: "ООО «Вектор»",
+          payerAcc: "40702810100000077701",
+          sum: "250 000-00",
+          recBank: "ОТДЕЛЕНИЕ ТУЛА БАНКА РОССИИ//УФК по Тульской области, г. Тула",
+          recBik: "017003983",
+          recCorr: "40102810445370000059",
+          recInn: "7727406020",
+          recKpp: "770801001",
+          recAcc: "03100643000000018500",
+          code20: "",
+          f106: "0",
+          f108: "0",
+          f109: "0"
+        },
+        fields: {
+          "slot-101": {
+            label: "Поле 101 (Статус)",
+            correct: "01",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "01", t: "01" },
+              { v: "02", t: "02" },
+              { v: "04", t: "04" }
+            ],
+            hint: "Для пополнения ЕНС организацией всегда ставим статус «01». (Статус 02 отменили, а 04 с 01.04.2026 — для исполнителей решений налогового органа)."
+          },
+          "slot-payer-kpp": {
+            label: "Поле 102 (КПП плательщика)",
+            correct: "0",
+            options: [
+              { v: "", t: "— выберите —" },
+              { v: "0", t: "0" },
+              { v: "770101001", t: "770101001" }
+            ],
+            hint: "Новинка с 1 апреля 2026 (Приказ Минфина № 58н)! Для уплаты ЕНП в КПП плательщика указывается строго «0»."
+          },
+          "slot-rec-name": {
+            label: "Поле 16 (Получатель)",
+            correct: "fns",
+            options: [
+              { v: "", t: "— выберите получателя —" },
+              { v: "fns", t: "Казначейство России (ФНС России)" },
+              { v: "ifns1", t: "УФК по г. Москве (ИФНС России № 1)" },
+              { v: "sfr", t: "ОСФР по г. Москве и Московской области" }
+            ],
+            hint: "Для всех платежей на ЕНС получатель единый по всей России — «Казначейство России (ФНС России)»."
+          },
+          "slot-priority": {
+            label: "Поле 21 (Очередность)",
+            correct: "5",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "3", t: "3" },
+              { v: "5", t: "5" }
+            ],
+            hint: "При добровольной уплате налогов ставим 5-ю очередь (3-я очередь используется только при принудительном списании по инкассо ФНС)."
+          },
+          "slot-kbk": {
+            label: "Поле 104 (КБК)",
+            correct: "enp",
+            options: [
+              { v: "", t: "— выберите КБК —" },
+              { v: "enp", t: "18201061201010000510" },
+              { v: "ndfl", t: "18210102010011000110" },
+              { v: "nds", t: "18210301000011000110" }
+            ],
+            hint: "В платежке ставим единый технический КБК ЕНП (18201061201010000510), а конкретные КБК налогов укажем в Уведомлении и декларации."
+          },
+          "slot-oktmo": {
+            label: "Поле 105 (ОКТМО)",
+            correct: "0",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "0", t: "0" },
+              { v: "45375000", t: "45375000" }
+            ],
+            hint: "По новому Приказу Минфина № 58н с 1 апреля 2026 года при уплате ЕНП в поле ОКТМО ставим строго «0»."
+          },
+          "slot-107": {
+            label: "Поле 107 (Период)",
+            correct: "0",
+            options: [
+              { v: "", t: "— выб. —" },
+              { v: "0", t: "0" },
+              { v: "ms", t: "МС.05.2026" }
+            ],
+            hint: "В платежке ЕНП налоговый период не указывается — ставим «0»."
+          },
+          "slot-purpose": {
+            label: "Поле 24 (Назначение платежа)",
+            correct: "enp",
+            options: [
+              { v: "", t: "— выберите назначение —" },
+              { v: "enp", t: "ЕНП" },
+              { v: "detail", t: "Уплата НДС 22% и НДФЛ 13% за май 2026 г." },
+              { v: "empty", t: "Оплата налогов в бюджет без НДС" }
+            ],
+            hint: "По новому Приказу Минфина № 58н с 1 апреля 2026 года для уплаты ЕНП в назначении платежа указывается кратко «ЕНП»."
+          }
+        }
+      }
+    ];
+
+    let currentIdx = 0;
+    const solvedCases = new Set();
+    const savedAnswers = [{}, {}, {}];
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+      CASES.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (idx === currentIdx ? " active" : "") + (solvedCases.has(c.id) ? " done" : "");
+        btn.innerHTML = `<span>${c.tabTitle}</span><span class="tab-status">${solvedCases.has(c.id) ? "✅" : "📝"}</span>`;
+        btn.onclick = () => {
+          currentIdx = idx;
+          renderCase();
+        };
+        tabsEl.appendChild(btn);
+      });
+      document.getElementById("progress-text").textContent = `Выполнено кейсов: ${solvedCases.size} из ${CASES.length}`;
+      const victoryEl = document.getElementById("stepik-victory");
+      if (solvedCases.size === CASES.length) {
+        victoryEl.classList.add("show");
+      } else {
+        victoryEl.classList.remove("show");
+      }
+    }
+
+    function setSlot(slotId, staticVal, fieldConfig) {
+      const el = document.getElementById(slotId);
+      el.innerHTML = "";
+      if (fieldConfig) {
+        const sel = document.createElement("select");
+        sel.className = "pp-select";
+        sel.dataset.slot = slotId;
+        fieldConfig.options.forEach(opt => {
+          const o = document.createElement("option");
+          o.value = opt.v;
+          o.textContent = opt.t;
+          sel.appendChild(o);
+        });
+        const prev = savedAnswers[currentIdx][slotId];
+        if (prev !== undefined) sel.value = prev;
+
+        sel.onchange = () => {
+          savedAnswers[currentIdx][slotId] = sel.value;
+          sel.classList.remove("is-valid", "is-invalid");
+          document.getElementById("order-sheet").classList.remove("success-glow");
+          document.getElementById("feedback").className = "feedback";
+          const curCase = CASES[currentIdx];
+          if (slotId === "slot-sum" && curCase.dynamicSumWords) {
+            document.getElementById("f-sum-words").textContent = curCase.dynamicSumWords[sel.value] || "";
+          }
+        };
+        el.appendChild(sel);
+      } else {
+        el.innerHTML = `<span class="cell-val">${staticVal || ""}</span>`;
+      }
+    }
+
+    function renderCase() {
+      const c = CASES[currentIdx];
+      const s = c.staticData;
+
+      document.getElementById("sc-title").textContent = c.title;
+      document.getElementById("sc-text").textContent = c.text;
+      document.getElementById("f-num").textContent = s.num;
+      document.getElementById("f-date").textContent = s.date;
+      document.getElementById("f-payer-inn").textContent = s.payerInn;
+      document.getElementById("f-payer-name").textContent = s.payerName;
+      document.getElementById("f-payer-acc").textContent = s.payerAcc;
+      document.getElementById("f-rec-bank").textContent = s.recBank;
+      document.getElementById("f-rec-bik").textContent = s.recBik;
+      document.getElementById("f-rec-corr").textContent = s.recCorr;
+      document.getElementById("f-rec-inn").textContent = s.recInn;
+      document.getElementById("f-rec-kpp").textContent = s.recKpp;
+      document.getElementById("f-106").textContent = s.f106;
+      document.getElementById("f-108").textContent = s.f108;
+      document.getElementById("f-109").textContent = s.f109;
+
+      // Сумма прописью (статическая или динамическая)
+      if (c.dynamicSumWords) {
+        const chosenSum = savedAnswers[currentIdx]["slot-sum"] || "";
+        document.getElementById("f-sum-words").textContent = c.dynamicSumWords[chosenSum] || s.sumWords;
+      } else {
+        document.getElementById("f-sum-words").textContent = s.sumWords;
+      }
+
+      setSlot("slot-101", "", c.fields["slot-101"]);
+      setSlot("slot-payer-kpp", s.payerKpp, c.fields["slot-payer-kpp"]);
+      setSlot("slot-sum", s.sum, c.fields["slot-sum"]);
+      setSlot("slot-rec-acc", s.recAcc, c.fields["slot-rec-acc"]);
+      setSlot("slot-rec-name", s.recName, c.fields["slot-rec-name"]);
+      setSlot("slot-priority", "", c.fields["slot-priority"]);
+      setSlot("slot-code20", s.code20, c.fields["slot-code20"]);
+      setSlot("slot-kbk", s.kbk, c.fields["slot-kbk"]);
+      setSlot("slot-oktmo", s.oktmo, c.fields["slot-oktmo"]);
+      setSlot("slot-107", s.f107, c.fields["slot-107"]);
+      setSlot("slot-purpose", "", c.fields["slot-purpose"]);
+
+      const sheet = document.getElementById("order-sheet");
+      const fb = document.getElementById("feedback");
+      sheet.classList.remove("success-glow");
+      fb.className = "feedback";
+      fb.innerHTML = "";
+
+      // Если кейс уже решен ранее — подсвечиваем сразу
+      if (solvedCases.has(c.id)) {
+        checkCurrent(true);
+      }
+      renderTabs();
+    }
+
+    function checkCurrent(silent = false) {
+      const c = CASES[currentIdx];
+      const errors = [];
+      let allCorrect = true;
+
+      Object.entries(c.fields).forEach(([slotId, cfg]) => {
+        const sel = document.querySelector(`select[data-slot="${slotId}"]`);
+        if (!sel) return;
+        sel.classList.remove("is-valid", "is-invalid");
+        if (sel.value === cfg.correct) {
+          sel.classList.add("is-valid");
+        } else {
+          allCorrect = false;
+          sel.classList.add("is-invalid");
+          errors.push(`<li><strong>${cfg.label}:</strong> ${cfg.hint}</li>`);
+        }
+      });
+
+      const sheet = document.getElementById("order-sheet");
+      const fb = document.getElementById("feedback");
+
+      if (allCorrect) {
+        solvedCases.add(c.id);
+        sheet.classList.add("success-glow");
+        fb.className = "feedback success";
+        const nextHint = solvedCases.size < CASES.length
+          ? " Переходите к следующей вкладке сверху, чтобы завершить тренажёр и получить кодовое слово!"
+          : " Все кейсы пройдены! Забирайте кодовое слово ниже!";
+        fb.innerHTML = `<strong>✅ Идеально! Банк принял платёжку без единого вопроса!</strong>${nextHint}`;
+      } else {
+        solvedCases.delete(c.id);
+        sheet.classList.remove("success-glow");
+        if (!silent) {
+          fb.className = "feedback error";
+          fb.innerHTML = `<strong>❌ Банк вернул платёжку с ошибками. Давайте поправим:</strong><ul>${errors.join("")}</ul>`;
+        }
+      }
+      renderTabs();
+    }
+
+    document.getElementById("btn-check").onclick = () => checkCurrent(false);
+    document.getElementById("btn-reset").onclick = () => {
+      savedAnswers[currentIdx] = {};
+      solvedCases.delete(CASES[currentIdx].id);
+      renderCase();
+    };
+
+    renderCase();
+  </script>
+</body>
+</html>
