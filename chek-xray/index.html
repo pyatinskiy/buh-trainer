@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Рентген кассового чека 2026</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Вкладки чеков */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: #3b82f6; }
+    .tab-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .tab-btn.done {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    /* Контекст кейса */
+    .context-bar {
+      background: #fff;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      color: #334155;
+    }
+    .context-bar strong { color: #0f172a; }
+
+    /* Двухколоночная сетка: Чек + Инспектор */
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* Реалистичный бумажный чек */
+    .receipt-shell {
+      position: relative;
+      background: #fffdf7;
+      padding: 18px 14px 20px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      color: #111827;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      border-left: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      transition: all 0.35s ease;
+    }
+    /* Зубчатый край бумаги сверху и снизу */
+    .receipt-shell::before,
+    .receipt-shell::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background-size: 16px 8px;
+    }
+    .receipt-shell::before {
+      top: -8px;
+      background-image: linear-gradient(135deg, transparent 50%, #fffdf7 50%),
+                        linear-gradient(225deg, transparent 50%, #fffdf7 50%);
+    }
+    .receipt-shell::after {
+      bottom: -8px;
+      background-image: linear-gradient(315deg, transparent 50%, #fffdf7 50%),
+                        linear-gradient(45deg, transparent 50%, #fffdf7 50%);
+    }
+    .receipt-shell.complete-glow {
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3), 0 10px 26px rgba(22, 163, 74, 0.22);
+    }
+    .receipt-shell.complete-glow::before {
+      background-image: linear-gradient(135deg, transparent 50%, #f0fdf4 50%),
+                        linear-gradient(225deg, transparent 50%, #f0fdf4 50%);
+    }
+    .receipt-shell.complete-glow::after {
+      background-image: linear-gradient(315deg, transparent 50%, #f0fdf4 50%),
+                        linear-gradient(45deg, transparent 50%, #f0fdf4 50%);
+    }
+
+    /* Штамп на чеке */
+    .receipt-stamp {
+      display: none;
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      border: 3px solid #16a34a;
+      background: rgba(240, 253, 244, 0.94);
+      color: #15803d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      pointer-events: none;
+      z-index: 10;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .receipt-shell.complete-glow .receipt-stamp { display: block; }
+
+    .r-divider {
+      border-top: 1px dashed #94a3b8;
+      margin: 6px 0;
+    }
+
+    /* Кликабельная строка чека */
+    .r-line {
+      padding: 4px 6px;
+      margin: 2px -6px;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .r-line:hover {
+      background: rgba(37, 99, 235, 0.09);
+      border-color: #60a5fa;
+    }
+    .r-line.selected {
+      background: #fef9c3;
+      border-color: #eab308;
+    }
+    .r-line.ok-flash {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+    .r-line.solved {
+      background: #dcfce7;
+      border-color: #16a34a;
+    }
+    .r-center { text-align: center; font-weight: 700; }
+    .r-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .r-bold { font-weight: 700; }
+    .solved-badge {
+      display: inline-block;
+      background: #16a34a;
+      color: #fff;
+      font-family: -apple-system, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* Блок QR-кода */
+    .qr-broken {
+      margin: 6px auto 2px;
+      width: 115px;
+      height: 70px;
+      border: 2px dashed #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 10px;
+      color: #6b7280;
+      background: repeating-linear-gradient(
+        45deg,
+        #f3f4f6,
+        #f3f4f6 6px,
+        #e5e7eb 6px,
+        #e5e7eb 12px
+      );
+      padding: 4px;
+    }
+    .qr-good {
+      margin: 6px auto 2px;
+      text-align: center;
+    }
+
+    /* Правая панель — Инспектор */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .counter-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .counter-pill {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .counter-pill.all-found {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    /* Карточка диагностики */
+    .diag-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+      border: 1px solid #e2e8f0;
+    }
+    .diag-card.is-clean {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+    .diag-card.is-suspect {
+      border-color: #eab308;
+      background: #fefce8;
+    }
+    .diag-card.is-solved {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .diag-title {
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 9px 11px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: #1e293b;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover { border-color: #2563eb; background: #eff6ff; }
+    .opt-btn.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .wrong-msg {
+      margin-top: 8px;
+      color: #b91c1c;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Журнал найденных ошибок */
+    .log-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .log-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+    .log-empty {
+      color: #94a3b8;
+      font-size: 12px;
+      font-style: italic;
+    }
+    .log-item {
+      background: #f0fdf4;
+      border-left: 3px solid #16a34a;
+      padding: 7px 10px;
+      border-radius: 5px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+    .log-item strong { color: #15803d; }
+
+    /* Финальный баннер для Stepik */
+    .stepik-victory {
+      display: none;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .stepik-victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 18px;
+      background: #fff;
+      color: #15803d;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+    .btn-reset {
+      margin-top: 4px;
+      background: #e2e8f0;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="tabs" id="tabs"></div>
+    <div class="context-bar" id="context-bar"></div>
+
+    <div class="workspace">
+      <!-- Левая колонка: Чек -->
+      <div class="receipt-shell" id="receipt-shell">
+        <div class="receipt-stamp">ПРОВЕРЕНО ✓</div>
+        <div id="receipt-lines"></div>
+      </div>
+
+      <!-- Правая колонка: Панель инспектора -->
+      <div class="inspector">
+        <div class="counter-card">
+          <div>
+            <div style="font-weight:700; font-size:13px;">Ошибки на текущем чеке</div>
+            <button class="btn-reset" id="btn-reset">Сбросить этот чек</button>
+          </div>
+          <div class="counter-pill" id="counter-pill">0 из 5</div>
+        </div>
+
+        <div class="diag-card" id="diag-card"></div>
+
+        <div class="log-card">
+          <div class="log-title">📋 Протокол выявленных нарушений:</div>
+          <div id="log-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Кодовое слово для Stepik -->
+    <div class="stepik-victory" id="stepik-victory">
+      <div style="font-size:16px; font-weight:800;">🏆 Блестяще! Вы нашли все 10 нарушений на обоих чеках!</div>
+      <div style="margin-top:4px; font-size:13px;">Теперь ни один подотчётник и ни одна кривая настройка ККТ вас не проведут. Введите это кодовое слово в поле ответа Stepik ниже:</div>
+      <div class="secret-code">ЧЕК-РЕНТГЕН-2026</div>
+    </div>
+  </div>
+
+  <script>
+    const GOOD_QR_SVG = `
+      <div class="qr-good">
+        <svg width="78" height="78" viewBox="0 0 21 21" shape-rendering="crispEdges" style="border:2px solid #fff; background:#fff;">
+          <rect width="21" height="21" fill="#fff"/>
+          <path fill="#111" d="M1,1 h7v7h-7z M2,2 v5h5v-5z M3,3 h3v3h-3z
+            M13,1 h7v7h-7z M14,2 v5h5v-5z M15,3 h3v3h-3z
+            M1,13 h7v7h-7z M2,14 v5h5v-5z M3,15 h3v3h-3z
+            M9,1 h1v2h-1z M11,2 h1v3h-1z M9,5 h2v1h-2z M10,7 h2v2h-2z
+            M1,9 h3v1h-3z M5,9 h2v2h-2z M8,9 h1v3h-1z M10,10 h3v1h-3z
+            M14,9 h2v2h-2z M17,9 h3v1h-3z M19,11 h1v2h-1z
+            M9,13 h2v2h-2z M12,12 h2v2h-2z M15,12 h2v1h-2z M13,15 h3v2h-3z
+            M17,14 h3v2h-3z M10,17 h2v3h-2z M14,18 h2v2h-2z M17,17 h2v3h-2z"/>
+        </svg>
+        <div style="font-size:10px; color:#4b5563;">QR-код 25×25 мм (читается ✓)</div>
+      </div>
+    `;
+
+    const RECEIPTS = [
+      {
+        id: "retail",
+        tabTitle: "Чек № 1: Розница + бонусы",
+        context: "<strong>Ситуация:</strong> 15 октября 2026 года розничный магазин <strong>ООО «ВкусМаркет» (на ОСНО)</strong> продал физлицу конфеты «Барбарис» (250 г) за 450 руб. Покупатель оплатил 350 руб. наличными и 100 руб. накопленными бонусами по карте лояльности. <strong>Найдите 5 нарушений на чеке!</strong>",
+        lines: [
+          {
+            id: "r1",
+            html: `<div class="r-center">КАССОВЫЙ ЧЕК</div><div class="r-center">ООО «ВкусМаркет»</div><div class="r-row"><span>ИНН: 7705123456</span><span>СНО: ОСН</span></div>`,
+            isError: false,
+            cleanMsg: "Наименование документа («Кассовый чек»), сокращённое название организации, 10-значный ИНН и применяемая СНО указаны абсолютно верно!"
+          },
+          { divider: true },
+          {
+            id: "r2",
+            html: `<div class="r-bold">ПРИХОД</div><div class="r-row"><span>Признак способа:</span><span>ПОЛНЫЙ РАСЧЕТ</span></div>`,
+            isError: false,
+            cleanMsg: "Магазин получил деньги за товар сразу в момент передачи — признак «ПРИХОД» и способ «ПОЛНЫЙ РАСЧЕТ» выбраны верно."
+          },
+          {
+            id: "r3",
+            html: `<div class="r-bold">1. Продукты питания</div><div class="r-row"><span>1.00 шт × 450.00</span><span>= 450.00</span></div>`,
+            isError: true,
+            shortTitle: "Обобщённое название товара",
+            question: "Что не так со строкой «1. Продукты питания»?",
+            options: [
+              { text: "Нельзя писать обобщённое название — нужно точно указать, какой именно товар продан (например, «Конфеты Барбарис, 250 г»).", correct: true },
+              { text: "В чеке запрещено указывать единицу измерения «шт».", correct: false },
+              { text: "Нужно было обязательно указать код ОКПД 2.", correct: false }
+            ],
+            explain: "По ст. 4.7 Закона № 54-ФЗ наименование (тег 1030) должно однозначно идентифицировать товар. Писать просто «Продукты», «Товары» или «Материалы» запрещено — грозит штраф по ч. 4 ст. 14.5 КоАП РФ."
+          },
+          {
+            id: "r4",
+            html: `<div class="r-row"><span>Ставка НДС:</span><span class="r-bold">НДС 20%</span></div>`,
+            isError: true,
+            shortTitle: "Устаревшая ставка НДС (20% вместо 22%)",
+            question: "Почему ставка «НДС 20%» в октябре 2026 года — это нарушение?",
+            options: [
+              { text: "При продаже продуктов физлицам НДС в чеке вообще не указывается.", correct: false },
+              { text: "С 1 января 2026 года основная ставка НДС выросла до 22%, а переходный период на обновление ПО к октябрю давно закончился!", correct: true },
+              { text: "Компании на ОСНО всегда применяют ставку 10%.", correct: false }
+            ],
+            explain: "С 2026 года основная ставка НДС — 22% (конфеты облагаются по основной ставке). Указание старой ставки 20% после выхода обновлений ПО ККТ — ошибка в обязательном реквизите чека."
+          },
+          { divider: true },
+          {
+            id: "r5",
+            html: `<div class="r-row"><span>Скидка бонусами:</span><span>-100.00</span></div><div class="r-row r-bold"><span>ИТОГ:</span><span>350.00</span></div><div class="r-row"><span>НАЛИЧНЫМИ:</span><span>350.00</span></div>`,
+            isError: true,
+            shortTitle: "Неверное отражение оплаты бонусами",
+            question: "В чём ошибка при отражении оплаты бонусами (100 руб.)?",
+            options: [
+              { text: "Бонусы вообще нельзя принимать в розничной торговле.", correct: false },
+              { text: "Бонусы цену товара не снижают: ИТОГ должен быть 450.00, а 100.00 нужно показать строкой «Встречным предоставлением» (тег 1217).", correct: true },
+              { text: "Нужно было пробить два разных чека: на 350 руб. и на 100 руб.", correct: false }
+            ],
+            explain: "По актуальным правилам ФНС бонусы (в отличие от скидки) не уменьшают цену товара. В чеке ставится полная сумма (450.00), наличными — 350.00, а бонусная часть 100.00 отражается как «Встречным предоставлением» (тег 1217)."
+          },
+          { divider: true },
+          {
+            id: "r6",
+            html: `<div class="r-row"><span>Кассир:</span><span class="r-bold">Администратор 002</span></div>`,
+            isError: true,
+            shortTitle: "Обезличенные данные кассира",
+            question: "Почему запись «Кассир: Администратор 002» приведёт к штрафу?",
+            options: [
+              { text: "Условные обозначения запрещены: в чеке должны быть должность и полные ФИО сотрудника, который фактически пробил чек.", correct: true },
+              { text: "В этой строке обязательно должен быть указан ИНН кассира.", correct: false },
+              { text: "В чеке нужно указывать ФИО генерального директора, а не кассира.", correct: false }
+            ],
+            explain: "По ст. 4.7 54-ФЗ указывать кодовые имена («Администратор», «Кассир 002») нельзя. Нужны реальные полные ФИО и должность (а вот ИНН кассира указывать не обязательно!)."
+          },
+          {
+            id: "r7",
+            html: `<div>15.10.2026 14:22</div><div>Адрес: 121000, г. Москва, ул. Лесная, д. 8</div><div>Место: Магазин «ВкусМаркет», касса 1</div>`,
+            isError: false,
+            cleanMsg: "Дата, время, полный адрес (с индексом, городом, улицей и домом) и конкретное место расчетов указаны идеально!"
+          },
+          {
+            id: "r8",
+            html: `<div class="r-row"><span>РН ККТ: 0000000012345678</span><span>ФД: 142</span></div><div class="r-row"><span>ФН: 9897078944322222</span><span>ФП: 1822156274</span></div><div class="r-center">www.nalog.gov.ru</div>`,
+            isError: false,
+            cleanMsg: "Фискальные реквизиты (РН ККТ, ФН, ФД, ФП и сайт ФНС) на месте — с ними всё в полном порядке."
+          },
+          {
+            id: "r9",
+            html: `<div class="qr-broken">[ QR-КОД НЕ ПРОПЕЧАТАН / РАЗМЫТ ]</div>`,
+            isError: true,
+            shortTitle: "Отсутствует (не читается) QR-код",
+            question: "Почему нечитаемый или отсутствующий QR-код — это критическая ошибка?",
+            options: [
+              { text: "Это просто неудобно для покупателя, штрафа за это нет.", correct: false },
+              { text: "QR-код (не менее 20×20 мм, чёткий и читаемый) — обязательный реквизит чека. Без него чек недействителен, и грозит штраф!", correct: true },
+              { text: "QR-код обязателен только в электронных чеках, в бумажных — по желанию.", correct: false }
+            ],
+            explain: "QR-код обязателен и в бумажном, и в электронном чеке (п. 1 ст. 4.7 54-ФЗ, требования к размеру ≥ 20×20 мм и контрастности ≥ 40% с 01.09.2025). Без него чек не подтверждает расходы, а продавца штрафуют по ч. 4 ст. 14.5 КоАП."
+          }
+        ]
+      },
+      {
+        id: "b2b",
+        tabTitle: "Чек № 2: Подотчётник (B2B)",
+        context: "<strong>Ситуация:</strong> 12 ноября 2026 года <strong>в 15:15</strong> ваш сотрудник Петров (от имени <strong>ООО «Вектор» по доверенности</strong>) купил в оптовом магазине ООО «МебельОпт» (ОСНО) 2 офисных кресла и <strong>оплатил 24 400 руб. наличными</strong>. Он принёс этот чек в бухгалтерию. <strong>Найдите 5 нарушений (и не попадитесь на обманку!).</strong>",
+        lines: [
+          {
+            id: "b1",
+            html: `<div class="r-center">КАССОВЫЙ ЧЕК</div><div class="r-center">ООО «МебельОпт»</div><div class="r-row"><span>ИНН: 7708415263</span><span>СНО: ОСН</span></div>`,
+            isError: false,
+            cleanMsg: "С реквизитами продавца (название, ИНН, СНО) всё отлично!"
+          },
+          {
+            id: "b_trap",
+            html: `<div class="r-row" style="color:#4b5563;"><span>КПП продавца:</span><span>(не указан)</span></div>`,
+            isError: false,
+            cleanMsg: "😉 Попались на обманку! КПП НЕ входит в перечень обязательных реквизитов кассового чека (ст. 4.7 54-ФЗ). Его отсутствие — НЕ ошибка!"
+          },
+          { divider: true },
+          {
+            id: "b2",
+            html: `<div class="r-bold">РАСХОД</div>`,
+            isError: true,
+            shortTitle: "Перепутан признак расчета (РАСХОД вместо ПРИХОД)",
+            question: "Почему признак «РАСХОД» в этом чеке — грубая ошибка?",
+            options: [
+              { text: "Продавец получил деньги за товар — признак должен быть «ПРИХОД»! «РАСХОД» уменьшает выручку по ККТ и грозит штрафом за неучтённую выручку.", correct: true },
+              { text: "При продаже офисной мебели нужно указывать «ВОЗВРАТ ПРИХОДА».", correct: false },
+              { text: "Признак «РАСХОД» ставится всегда, если платит подотчётник.", correct: false }
+            ],
+            explain: "«РАСХОД» пробивают, когда компания сама выплачивает деньги клиенту (например, принимает металлолом у граждан). При продаже товара всегда ставится «ПРИХОД»!"
+          },
+          {
+            id: "b3",
+            html: `<div class="r-bold">Кресло офисное «Комфорт»</div><div class="r-row"><span>2.00 шт × 12 200.00</span><span>= 24 400.00</span></div><div class="r-row"><span>НДС 22%</span><span>4 400.00</span></div><div class="r-row"><span>Признак: ТОВАР</span><span>ПОЛНЫЙ РАСЧЕТ</span></div>`,
+            isError: false,
+            cleanMsg: "Здесь всё как по учебнику: конкретное название кресла, количество, цена, актуальная ставка НДС 22% (24 400 × 22 / 122 = 4 400) и верный признак предмета расчета!"
+          },
+          { divider: true },
+          {
+            id: "b4",
+            html: `<div class="r-row r-bold"><span>ИТОГ:</span><span>24 400.00</span></div><div class="r-row"><span>БЕЗНАЛИЧНЫМИ:</span><span class="r-bold">24 400.00</span></div>`,
+            isError: true,
+            shortTitle: "Неверная форма расчета (Безнал вместо Наличных)",
+            question: "Подотчётник оплатил кресла наличными. Что не так в этой строке?",
+            options: [
+              { text: "Вместо «НАЛИЧНЫМИ» пробито «БЕЗНАЛИЧНЫМИ» — это ошибка в обязательном реквизите и расхождение наличной выручки в кассе!", correct: true },
+              { text: "Если платит юрлицо, в чеке всегда пишут «БЕЗНАЛИЧНЫМИ».", correct: false },
+              { text: "Нужно было указать «ВСТРЕЧНЫМ ПРЕДОСТАВЛЕНИЕМ».", correct: false }
+            ],
+            explain: "Способ оплаты в чеке должен строго совпадать с реальностью! Иначе у продавца в кассе появятся неучтенные наличные, а у покупателя возникнут проблемы с подтверждением оплаты."
+          },
+          {
+            id: "b5",
+            html: `<div class="r-row"><span>Кассир:</span><span>продавец Сидорова Ольга Ивановна</span></div>`,
+            isError: false,
+            cleanMsg: "Отлично оформлено! Должность «продавец» не содержит слово «кассир», поэтому заголовок «Кассир:» + должность + полные ФИО — абсолютно по правилам Приказа № ЕД-7-20/662@."
+          },
+          { divider: true },
+          {
+            id: "b6",
+            html: `<div class="r-row"><span>Покупатель:</span><span>(не указан)</span></div><div class="r-row"><span>ИНН покупателя:</span><span>(не указан)</span></div>`,
+            isError: true,
+            shortTitle: "Нет названия и ИНН покупателя при B2B-расчете",
+            question: "Почему здесь ОБЯЗАТЕЛЬНО должны быть название и ИНН ООО «Вектор»?",
+            options: [
+              { text: "При расчетах наличными (или картой) между организациями и ИП (по доверенности) указывать наименование и ИНН покупателя требует п. 6.1 ст. 4.7 Закона № 54-ФЗ!", correct: true },
+              { text: "ИНН покупателя обязателен в любом розничном чеке даже для обычных граждан.", correct: false },
+              { text: "Нужно указать только ФИО подотчетника Петрова, а не ООО «Вектор».", correct: false }
+            ],
+            explain: "Когда подотчётник предъявляет доверенность и платит налом/картой от имени организации, это B2B-расчет! В чеке обязательно должны стоять данные покупателя — наименование и ИНН (теги 1227 и 1228)."
+          },
+          {
+            id: "b7",
+            html: `<div class="r-bold">Дата и время: 12.11.2026 03:15</div>`,
+            isError: true,
+            shortTitle: "Сбитое время на кассе (03:15 вместо 15:15)",
+            question: "Покупка совершена днём в 15:15, а на чеке стоит 03:15. Это нарушение?",
+            options: [
+              { text: "Нет, главное, чтобы дата совпадала — часы налоговая не проверяет.", correct: false },
+              { text: "Да! Время в чеке должно точно соответствовать моменту расчета и часовому поясу установки ККТ — отклонения не допускаются.", correct: true },
+              { text: "Допускается отклонение до 12 часов в пределах одной кассовой смены.", correct: false }
+            ],
+            explain: "По ст. 4.7 54-ФЗ и разъяснениям Минфина время на чеке должно точно совпадать с реальным временем расчета. Если часы на ККТ сбились, пробивать чеки нельзя, пока время не поправят."
+          },
+          {
+            id: "b8",
+            html: `<div>Адрес: г. Москва, ул. Лесная</div><div>Место: ТЦ «Океан», секция 201</div>`,
+            isError: true,
+            shortTitle: "Неполный адрес расчетов (нет индекса и дома)",
+            question: "Что не так с адресом «г. Москва, ул. Лесная»?",
+            options: [
+              { text: "Адрес расчетов неполный — отсутствуют почтовый индекс и номер дома (строения), за что суды регулярно поддерживают штрафы ФНС.", correct: true },
+              { text: "В чеке вообще не нужно писать адрес, достаточно названия ТЦ «Океан».", correct: false },
+              { text: "Слово «ул.» сокращать категорически запрещено.", correct: false }
+            ],
+            explain: "Допустимые сокращения («г.», «ул.», «д.») разрешены, а вот отсутствие почтового индекса или номера дома/строения — нарушение обязательного реквизита «Адрес расчетов» (ст. 4.7 54-ФЗ)."
+          },
+          {
+            id: "b9",
+            html: `<div class="r-row"><span>РН ККТ: 0000000087654321</span><span>ФД: 51</span></div><div class="r-row"><span>ФН: 9897078944329999</span><span>ФП: 1824585298</span></div>${GOOD_QR_SVG}`,
+            isError: false,
+            cleanMsg: "РН ККТ, номер ФН, ФД, ФП и чёткий читаемый QR-код размером 25×25 мм — всё на месте и соответствует новым стандартам!"
+          }
+        ]
+      }
+    ];
+
+    let curIdx = 0;
+    let activeLineId = null;
+    const foundByCase = [new Set(), new Set()];
+
+    function getTotalErrors(c) {
+      return c.lines.filter(l => l.isError).length;
+    }
+
+    function isAllDone() {
+      return RECEIPTS.every((r, i) => foundByCase[i].size === getTotalErrors(r));
+    }
+
+    function renderTabs() {
+      const el = document.getElementById("tabs");
+      el.innerHTML = "";
+      RECEIPTS.forEach((r, i) => {
+        const total = getTotalErrors(r);
+        const solved = foundByCase[i].size;
+        const done = solved === total;
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (i === curIdx ? " active" : "") + (done ? " done" : "");
+        btn.innerHTML = `<span>${r.tabTitle}</span><span>${done ? "✅" : `${solved}/${total}`}</span>`;
+        btn.onclick = () => {
+          curIdx = i;
+          activeLineId = null;
+          renderAll();
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderReceipt() {
+      const r = RECEIPTS[curIdx];
+      const foundSet = foundByCase[curIdx];
+      const total = getTotalErrors(r);
+
+      document.getElementById("context-bar").innerHTML = r.context;
+
+      const shell = document.getElementById("receipt-shell");
+      if (foundSet.size === total) {
+        shell.classList.add("complete-glow");
+      } else {
+        shell.classList.remove("complete-glow");
+      }
+
+      const container = document.getElementById("receipt-lines");
+      container.innerHTML = "";
+
+      r.lines.forEach(line => {
+        if (line.divider) {
+          const d = document.createElement("div");
+          d.className = "r-divider";
+          container.appendChild(d);
+          return;
+        }
+        const div = document.createElement("div");
+        div.className = "r-line";
+        if (foundSet.has(line.id)) div.classList.add("solved");
+        else if (activeLineId === line.id) {
+          div.classList.add(line.isError ? "selected" : "ok-flash");
+        }
+
+        div.innerHTML = line.html + (foundSet.has(line.id) ? `<span class="solved-badge">✓ Найдено</span>` : "");
+        div.onclick = () => {
+          activeLineId = line.id;
+          renderReceipt();
+          renderInspector();
+        };
+        container.appendChild(div);
+      });
+    }
+
+    function renderInspector() {
+      const r = RECEIPTS[curIdx];
+      const foundSet = foundByCase[curIdx];
+      const total = getTotalErrors(r);
+
+      const pill = document.getElementById("counter-pill");
+      pill.textContent = `${foundSet.size} из ${total}`;
+      pill.className = "counter-pill" + (foundSet.size === total ? " all-found" : "");
+
+      const diag = document.getElementById("diag-card");
+      const line = r.lines.find(l => l.id === activeLineId);
+
+      if (!line) {
+        diag.className = "diag-card";
+        diag.innerHTML = `
+          <div class="diag-title">🔍 Инструкция инспектора</div>
+          <div style="color:#475569;">Наводите курсор на строки чека слева и <strong>кликайте туда, где видите нарушение</strong> закона 54-ФЗ. Нужно выявить и объяснить все <strong>${total} ошибок</strong> на этом чеке!</div>
+        `;
+      } else if (!line.isError) {
+        diag.className = "diag-card is-clean";
+        diag.innerHTML = `
+          <div class="diag-title" style="color:#334155;">✅ В этой строке всё по закону!</div>
+          <div style="color:#475569;">${line.cleanMsg}</div>
+        `;
+      } else if (foundSet.has(line.id)) {
+        diag.className = "diag-card is-solved";
+        diag.innerHTML = `
+          <div class="diag-title" style="color:#15803d;">✅ Нарушение зафиксировано: ${line.shortTitle}</div>
+          <div style="color:#166534;">${line.explain}</div>
+        `;
+      } else {
+        diag.className = "diag-card is-suspect";
+        diag.innerHTML = `
+          <div class="diag-title" style="color:#a16207;">🚨 Отличный глаз! Вы нашли подозрительную строку!</div>
+          <div style="font-weight:600; margin-top:4px;">${line.question}</div>
+          <div class="opt-list" id="opt-list"></div>
+          <div class="wrong-msg" id="wrong-msg"></div>
+        `;
+        const optList = diag.querySelector("#opt-list");
+        const wrongMsg = diag.querySelector("#wrong-msg");
+
+        line.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.textContent = opt.text;
+          btn.onclick = () => {
+            if (opt.correct) {
+              foundSet.add(line.id);
+              renderAll();
+            } else {
+              btn.classList.add("wrong");
+              wrongMsg.textContent = "❌ Не совсем точный диагноз — подумайте ещё раз и выберите верное обоснование!";
+            }
+          };
+          optList.appendChild(btn);
+        });
+      }
+
+      // Журнал найденных нарушений
+      const logList = document.getElementById("log-list");
+      const solvedLines = r.lines.filter(l => l.isError && foundSet.has(l.id));
+      if (solvedLines.length === 0) {
+        logList.innerHTML = `<div class="log-empty">Пока ни одного нарушения не зафиксировано — кликните по подозрительной строке на чеке.</div>`;
+      } else {
+        logList.innerHTML = solvedLines.map((l, idx) =>
+          `<div class="log-item"><strong>${idx + 1}. ${l.shortTitle}:</strong> ${l.explain}</div>`
+        ).join("");
+      }
+
+      // Баннер победы
+      const victory = document.getElementById("stepik-victory");
+      if (isAllDone()) {
+        victory.classList.add("show");
+      } else {
+        victory.classList.remove("show");
+      }
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderReceipt();
+      renderInspector();
+    }
+
+    document.getElementById("btn-reset").onclick = () => {
+      foundByCase[curIdx].clear();
+      activeLineId = null;
+      renderAll();
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
