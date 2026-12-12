@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажёр ООО «тчк баланса»: Собери строку 1250 Баланса (2027)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Живое табло Баланса сверху */
+    .board {
+      position: relative;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      border: 2px solid #1e293b;
+      transition: all 0.35s ease;
+    }
+    .board.success-glow {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35), 0 10px 26px rgba(22, 163, 74, 0.25);
+    }
+    .board-stamp {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      border: 2.5px solid #4ade80;
+      background: rgba(20, 83, 45, 0.92);
+      color: #dcfce7;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      transform: rotate(-4deg);
+    }
+    .board.success-glow .board-stamp { display: block; }
+
+    .board-title {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .brand-accent { color: #38bdf8; }
+
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 680px) {
+      .buckets-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .bucket-tile {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .bucket-tile.tile-cash {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: rgba(74, 222, 128, 0.5);
+    }
+    .bucket-name {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .bucket-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 3px;
+    }
+    .bucket-count {
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    /* Список 12 карточек активов */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .asset-card {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 13px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: all 0.2s;
+    }
+    .asset-card.is-ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .asset-card.is-err {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    .card-sum {
+      font-weight: 800;
+      font-size: 13px;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    /* 4 кнопки-корзины на карточке */
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 640px) {
+      .choice-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    .c-btn {
+      padding: 6px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .c-btn:hover { border-color: #3b82f6; background: #eff6ff; }
+    .c-btn.sel-cash { border-color: #16a34a; background: #16a34a; color: #fff; }
+    .c-btn.sel-fin  { border-color: #2563eb; background: #2563eb; color: #fff; }
+    .c-btn.sel-oth  { border-color: #d97706; background: #d97706; color: #fff; }
+    .c-btn.sel-off  { border-color: #7c3aed; background: #7c3aed; color: #fff; }
+
+    .card-hint {
+      display: none;
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+    .asset-card.is-ok .card-hint {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .asset-card.is-err .card-hint {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Управление */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-check {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-check:hover { background: #1d4ed8; }
+    .btn-reset {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #cbd5e1; }
+    .assign-progress {
+      margin-left: auto;
+      font-weight: 700;
+      color: #475569;
+      font-size: 12.5px;
+    }
+
+    .summary-msg {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .summary-msg.err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .summary-msg.ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    /* Финальная победа */
+    .stepik-victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .stepik-victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 18px;
+      background: #fff;
+      color: #15803d;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+
+    /* Подвал */
+    .brand-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Живое табло Баланса -->
+    <div class="board" id="board">
+      <div class="board-stamp">БАЛАНС ДОСТОВЕРЕН ✓</div>
+      <div class="board-title">⚖️ Баланс <span class="brand-accent">ООО «тчк баланса»</span> на 31.12.2027 (ФСБУ 4/2023)</div>
+      <div class="buckets-grid">
+        <div class="bucket-tile tile-cash">
+          <div class="bucket-name">💵 Строка 1250 (ДС и ЭДС)</div>
+          <div class="bucket-val" id="val-cash">0 ₽</div>
+          <div class="bucket-count" id="cnt-cash">0 объектов</div>
+        </div>
+        <div class="bucket-tile">
+          <div class="bucket-name">📈 Финвложения (1170/1240)</div>
+          <div class="bucket-val" id="val-fin">0 ₽</div>
+          <div class="bucket-count" id="cnt-fin">0 объектов</div>
+        </div>
+        <div class="bucket-tile">
+          <div class="bucket-name">📦 Прочие / Запасы / Дебит.</div>
+          <div class="bucket-val" id="val-oth">0 ₽</div>
+          <div class="bucket-count" id="cnt-oth">0 объектов</div>
+        </div>
+        <div class="bucket-tile">
+          <div class="bucket-name">👻 За баланс (в активе 0 ₽)</div>
+          <div class="bucket-val" id="val-off">0 объектов</div>
+          <div class="bucket-count" id="cnt-off">Счета 006 / 009</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Карточки 12 объектов -->
+    <div class="cards-list" id="cards-list"></div>
+
+    <!-- Кнопки -->
+    <div class="controls">
+      <button class="btn-check" id="btn-check">Проверить Баланс</button>
+      <button class="btn-reset" id="btn-reset">Сбросить выбор</button>
+      <span class="assign-progress" id="assign-progress">Распределено: 0 из 12</span>
+    </div>
+
+    <div class="summary-msg" id="summary-msg"></div>
+
+    <!-- Победа для Stepik -->
+    <div class="stepik-victory" id="stepik-victory">
+      <div style="font-size:16px; font-weight:800;">🏆 Идеально! Строка 1250 ООО «тчк баланса» собрана без единого «чужака» — ровно 4 000 000 ₽!</div>
+      <div style="margin-top:4px; font-size:13px;">Любой аудитор подпишет такой баланс с закрытыми глазами! Скопируйте кодовое слово для Stepik ниже:</div>
+      <div class="secret-code">БАЛАНС-1250-2027</div>
+    </div>
+
+    <!-- Фирменный копирайт -->
+    <div class="brand-footer">
+      <span>© <strong>ООО «тчк баланса»</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const ASSETS = [
+      {
+        id: "a1",
+        title: "1. Наличные деньги в сейфе офиса (счёт 50-1)",
+        sum: 150000,
+        sumLabel: "150 000 ₽",
+        desc: "Живые банкноты и монеты, подтверждённые актом инвентаризации ИНВ-15 по ФСБУ 28/2023.",
+        correct: "cash",
+        ok: "Верно! Абсолютная ликвидность — классическая строка 1250.",
+        err: "Наличные в кассе — это самые настоящие денежные средства (строка 1250)!"
+      },
+      {
+        id: "a2",
+        title: "2. Остаток на расчётном счёте 51 (с действующей сделкой НСО на 30 дней)",
+        sum: 2000000,
+        sumLabel: "2 000 000 ₽",
+        desc: "Деньги лежат прямо на обычном счёте 51; при необходимости сделку НСО можно прервать в любой день.",
+        correct: "cash",
+        ok: "Верно! НСО не является финансовым вложением (ПБУ 19/02) — деньги остаются на счёте 51 в строке 1250.",
+        err: "Помните Урок 7.3? При НСО деньги остаются на счёте 51 и не становятся финвложением — это строка 1250!"
+      },
+      {
+        id: "a3",
+        title: "3. Цифровые рубли на платформе Банка России (счёт 53)",
+        sum: 850000,
+        sumLabel: "850 000 ₽",
+        desc: "Средства в цифровом кошельке ООО «тчк баланса», доступные для мгновенных расчётов 24/7.",
+        correct: "cash",
+        ok: "Верно! Цифровой рубль — официальная третья форма российской валюты, отражается в строке 1250.",
+        err: "Цифровой рубль (счёт 53) — это полноценные денежные средства с курсом 1:1 (строка 1250)!"
+      },
+      {
+        id: "a4",
+        title: "4. Срочный депозит на 18 месяцев (в 1С учтён на счёте 55-3)",
+        sum: 3000000,
+        sumLabel: "3 000 000 ₽",
+        desc: "Открыт 1 ноября 2027 года под 15% годовых. При досрочном снятии проценты сгорают до 0,01%.",
+        correct: "fin",
+        ok: "Верно! Несмотря на счёт 55-3 в 1С, в балансе по ФСБУ 4/2023 срочный 18-месячный вклад — это долгосрочное финансовое вложение (строка 1170)!",
+        err: "Не дайте номеру счёта 55-3 себя обмануть! Срочный депозит на 18 месяцев (свыше 3 мес.) — это Финансовые вложения (строка 1170), а НЕ строка 1250!"
+      },
+      {
+        id: "a5",
+        title: "5. 10 000 USDT (криптовалюта для оплаты китайскому поставщику по ВЭД)",
+        sum: 950000,
+        sumLabel: "950 000 ₽",
+        desc: "Стейблкоин, привязанный к доллару США, куплен через лицензированного посредника для расчётов по импорту.",
+        correct: "oth",
+        ok: "Верно! В российском бухучёте (РСБУ) даже USDT — НЕ деньги и НЕ валюта, а имущество (Запасы / обособленный актив, Урок 4.7)!",
+        err: "Криптовалюта (даже USDT 1:1 к доллару!) НЕ является ни деньгами (1250), ни классическими финвложениями — в бухучёте это имущество (Запасы / Прочие активы)!"
+      },
+      {
+        id: "a6",
+        title: "6. Выручка в пути от инкассации 31 декабря (счёт 57)",
+        sum: 400000,
+        sumLabel: "400 000 ₽",
+        desc: "Инкассаторы забрали наличную выручку вечером 31.12.2027, на счёт 51 банк зачислит её после праздников.",
+        correct: "cash",
+        ok: "Верно! Денежные средства в пути (счёт 57) принадлежат компании и включаются в строку 1250 баланса.",
+        err: "Выручка в пути (счёт 57) — это реальные деньги компании, просто находящиеся в процессе зачисления. Их место — строка 1250!"
+      },
+      {
+        id: "a7",
+        title: "7. Непокрытый (гарантированный) аккредитив для покупки станка",
+        sum: 5000000,
+        sumLabel: "5 000 000 ₽",
+        desc: "Банк гарантирует оплату продавцу за свой счёт; деньги со счёта 51 ООО «тчк баланса» не списывались.",
+        correct: "off",
+        ok: "Верно! По непокрытому аккредитиву активов в балансе не возникает — учитываем только за балансом по Дт 009!",
+        err: "Собственные деньги компании не списывались! Непокрытый аккредитив в активе баланса НЕ отражается — только за балансом (счёт 009)!"
+      },
+      {
+        id: "a8",
+        title: "8. Краткосрочный депозит на 60 дней (счёт 55-3)",
+        sum: 600000,
+        sumLabel: "600 000 ₽",
+        desc: "Открыт 01.12.2027 на 2 месяца в системно значимом банке, риск изменения стоимости незначителен.",
+        correct: "cash",
+        ok: "Верно! Правило 3-х месяцев по ПБУ 23/2011: краткосрочный депозит до 3 месяцев — это Денежный эквивалент (строка 1250)!",
+        err: "Вспомните золотое правило 3-х месяцев (ПБУ 23/2011): высоколиквидный депозит сроком 60 дней признаётся денежным эквивалентом в строке 1250!"
+      },
+      {
+        id: "a9",
+        title: "9. Залоговый счёт под 2-летний банковский кредит (счёт 55 + 009)",
+        sum: 1500000,
+        sumLabel: "1 500 000 ₽",
+        desc: "Твёрдая сумма залога заморожена на 24 месяца; тратить или закрыть счёт без согласия банка нельзя.",
+        correct: "oth",
+        ok: "Верно! Деньги, «запертые» более чем на 12 месяцев, по ФСБУ 4/2023 убираем из оборотной строки 1250 в Прочие внеоборотные активы (плюс дубль на 009)!",
+        err: "Эти деньги недоступны компании целых 2 года! По ФСБУ 4/2023 долгосрочно ограниченные средства нельзя показывать в оборотной строке 1250 — переносим в Прочие активы!"
+      },
+      {
+        id: "a10",
+        title: "10. Акции ПАО «Газпром», купленные на бирже «на 2 недели» (счёт 58)",
+        sum: 500000,
+        sumLabel: "500 000 ₽",
+        desc: "Директор купил акции на брокерском счёте в надежде заработать на росте котировок.",
+        correct: "fin",
+        ok: "Верно! У акций нет гарантированной цены (риск падения котировок) — они НЕ могут быть денежным эквивалентом. Это краткосрочные Финансовые вложения (строка 1240)!",
+        err: "Даже если вы планируете продать акции через неделю, их рыночная цена скачет — это НЕ денежный эквивалент, а Финансовые вложения (строка 1240)!"
+      },
+      {
+        id: "a11",
+        title: "11. Остаток в коммерческом банке, у которого 20 декабря отозвали лицензию",
+        sum: 550000,
+        sumLabel: "550 000 ₽",
+        desc: "Счёт парализован, ООО «тчк баланса» встало в очередь кредиторов / подало заявление в АСВ.",
+        correct: "oth",
+        ok: "Верно! После отзыва лицензии деньги на 51-м счёте превращаются в дебиторскую задолженность банка (счёт 76) — в строке 1250 их оставлять нельзя!",
+        err: "После отзыва лицензии вы не можете расплачиваться этими деньгами — это больше не ДС, а дебиторская задолженность банка (счёт 76 -> Прочие / Дебиторка)!"
+      },
+      {
+        id: "a12",
+        title: "12. 50 чистых бланков трудовых книжек в сейфе кадровика",
+        sum: 0,
+        sumLabel: "50 шт. (усл. 1 ₽/шт.)",
+        desc: "Затраты на покупку бланков списаны в текущие расходы, сами бланки лежат под контролем.",
+        correct: "off",
+        ok: "Верно! Чистые бланки строгой отчётности (БСО) контролируются за балансом на счёте 006 и не раздувают актив баланса!",
+        err: "Чистые бланки трудовых книжек — это БСО для количественного контроля за балансом на счёте 006 (в активе баланса = 0 ₽)!"
+      }
+    ];
+
+    const BUCKETS = [
+      { key: "cash", label: "💵 1250 (ДС)", cls: "sel-cash" },
+      { key: "fin",  label: "📈 Финвложения", cls: "sel-fin" },
+      { key: "oth",  label: "📦 Прочие / Запасы", cls: "sel-oth" },
+      { key: "off",  label: "👻 За баланс", cls: "sel-off" }
+    ];
+
+    const picks = {}; // assetId -> bucketKey
+
+    function fmt(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+    }
+
+    function updateBoard() {
+      const totals = { cash: 0, fin: 0, oth: 0, off: 0 };
+      const counts = { cash: 0, fin: 0, oth: 0, off: 0 };
+
+      ASSETS.forEach(a => {
+        const b = picks[a.id];
+        if (b) {
+          totals[b] += a.sum;
+          counts[b] += 1;
+        }
+      });
+
+      document.getElementById("val-cash").textContent = fmt(totals.cash);
+      document.getElementById("cnt-cash").textContent = `${counts.cash} объект(ов)`;
+
+      document.getElementById("val-fin").textContent = fmt(totals.fin);
+      document.getElementById("cnt-fin").textContent = `${counts.fin} объект(ов)`;
+
+      document.getElementById("val-oth").textContent = fmt(totals.oth);
+      document.getElementById("cnt-oth").textContent = `${counts.oth} объект(ов)`;
+
+      document.getElementById("val-off").textContent = `${counts.off} объект(ов)`;
+
+      const pickedCount = Object.keys(picks).length;
+      document.getElementById("assign-progress").textContent = `Распределено: ${pickedCount} из ${ASSETS.length}`;
+    }
+
+    function renderCards(checked = false) {
+      const container = document.getElementById("cards-list");
+      container.innerHTML = "";
+
+      ASSETS.forEach(a => {
+        const chosen = picks[a.id];
+        const card = document.createElement("div");
+        card.className = "asset-card";
+
+        let hintText = "";
+        if (checked) {
+          if (chosen === a.correct) {
+            card.classList.add("is-ok");
+            hintText = "✅ " + a.ok;
+          } else {
+            card.classList.add("is-err");
+            hintText = "❌ " + (chosen ? a.err : "Вы ещё не выбрали полку баланса для этого объекта!");
+          }
+        }
+
+        const btnsHtml = BUCKETS.map(b =>
+          `<button type="button" class="c-btn ${chosen === b.key ? b.cls : ""}" data-id="${a.id}" data-b="${b.key}">${b.label}</button>`
+        ).join("");
+
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="card-title">${a.title}</span>
+            <span class="card-sum">${a.sumLabel}</span>
+          </div>
+          <div class="card-desc">${a.desc}</div>
+          <div class="choice-row">${btnsHtml}</div>
+          <div class="card-hint">${hintText}</div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll(".c-btn").forEach(btn => {
+        btn.onclick = () => {
+          picks[btn.dataset.id] = btn.dataset.b;
+          document.getElementById("board").classList.remove("success-glow");
+          document.getElementById("stepik-victory").classList.remove("show");
+          document.getElementById("summary-msg").className = "summary-msg";
+          updateBoard();
+          renderCards(false);
+        };
+      });
+    }
+
+    function checkBalance() {
+      let rightCount = 0;
+      ASSETS.forEach(a => {
+        if (picks[a.id] === a.correct) rightCount++;
+      });
+
+      renderCards(true);
+      updateBoard();
+
+      const board = document.getElementById("board");
+      const msg = document.getElementById("summary-msg");
+      const victory = document.getElementById("stepik-victory");
+
+      if (rightCount === ASSETS.length) {
+        board.classList.add("success-glow");
+        msg.className = "summary-msg ok";
+        msg.textContent = "✅ Браво! Все 12 объектов разложены абсолютно верно по ФСБУ 4/2023 и ПБУ 23/2011! Забирайте кодовое слово ниже!";
+        victory.classList.add("show");
+      } else {
+        board.classList.remove("success-glow");
+        victory.classList.remove("show");
+        msg.className = "summary-msg err";
+        msg.textContent = `❌ Верно распределено ${rightCount} из ${ASSETS.length}. Посмотрите красные карточки выше — там есть подсказка по каждому объекту!`;
+      }
+    }
+
+    document.getElementById("btn-check").onclick = checkBalance;
+    document.getElementById("btn-reset").onclick = () => {
+      Object.keys(picks).forEach(k => delete picks[k]);
+      document.getElementById("board").classList.remove("success-glow");
+      document.getElementById("stepik-victory").classList.remove("show");
+      document.getElementById("summary-msg").className = "summary-msg";
+      updateBoard();
+      renderCards(false);
+    };
+
+    updateBoard();
+    renderCards(false);
+  </script>
+</body>
+</html>
