@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ревизия сейфа ООО «тчк баланса» (50-3, 2027)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Верхняя панель */
+    .hud {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px 15px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .hud-title {
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+    .brand-accent { color: #38bdf8; }
+    .hud-pills {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.13);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Полоса прогресса */
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Эффект колоды карт */
+    .deck-stage {
+      position: relative;
+      padding-bottom: 14px;
+    }
+    .deck-shadow-2,
+    .deck-shadow-1 {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 6px;
+      height: 24px;
+      background: #e2e8f0;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      z-index: 1;
+    }
+    .deck-shadow-2 {
+      left: 28px;
+      right: 28px;
+      bottom: 0;
+      background: #cbd5e1;
+      z-index: 0;
+    }
+
+    /* Активная карточка */
+    .card {
+      position: relative;
+      z-index: 2;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09);
+      text-align: center;
+      transition: border-color 0.25s, background 0.25s, transform 0.25s;
+    }
+    .card.card-ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22), 0 10px 24px rgba(22, 163, 74, 0.16);
+    }
+    .card.card-err {
+      border-color: #dc2626;
+      animation: shake 0.32s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .card-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .card-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .card-title {
+      font-weight: 800;
+      font-size: 16px;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .card-sum {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 3px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .card-desc {
+      color: #475569;
+      font-size: 13px;
+      max-width: 490px;
+      margin: 0 auto 16px;
+    }
+
+    /* 3 большие игровые кнопки */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .btn-grid { grid-template-columns: 1fr; }
+    }
+    .act-btn {
+      padding: 11px 8px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .act-btn span.sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .act-btn.b-keep:hover   { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+    .act-btn.b-write:hover  { border-color: #d97706; background: #fffbeb; color: #b45309; }
+    .act-btn.b-other:hover  { border-color: #4f46e5; background: #eef2ff; color: #3730a3; }
+
+    .act-btn.chosen-ok {
+      border-color: #16a34a !important;
+      background: #16a34a !important;
+      color: #fff !important;
+    }
+    .act-btn.chosen-ok span.sub { color: #dcfce7; }
+    .act-btn.chosen-err {
+      border-color: #dc2626 !important;
+      background: #fee2e2 !important;
+      color: #991b1b !important;
+    }
+    .act-btn:disabled { cursor: default; opacity: 0.72; }
+    .act-btn.chosen-ok:disabled { opacity: 1; }
+
+    /* Вердикт внутри карточки */
+    .verdict {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 12.5px;
+    }
+    .verdict.v-err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .verdict.v-ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+    .next-wrap {
+      margin-top: 10px;
+      text-align: center;
+    }
+    .btn-next {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-next:hover { background: #15803d; }
+
+    /* Финальный экран победы */
+    .victory-card {
+      display: none;
+      background: linear-gradient(145deg, #16a34a, #15803d);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(22, 163, 74, 0.28);
+    }
+    .victory-card.show { display: block; }
+    .stamp-done {
+      display: inline-block;
+      border: 3px solid #bbf7d0;
+      padding: 4px 14px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      transform: rotate(-3deg);
+    }
+    .victory-stats {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .v-stat {
+      background: rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 22px;
+      background: #fff;
+      color: #15803d;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.6px;
+      border-radius: 8px;
+      user-select: all;
+    }
+    .btn-replay {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.5);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-replay:hover { background: rgba(255,255,255,0.3); }
+
+    /* Копирайт */
+    .brand-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Шапка -->
+    <div class="hud">
+      <div class="hud-title">🔐 Ревизия сейфа <span class="brand-accent">ООО «тчк баланса»</span> (50-3)</div>
+      <div class="hud-pills">
+        <div class="pill" id="hud-count">1 / 8</div>
+        <div class="pill" id="hud-timer">⏱️ 00:00</div>
+      </div>
+    </div>
+
+    <!-- Прогресс -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Колода карт -->
+    <div class="deck-stage" id="deck-stage">
+      <div class="deck-shadow-2" id="sh-2"></div>
+      <div class="deck-shadow-1" id="sh-1"></div>
+
+      <div class="card" id="card">
+        <div class="card-num" id="c-num"></div>
+        <div class="card-icon" id="c-icon"></div>
+        <div class="card-title" id="c-title"></div>
+        <div class="card-sum" id="c-sum"></div>
+        <div class="card-desc" id="c-desc"></div>
+
+        <div class="btn-grid">
+          <button type="button" class="act-btn b-keep" data-ans="keep">
+            <span>✅ Оставить на 50-3</span>
+            <span class="sub">Действующий актив</span>
+          </button>
+          <button type="button" class="act-btn b-write" data-ans="writeoff">
+            <span>✂️ Списать с 50-3</span>
+            <span class="sub">Порча / просрочка</span>
+          </button>
+          <button type="button" class="act-btn b-other" data-ans="other">
+            <span>🚫 Другой счёт!</span>
+            <span class="sub">Не денежный документ</span>
+          </button>
+        </div>
+
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+
+    <!-- Экран победы -->
+    <div class="victory-card" id="victory-card">
+      <div class="stamp-done">АКТ ИНВ-15 ПОДПИСАН ✓</div>
+      <div style="font-size:17px; font-weight:800;">🏆 Сейф ООО «тчк баланса» в идеальном порядке!</div>
+      <div class="victory-stats">
+        <div class="v-stat" id="final-time">⏱️ Время: 00:00</div>
+        <div class="v-stat">✅ 3 оставили на 50-3</div>
+        <div class="v-stat">✂️ 2 списали</div>
+        <div class="v-stat">🚫 3 перенесли с 50-3</div>
+      </div>
+      <div style="font-size:13px;">Скопируйте кодовое слово и вставьте в поле ответа Stepik ниже:</div>
+      <div class="secret-code">СЕЙФ-503-2027</div>
+      <div><button type="button" class="btn-replay" id="btn-replay">🔄 Сыграть ещё раз и побить рекорд</button></div>
+    </div>
+
+    <!-- Подвал -->
+    <div class="brand-footer">
+      <span>© <strong>тчк баланса</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const CARDS = [
+      {
+        icon: "✉️",
+        title: "Лист почтовых марок (100 шт.)",
+        sum: "5 000 ₽ (без НДС)",
+        desc: "Куплены вчера в отделении Почты России для отправки судебных претензий. Сухие, чистые, неповреждённые.",
+        correct: "keep",
+        ok: "Точно! Почтовые марки — классический денежный документ на счёте 50-3 (и помните: по пп. 9 п. 2 ст. 149 НК РФ они не облагаются НДС).",
+        err: "Подумайте: марки целые, оплаченные и дают право отправить письма в будущем — это эталонный денежный документ для счёта 50-3!"
+      },
+      {
+        icon: "✈️",
+        title: "Распечатка электронного авиабилета",
+        sum: "14 000 ₽ (вылет через неделю)",
+        desc: "Обычный лист бумаги А4, распечатанный секретарём из личного кабинета авиакомпании для командировки директора.",
+        correct: "other",
+        ok: "В яблочко! Это «самозванец» — если листок потерять, его распечатают заново за 10 секунд. Электронный билет учитывают как аванс на счёте 76 (76.14 в 1С)!",
+        err: "Осторожно, это электронный билет! У распечатки нет ценности физического бланка — методологически её место на счёте 76 (аванс перевозчику), а не на 50-3!"
+      },
+      {
+        icon: "🍔",
+        title: "Бумажные талоны на питание сотрудников",
+        sum: "4 000 ₽ (срок истёк 2 мес. назад!)",
+        desc: "Найдены на дне папки при инвентаризации на 31.12.2027. Столовая просроченные талоны уже не принимает.",
+        correct: "writeoff",
+        ok: "Верно! Просроченные талоны потеряли ценность — это больше не актив. Оформляем акт ИНВ-15, приказ на списание и убираем с 50-3 (в налоге на прибыль не учитываем).",
+        err: "Посмотрите на дату: срок действия истёк 2 месяца назад! В балансе такие талоны держать нельзя — их нужно списать с 50-3 по акту!"
+      },
+      {
+        icon: "⛽",
+        title: "Пластиковая топливная карта АЗС",
+        sum: "На лицевом счёте АЗС — 80 000 ₽",
+        desc: "Именной пластик от топливной компании, по которому водители ООО «тчк баланса» заправляются по безналу.",
+        correct: "other",
+        ok: "Супер! Не путаем бумажные талоны на ГСМ и пластиковую карту: карта — лишь технический ключ к авансу на счёте 60, сам пластик контролируют за балансом!",
+        err: "Это не бумажный талон с номиналом, а пластиковая карта-ключ! Аванс живёт на счёте 60, а карту учитывают за балансом — на 50-3 ей не место!"
+      },
+      {
+        icon: "🏖️",
+        title: "Оплаченная бумажная путёвка в санаторий РФ",
+        sum: "50 000 ₽ (без НДС)",
+        desc: "Оригинал номерного бланка санатория с печатью. Заезд ведущего инженера запланирован на следующий месяц.",
+        correct: "keep",
+        ok: "Идеально! Оплаченная санаторная путёвка законно ждёт выдачи на счёте 50-3 (выдадим через счёт 73; помним про двойную льготу — без НДС и без НДФЛ 1 раз в год!).",
+        err: "Это действующий оплаченный бланк путёвки до начала отдыха — самый настоящий денежный документ, оставляем в сейфе на счёте 50-3!"
+      },
+      {
+        icon: "☕",
+        title: "Почтовые марки, залитые чаем",
+        sum: "500 ₽ (слиплись и порваны)",
+        desc: "Секретарь нечаянно опрокинул кружку чая. Номинал размыт, Почта России испорченные марки не принимает и не меняет.",
+        correct: "writeoff",
+        ok: "Правильно! Испорченные марки использовать невозможно. Составляем акт о порче, берём объяснительную и списываем с 50-3 (через 94 на виновного или на 91-2).",
+        err: "Марки безнадёжно испорчены — на них уже нельзя отправить письмо. Их нужно списать со счёта 50-3 по акту о порче!"
+      },
+      {
+        icon: "📘",
+        title: "20 чистых бланков трудовых книжек",
+        sum: "Куплены в типографии по 250 ₽",
+        desc: "Новые пустые «корочки» с сериями и номерами, лежат в сейфе кадровика для будущих сотрудников.",
+        correct: "other",
+        ok: "Отлично! Чистые трудовые книжки — это БСО (не оплаченная услуга!). Расходы списываются сразу (или через счёт 10), а сами бланки живут на забалансовом счёте 006!",
+        err: "Вспомните Урок 2.5 и 6.1! Пустой бланк трудовой книжки — это БСО на забалансовом счёте 006, а не денежный документ на 50-3!"
+      },
+      {
+        icon: "🚇",
+        title: "Бумажный единый проездной для курьера",
+        sum: "3 000 ₽ (на следующий месяц)",
+        desc: "Физический проездной куплен заранее в кассе метро, действует с 1-го числа следующего месяца, пока лежит в сейфе.",
+        correct: "keep",
+        ok: "Точно в цель! Есть физический носитель, оплаченная стоимость и право на будущие поездки — классический денежный документ на счёте 50-3!",
+        err: "Это оплаченный бумажный проездной, срок которого ещё даже не начался! Его законное место до выдачи курьеру — на счёте 50-3!"
+      }
+    ];
+
+    let idx = 0;
+    let cardSolved = false;
+    let seconds = 0;
+    let timerId = null;
+
+    function fmtTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimerIfNeeded() {
+      if (timerId !== null) return;
+      timerId = setInterval(() => {
+        seconds++;
+        document.getElementById("hud-timer").textContent = `⏱️ ${fmtTime(seconds)}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function renderCard() {
+      const c = CARDS[idx];
+      cardSolved = false;
+
+      document.getElementById("hud-count").textContent = `${idx + 1} / ${CARDS.length}`;
+      document.getElementById("progress-fill").style.width = `${(idx / CARDS.length) * 100}%`;
+
+      // Тени колоды исчезают к последним картам
+      document.getElementById("sh-2").style.display = idx < CARDS.length - 2 ? "block" : "none";
+      document.getElementById("sh-1").style.display = idx < CARDS.length - 1 ? "block" : "none";
+
+      const cardEl = document.getElementById("card");
+      cardEl.className = "card";
+
+      document.getElementById("c-num").textContent = `Предмет из сейфа № ${idx + 1} из ${CARDS.length}`;
+      document.getElementById("c-icon").textContent = c.icon;
+      document.getElementById("c-title").textContent = c.title;
+      document.getElementById("c-sum").textContent = c.sum;
+      document.getElementById("c-desc").textContent = c.desc;
+
+      const verdict = document.getElementById("verdict");
+      verdict.className = "verdict";
+      verdict.innerHTML = "";
+
+      document.querySelectorAll(".act-btn").forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove("chosen-ok", "chosen-err");
+      });
+    }
+
+    document.querySelectorAll(".act-btn").forEach(btn => {
+      btn.onclick = () => {
+        if (cardSolved) return;
+        startTimerIfNeeded();
+
+        const c = CARDS[idx];
+        const chosen = btn.dataset.ans;
+        const cardEl = document.getElementById("card");
+        const verdict = document.getElementById("verdict");
+
+        if (chosen === c.correct) {
+          cardSolved = true;
+          cardEl.classList.remove("card-err");
+          cardEl.classList.add("card-ok");
+          btn.classList.add("chosen-ok");
+          document.querySelectorAll(".act-btn").forEach(b => b.disabled = true);
+
+          document.getElementById("progress-fill").style.width = `${((idx + 1) / CARDS.length) * 100}%`;
+
+          const isLast = idx === CARDS.length - 1;
+          verdict.className = "verdict v-ok";
+          verdict.innerHTML = `
+            <div><strong>✅ Верно!</strong> ${c.ok}</div>
+            <div class="next-wrap">
+              <button type="button" class="btn-next" id="btn-next">
+                ${isLast ? "Подписать акт ИНВ-15 ✓" : "Следующая карточка →"}
+              </button>
+            </div>
+          `;
+
+          document.getElementById("btn-next").onclick = () => {
+            if (isLast) {
+              stopTimer();
+              document.getElementById("deck-stage").style.display = "none";
+              document.getElementById("final-time").textContent = `⏱️ Ваше время: ${fmtTime(seconds)}`;
+              document.getElementById("victory-card").classList.add("show");
+            } else {
+              idx++;
+              renderCard();
+            }
+          };
+        } else {
+          // Сброс и перезапуск анимации встряхивания
+          cardEl.classList.remove("card-err");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("card-err");
+          btn.classList.add("chosen-err");
+
+          verdict.className = "verdict v-err";
+          verdict.innerHTML = `<strong>❌ Не совсем туда!</strong> ${c.err}`;
+        }
+      };
+    });
+
+    document.getElementById("btn-replay").onclick = () => {
+      stopTimer();
+      idx = 0;
+      seconds = 0;
+      document.getElementById("hud-timer").textContent = "⏱️ 00:00";
+      document.getElementById("victory-card").classList.remove("show");
+      document.getElementById("deck-stage").style.display = "block";
+      renderCard();
+    };
+
+    renderCard();
+  </script>
+</body>
+</html>
