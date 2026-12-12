@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажёр ООО «тчк баланса»: Авансовый отчёт АО-1 (2027)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Шапка практикума */
+    .header-card {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .header-title {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .brand-accent { color: #38bdf8; }
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .rule-pill {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .rule-pill strong { color: #fff; }
+
+    /* Бланк АО-1 */
+    .ao-sheet {
+      position: relative;
+      background: #fff;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      transition: all 0.35s ease;
+    }
+    .ao-sheet.success-glow {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28), 0 10px 26px rgba(22, 163, 74, 0.2);
+    }
+
+    .ao-stamp {
+      display: none;
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      border: 3px solid #16a34a;
+      color: #15803d;
+      background: rgba(240, 253, 244, 0.95);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.8px;
+      transform: rotate(-6deg);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .ao-sheet.success-glow .ao-stamp { display: block; }
+
+    .ao-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+    .ao-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: #0f172a;
+    }
+    .ao-sub {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .form-badge {
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 4px;
+    }
+
+    .section-heading {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #1e3a8a;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Список документов */
+    .docs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .doc-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px 12px;
+      transition: all 0.2s;
+    }
+    @media (max-width: 640px) {
+      .doc-row { grid-template-columns: 1fr; }
+    }
+    .doc-row.row-ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .doc-row.row-err {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doc-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    .doc-sum {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+    .doc-proof {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 3px;
+    }
+    .doc-hint {
+      display: none;
+      margin-top: 6px;
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 5px;
+    }
+    .doc-row.row-ok .doc-hint {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .doc-row.row-err .doc-hint {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Кнопки Принять / Отклонить */
+    .decision-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dec-btn {
+      padding: 7px 11px;
+      border: 2px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      color: #334155;
+      transition: all 0.15s;
+    }
+    .dec-btn:hover { border-color: #64748b; }
+    .dec-btn.active-accept {
+      border-color: #16a34a;
+      background: #16a34a;
+      color: #fff;
+    }
+    .dec-btn.active-reject {
+      border-color: #dc2626;
+      background: #dc2626;
+      color: #fff;
+    }
+
+    /* Блок расчетов (Шаг 2) */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .calc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .calc-label {
+      font-weight: 700;
+      font-size: 12px;
+      color: #334155;
+    }
+    .calc-input, .calc-select {
+      padding: 7px 10px;
+      border: 2px solid #60a5fa;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1e3a8a;
+      outline: none;
+      width: 100%;
+    }
+    .calc-input:focus, .calc-select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    .calc-input.is-valid, .calc-select.is-valid {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .calc-input.is-invalid, .calc-select.is-invalid {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    .inline-pair {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 6px;
+    }
+
+    /* Кнопки управления */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-check {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-check:hover { background: #1d4ed8; }
+    .btn-reset {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #cbd5e1; }
+
+    /* Обратная связь */
+    .feedback {
+      display: none;
+      margin-top: 12px;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .feedback.err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .feedback.ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+    .feedback ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+    .feedback li { margin-bottom: 4px; }
+
+    /* Победа для Stepik */
+    .stepik-victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .stepik-victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 18px;
+      background: #fff;
+      color: #15803d;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+
+    /* Копирайт */
+    .brand-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Шапка с условиями Положения -->
+    <div class="header-card">
+      <div class="header-title">✈️ Практикум <span class="brand-accent">ООО «тчк баланса»</span>: Проверка Авансового отчёта (2027)</div>
+      <div style="font-size:12.5px; color:#cbd5e1;">
+        Подотчётное лицо: <strong>Соколов Д.А.</strong> (коммерческий директор). Командировка: <strong>г. Казань, с 12.04.2027 (пн) по 15.04.2027 (чт)</strong> — 4 календарных дня. Выдан аванс: <strong>40 000 ₽</strong>.
+      </div>
+      <div class="rules-grid">
+        <div class="rule-pill">📋 <strong>Суточные по Положению:</strong> 1 500 ₽/день (норма без НДФЛ — 700 ₽/день)</div>
+        <div class="rule-pill">💺 <strong>Положением разрешены:</strong> выбор места в самолёте и такси (при служебке + чеке ККТ)</div>
+        <div class="rule-pill">🍽️ <strong>Питание:</strong> отдельно от суточных не возмещается</div>
+      </div>
+    </div>
+
+    <!-- Бланк АО-1 -->
+    <div class="ao-sheet" id="ao-sheet">
+      <div class="ao-stamp">УТВЕРЖДЕНО ✓</div>
+
+      <div class="ao-top">
+        <div>
+          <div class="ao-title">АВАНСОВЫЙ ОТЧЁТ № 17 от 19.04.2027</div>
+          <div class="ao-sub">Организация: <strong>ООО «тчк баланса»</strong> (ОСНО) • Подотчётное лицо: <strong>Соколов Д.А.</strong> • Получено аванса: <strong>40 000,00 ₽</strong></div>
+        </div>
+        <div class="form-badge">Форма АО-1</div>
+      </div>
+
+      <!-- Шаг 1 -->
+      <div class="section-heading">Шаг 1. Проверьте 6 приложенных документов (Принять в расходы или Отклонить?)</div>
+      <div class="docs-list" id="docs-list"></div>
+
+      <!-- Шаг 2 -->
+      <div class="section-heading">Шаг 2. Заполните итоговые расчёты бухгалтера</div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label class="calc-label" for="inp-approved">1. Итого утверждено расходов (₽):</label>
+          <input type="text" class="calc-input" id="inp-approved" placeholder="Например: 25000" />
+        </div>
+
+        <div class="calc-field">
+          <label class="calc-label">2. Итог расчёта (от аванса 40 000 ₽):</label>
+          <div class="inline-pair">
+            <select class="calc-select" id="sel-bal-type">
+              <option value="">— выберите —</option>
+              <option value="ost">Остаток (вернуть)</option>
+              <option value="per">Перерасход (доплатить)</option>
+            </select>
+            <input type="text" class="calc-input" id="inp-bal-sum" placeholder="Сумма, ₽" />
+          </div>
+        </div>
+
+        <div class="calc-field">
+          <label class="calc-label" for="inp-ndfl-base">3. База для НДФЛ и взносов с суточных (₽):</label>
+          <input type="text" class="calc-input" id="inp-ndfl-base" placeholder="Сверх 700 ₽/день за 4 дня" />
+        </div>
+
+        <div class="calc-field">
+          <label class="calc-label" for="sel-deadline">4. Крайний срок сдачи АО (вернулся в чт 15.04.2027):</label>
+          <select class="calc-select" id="sel-deadline">
+            <option value="">— выберите дату —</option>
+            <option value="16.04">16.04.2027 (пятница)</option>
+            <option value="18.04">18.04.2027 (воскресенье — 3 кал. дня)</option>
+            <option value="20.04">20.04.2027 (вторник — 3 раб. дня)</option>
+            <option value="30.04">30.04.2027 (конец месяца)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Кнопки -->
+      <div class="controls">
+        <button class="btn-check" id="btn-check">Проверить и утвердить АО-1</button>
+        <button class="btn-reset" id="btn-reset">Сбросить всё</button>
+      </div>
+
+      <!-- Обратная связь -->
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- Баннер победы -->
+    <div class="stepik-victory" id="stepik-victory">
+      <div style="font-size:16px; font-weight:800;">🏆 Безупречно! Авансовый отчёт ООО «тчк баланса» проверен и утверждён без единой ошибки!</div>
+      <div style="margin-top:4px; font-size:13px;">(А Соколову скажите принести кассовый чек ККТ из отеля — тогда доплатите ему 1 000 ₽!). Скопируйте кодовое слово для Stepik ниже:</div>
+      <div class="secret-code">АВАНС-501-2027</div>
+    </div>
+
+    <!-- Копирайт -->
+    <div class="brand-footer">
+      <span>© <strong>тчк баланса</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const DOCS = [
+      {
+        id: "ticket",
+        icon: "✈️",
+        name: "Авиабилет «Москва — Казань — Москва»",
+        sum: 14500,
+        proof: "Приложено: маршрут-квитанция электронного билета + посадочные талоны с отметкой о прохождении досмотра.",
+        correct: "accept",
+        hintOk: "Верно! Маршрут-квитанция + посадочный талон полностью подтверждают перелёт по Постановлению № 501.",
+        hintErr: "Этот расход нужно ПРИНЯТЬ: приложены и маршрут-квитанция, и посадочные талоны — комплект идеальный!"
+      },
+      {
+        id: "seat",
+        icon: "💺",
+        name: "Услуга «Выбор места у иллюминатора»",
+        sum: 1200,
+        proof: "Приложено: маршрут-квитанция с выделенной стоимостью услуги. В Положении о командировках ООО «тчк баланса» услуга разрешена.",
+        correct: "accept",
+        hintOk: "Верно! Минфин разрешает учитывать выбор места в расходах (без НДФЛ и взносов), если это закреплено в Положении о командировках и есть первичка.",
+        hintErr: "Этот расход нужно ПРИНЯТЬ: в Положении о командировках ООО «тчк баланса» выбор места разрешён, документ есть!"
+      },
+      {
+        id: "hotel",
+        icon: "🏨",
+        name: "Проживание в отеле «Волга» (3 ночи)",
+        sum: 18000,
+        proof: "Приложено: распечатка брони и ТОЛЬКО слип банковского терминала (кассового чека ККТ / БСО с QR-кодом нет!).",
+        correct: "reject",
+        hintOk: "Верно! Слип терминала без кассового чека ККТ с QR-кодом не подтверждает расходы для налога на прибыль! Отправляем Соколова запросить чек в отеле.",
+        hintErr: "Нельзя принимать! Слип терминала — как суп без ложки: без кассового чека ККТ (или фискального БСО) с QR-кодом налоговая снимет 18 000 ₽ из расходов!"
+      },
+      {
+        id: "taxi",
+        icon: "🚕",
+        name: "Такси «Аэропорт Казань — Отель» (прилёт в 01:40 ночи)",
+        sum: 1300,
+        proof: "Приложено: электронный кассовый чек ККТ с QR-кодом + служебная записка о ночном прилёте (общественный транспорт не работал).",
+        correct: "accept",
+        hintOk: "Верно! Есть экономическое обоснование (ночной прилёт, служебка), разрешение в Положении и полноценный чек ККТ с QR-кодом.",
+        hintErr: "Этот расход нужно ПРИНЯТЬ: ночной прилёт обоснован служебной запиской, такси разрешено Положением и подтверждено чеком ККТ!"
+      },
+      {
+        id: "food",
+        icon: "🍽️",
+        name: "Ужин в ресторане «Тюбетейка»",
+        sum: 3400,
+        proof: "Приложено: бумажный кассовый чек ККТ с чётким QR-кодом (эчпочмак, стейк, чай).",
+        correct: "reject",
+        hintOk: "Верно! Отдельное питание в командировке в расходы не принимается — для этого сотруднику выплачиваются суточные (даже при наличии идеального чека ККТ!).",
+        hintErr: "Нельзя принимать! Несмотря на хороший чек ККТ, отдельная оплата еды в ресторане не входит в перечень командировочных расходов — питание компенсируется суточными."
+      },
+      {
+        id: "perdiem",
+        icon: "🥪",
+        name: "Суточные за 4 дня командировки (1 500 ₽ × 4 дня)",
+        sum: 6000,
+        proof: "Приложено: приказ о командировке и билеты (чеков на трату суточных нет).",
+        correct: "accept",
+        hintOk: "Верно! Чеки на суточные НЕ нужны. Вся сумма по Положению (6 000 ₽) принимается в расходы по налогу на прибыль (а сверх 700 ₽/день начислим НДФЛ и взносы).",
+        hintErr: "Суточные нужно ПРИНЯТЬ полностью (6 000 ₽)! За суточные сотрудник отчитываться чеками не обязан, и в расходы по налогу на прибыль идёт вся сумма по локальному акту."
+      }
+    ];
+
+    const decisions = {}; // docId -> "accept" | "reject"
+
+    function formatRub(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+    }
+
+    function normalizeNum(str) {
+      if (!str) return NaN;
+      const cleaned = str.replace(/\s+/g, "").replace(/₽/g, "").replace(",", ".");
+      return parseFloat(cleaned);
+    }
+
+    function renderDocs(checked = false) {
+      const list = document.getElementById("docs-list");
+      list.innerHTML = "";
+      DOCS.forEach(doc => {
+        const chosen = decisions[doc.id];
+        const row = document.createElement("div");
+        row.className = "doc-row";
+        let hintText = "";
+        if (checked) {
+          if (chosen === doc.correct) {
+            row.classList.add("row-ok");
+            hintText = "✅ " + doc.hintOk;
+          } else {
+            row.classList.add("row-err");
+            hintText = "❌ " + (chosen ? doc.hintErr : "Вы не выбрали решение по этому документу!");
+          }
+        }
+
+        row.innerHTML = `
+          <div>
+            <div class="doc-header">
+              <span class="doc-name">${doc.icon} ${doc.name}</span>
+              <span class="doc-sum">${formatRub(doc.sum)}</span>
+            </div>
+            <div class="doc-proof">${doc.proof}</div>
+            <div class="doc-hint">${hintText}</div>
+          </div>
+          <div class="decision-btns">
+            <button type="button" class="dec-btn ${chosen === 'accept' ? 'active-accept' : ''}" data-id="${doc.id}" data-val="accept">✅ Принять</button>
+            <button type="button" class="dec-btn ${chosen === 'reject' ? 'active-reject' : ''}" data-id="${doc.id}" data-val="reject">❌ Отклонить</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll(".dec-btn").forEach(btn => {
+        btn.onclick = () => {
+          decisions[btn.dataset.id] = btn.dataset.val;
+          document.getElementById("ao-sheet").classList.remove("success-glow");
+          document.getElementById("stepik-victory").classList.remove("show");
+          document.getElementById("feedback").className = "feedback";
+          renderDocs(false);
+        };
+      });
+    }
+
+    function checkAll() {
+      const errors = [];
+      let docsAllRight = true;
+
+      DOCS.forEach(d => {
+        if (decisions[d.id] !== d.correct) {
+          docsAllRight = false;
+        }
+      });
+      renderDocs(true);
+
+      if (!docsAllRight) {
+        errors.push("Проверьте красные строки в <strong>Шаге 1</strong> — там есть ошибки в отборе документов (читайте подсказки под каждой строкой).");
+      }
+
+      // Проверка полей Шага 2
+      const inpApp = document.getElementById("inp-approved");
+      const selBalType = document.getElementById("sel-bal-type");
+      const inpBalSum = document.getElementById("inp-bal-sum");
+      const inpNdfl = document.getElementById("inp-ndfl-base");
+      const selDead = document.getElementById("sel-deadline");
+
+      [inpApp, selBalType, inpBalSum, inpNdfl, selDead].forEach(el => {
+        el.classList.remove("is-valid", "is-invalid");
+      });
+
+      let mathRight = true;
+
+      // 1. Утверждено расходов = 14500 + 1200 + 1300 + 6000 = 23000
+      if (normalizeNum(inpApp.value) === 23000) {
+        inpApp.classList.add("is-valid");
+      } else {
+        mathRight = false;
+        inpApp.classList.add("is-invalid");
+        errors.push("<strong>Поле 1 (Итого утверждено):</strong> сложите только 4 принятых расхода (авиабилет 14 500 + место 1 200 + такси 1 300 + суточные 6 000).");
+      }
+
+      // 2. Остаток 17000 (40000 - 23000)
+      const balTypeOk = selBalType.value === "ost";
+      const balSumOk = normalizeNum(inpBalSum.value) === 17000;
+      selBalType.classList.add(balTypeOk ? "is-valid" : "is-invalid");
+      inpBalSum.classList.add(balSumOk ? "is-valid" : "is-invalid");
+      if (!balTypeOk || !balSumOk) {
+        mathRight = false;
+        errors.push("<strong>Поле 2 (Остаток/перерасход):</strong> выдали 40 000 ₽, утвердили 23 000 ₽. Значит, у сотрудника образовался <em>Остаток</em> к возврату: 40 000 − 23 000 = 17 000 ₽.");
+      }
+
+      // 3. База НДФЛ с суточных = (1500 - 700) * 4 = 3200
+      if (normalizeNum(inpNdfl.value) === 3200) {
+        inpNdfl.classList.add("is-valid");
+      } else {
+        mathRight = false;
+        inpNdfl.classList.add("is-invalid");
+        errors.push("<strong>Поле 3 (База для НДФЛ с суточных):</strong> по РФ не облагается 700 ₽/день. Сверх нормы: (1 500 − 700) × 4 дня = 3 200 ₽.");
+      }
+
+      // 4. Крайний срок сдачи (чт 15.04 -> пт 16, пн 19, вт 20.04.2027)
+      if (selDead.value === "20.04") {
+        selDead.classList.add("is-valid");
+      } else {
+        mathRight = false;
+        selDead.classList.add("is-invalid");
+        errors.push("<strong>Поле 4 (Крайний срок сдачи):</strong> по Постановлению № 501 даётся <strong>3 рабочих дня</strong> со дня возвращения. Возврат в четверг 15.04.2027 → 1-й раб. день (пт 16.04), 2-й (пн 19.04), 3-й — <strong>вторник 20.04.2027</strong>!");
+      }
+
+      const sheet = document.getElementById("ao-sheet");
+      const fb = document.getElementById("feedback");
+      const victory = document.getElementById("stepik-victory");
+
+      if (docsAllRight && mathRight) {
+        sheet.classList.add("success-glow");
+        fb.className = "feedback ok";
+        fb.innerHTML = "<strong>✅ Идеально! Все документы отобраны верно, а расчёты сошлись копейка в копейку!</strong> Забирайте кодовое слово для Stepik ниже!";
+        victory.classList.add("show");
+      } else {
+        sheet.classList.remove("success-glow");
+        victory.classList.remove("show");
+        fb.className = "feedback err";
+        fb.innerHTML = `<strong>❌ Пока рано утверждать отчёт — нашли неточности:</strong><ul>${errors.map(e => `<li>${e}</li>`).join("")}</ul>`;
+      }
+    }
+
+    document.getElementById("btn-check").onclick = checkAll;
+    document.getElementById("btn-reset").onclick = () => {
+      Object.keys(decisions).forEach(k => delete decisions[k]);
+      ["inp-approved", "inp-bal-sum", "inp-ndfl-base"].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = "";
+        el.classList.remove("is-valid", "is-invalid");
+      });
+      ["sel-bal-type", "sel-deadline"].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = "";
+        el.classList.remove("is-valid", "is-invalid");
+      });
+      document.getElementById("ao-sheet").classList.remove("success-glow");
+      document.getElementById("stepik-victory").classList.remove("show");
+      document.getElementById("feedback").className = "feedback";
+      renderDocs(false);
+    };
+
+    renderDocs(false);
+  </script>
+</body>
+</html>
