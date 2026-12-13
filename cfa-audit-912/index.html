@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Аудит ЦФА № 912 — ООО «тчк баланса» (2027)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Верхняя карточка миссии со ссылкой на Atomyze */
+    .mission-card {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+    .mission-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mission-title {
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .brand-accent { color: #38bdf8; }
+    .btn-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12.5px;
+      transition: background 0.2s;
+    }
+    .btn-source:hover { background: #1d4ed8; }
+    .mission-steps {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .mission-steps strong { color: #fff; }
+
+    /* Бланк Служебной записки главбуха */
+    .memo-sheet {
+      position: relative;
+      background: #fff;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      transition: all 0.35s ease;
+    }
+    .memo-sheet.success-glow {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28), 0 10px 26px rgba(22, 163, 74, 0.2);
+    }
+
+    .memo-stamp {
+      display: none;
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      border: 3px solid #16a34a;
+      background: rgba(240, 253, 244, 0.96);
+      color: #15803d;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.7px;
+      transform: rotate(-5deg);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .memo-sheet.success-glow .memo-stamp { display: block; }
+
+    .memo-head {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .memo-title {
+      font-weight: 800;
+      font-size: 14.5px;
+      color: #0f172a;
+    }
+    .boss-quote {
+      margin-top: 8px;
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      color: #78350f;
+    }
+
+    /* 6 пунктов аудита */
+    .audit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .audit-item {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px 12px;
+      transition: all 0.2s;
+    }
+    .audit-item.is-ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .audit-item.is-err {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .item-q {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+    .ctrlf-tag {
+      font-family: "Courier New", monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    select.a-sel, input.a-inp {
+      width: 100%;
+      padding: 7px 10px;
+      border: 2px solid #60a5fa;
+      border-radius: 7px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    input.a-inp { max-width: 260px; font-weight: 800; }
+    select.a-sel:focus, input.a-inp:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    select.a-sel.v-ok, input.a-inp.v-ok {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    select.a-sel.v-err, input.a-inp.v-err {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    .inp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .inp-unit {
+      font-weight: 700;
+      color: #475569;
+      font-size: 12.5px;
+    }
+
+    .item-hint {
+      display: none;
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+    .audit-item.is-ok .item-hint {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .audit-item.is-err .item-hint {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Кнопки */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-check {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-check:hover { background: #1d4ed8; }
+    .btn-reset {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #cbd5e1; }
+
+    /* Итоговый вердикт директору (открывается при победе) */
+    .verdict-summary {
+      display: none;
+      margin-top: 14px;
+      background: #fff;
+      border: 2px solid #16a34a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .verdict-summary.show { display: block; }
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (max-width: 580px) {
+      .vs-grid { grid-template-columns: 1fr; }
+    }
+    .vs-box {
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .vs-best { background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
+    .vs-worst { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+    /* Победа для Stepik */
+    .stepik-victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .stepik-victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 18px;
+      background: #fff;
+      color: #15803d;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+
+    /* Копирайт */
+    .brand-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Шапка миссии -->
+    <div class="mission-card">
+      <div class="mission-top">
+        <div class="mission-title">⛓️ Практикум <span class="brand-accent">ООО «тчк баланса»</span>: Аудит ЦФА № 912</div>
+        <a class="btn-source" href="https://atomyze.ru/oper-docs/releases/" target="_blank" rel="noopener">
+          🌐 Открыть витрину выпусков ЦФА ↗
+        </a>
+      </div>
+      <div class="mission-steps">
+        <strong>Шаг 1:</strong> Перейдите по синей кнопке выше и скачайте <strong>«Решение о выпуске ЦФА № 912»</strong> (АО «ТБанк» от 11.12.2026 — ищите во вкладке «Действующие» или «Погашенные») <em>либо откройте PDF-копию из вложения в Stepik</em>.<br>
+        <strong>Шаг 2:</strong> Проведите бухгалтерскую экспертизу документа с помощью <code>Ctrl + F</code> и заполните 6 пунктов заключения ниже!
+      </div>
+    </div>
+
+    <!-- Служебная записка -->
+    <div class="memo-sheet" id="memo-sheet">
+      <div class="memo-stamp">АУДИТ ЦФА ЗАВЕРШЁН ✓</div>
+
+      <div class="memo-head">
+        <div class="memo-title">📋 ЗАКЛЮЧЕНИЕ ГЛАВНОГО БУХГАЛТЕРА ООО «тчк баланса» по ЦФА № 912</div>
+        <div class="boss-quote">
+          💬 <strong>Вопрос директора:</strong> «Смотри, банк выпустил ЦФА № 912 всего на 3 месяца под 22% годовых! Хочу купить <strong>1 000 ЦФА</strong> на <strong>1 000 000 ₽</strong> (номинал 1 000 ₽). Проверь условия, посчитай реальный доход и скажи, как мы это учтём в балансе!»
+        </div>
+      </div>
+
+      <div class="audit-list">
+        <!-- Пункт 1 -->
+        <div class="audit-item" id="box-1">
+          <div class="item-top">
+            <span class="item-q">1. Какое право удостоверяет ЦФА № 912 и через какой счёт идут расчёты?</span>
+            <span class="ctrlf-tag">🔍 п. 4.1 и п. 5.11</span>
+          </div>
+          <select class="a-sel" id="q1">
+            <option value="">— выберите вывод по документу —</option>
+            <option value="ok">Денежное требование (счёт 58 «Финансовые вложения»); оплата в рублях через Номинальный счёт Оператора (счёт 76).</option>
+            <option value="goods">Гибридное право на получение товара (аванс на счёте 60); оплата в криптовалюте.</option>
+            <option value="dep">Классический банковский вклад (счёт 55-3); оплата наличными через кассу.</option>
+          </select>
+          <div class="item-hint" id="h1"></div>
+        </div>
+
+        <!-- Пункт 2 -->
+        <div class="audit-item" id="box-2">
+          <div class="item-top">
+            <span class="item-q">2. Сколько рублей ГАРАНТИРОВАННОГО «Дополнительного дохода 1» получит ООО «тчк баланса» на всю пачку из 1 000 ЦФА (1 000 000 ₽), если Индекс МосБиржи упадёт?</span>
+            <span class="ctrlf-tag">🔍 п. 4.6 (стр. 5)</span>
+          </div>
+          <div class="inp-row">
+            <input type="text" class="a-inp" id="q2" placeholder="Введите число в рублях..." />
+            <span class="inp-unit">₽ (на все 1 000 ЦФА!)</span>
+          </div>
+          <div class="item-hint" id="h2"></div>
+        </div>
+
+        <!-- Пункт 3 -->
+        <div class="audit-item" id="box-3">
+          <div class="item-top">
+            <span class="item-q">3. Сколько рублей составит условный «Дополнительный доход 2» на ОДИН ЦФА (номинал 1 000 ₽) по формуле из Решения, если Индекс МосБиржи НЕ упадёт?</span>
+            <span class="ctrlf-tag">🔍 п. 4.7.3–4.7.4 (стр. 7–8)</span>
+          </div>
+          <div class="inp-row">
+            <input type="text" class="a-inp" id="q3" placeholder="Например: 45,10" />
+            <span class="inp-unit">₽ за 1 ЦФА (с округлением до копеек!)</span>
+          </div>
+          <div class="item-hint" id="h3"></div>
+        </div>
+
+        <!-- Пункт 4 -->
+        <div class="audit-item" id="box-4">
+          <div class="item-top">
+            <span class="item-q">4. Нужно ли бухгалтеру начислять доход по ставке 22% (Дт 76 — Кт 91-1) на 31.12.2026 и 31.01.2027?</span>
+            <span class="ctrlf-tag">🔍 п. 4.7.2–4.7.3 (стр. 6–7)</span>
+          </div>
+          <select class="a-sel" id="q4">
+            <option value="">— выберите правило бухучёта —</option>
+            <option value="yes">Да — проценты по любым ЦФА всегда начисляются равномерно на конец каждого месяца.</option>
+            <option value="ok">Нет! Допдоход 2 зависит от Индекса МосБиржи 23.03.2027 (может быть 0 ₽) — уверенности нет (ФСБУ 9/2025), признаём только в дату погашения (25.03.2027)!</option>
+            <option value="half">Начисляем половину (11%), чтобы перестраховаться.</option>
+          </select>
+          <div class="item-hint" id="h4"></div>
+        </div>
+
+        <!-- Пункт 5 -->
+        <div class="audit-item" id="box-5">
+          <div class="item-top">
+            <span class="item-q">5. Срок выпуска — 92 дня (погашение 25.03.2027). В какую строку Баланса на 31.12.2026 ставим этот миллион?</span>
+            <span class="ctrlf-tag">🔍 п. 4.4, 4.7, 4.10.1</span>
+          </div>
+          <select class="a-sel" id="q5">
+            <option value="">— выберите строку баланса —</option>
+            <option value="1250">Строка 1250 «Денежные средства и эквиваленты» — ведь до погашения осталось меньше 3 месяцев!</option>
+            <option value="ok">Строка 1240 «Краткосрочные финансовые вложения» — досрочного погашения нет, доход зависит от рынка, это НЕ эквивалент денег!</option>
+            <option value="1170">Строка 1170 «Долгосрочные финансовые вложения».</option>
+          </select>
+          <div class="item-hint" id="h5"></div>
+        </div>
+
+        <!-- Пункт 6 -->
+        <div class="audit-item" id="box-6">
+          <div class="item-top">
+            <span class="item-q">6. Что честно доложить директору о залоге, досрочном возврате и страховке АСВ (177-ФЗ)?</span>
+            <span class="ctrlf-tag">🔍 п. 4.10.1, п. 7, п. 11</span>
+          </div>
+          <select class="a-sel" id="q6">
+            <option value="">— выберите правдивый вердикт по рискам —</option>
+            <option value="safe">Застраховано АСВ до 1,4 млн ₽ (эмитент же банк!), и деньги можно вернуть досрочно в любой день.</option>
+            <option value="ok">Досрочного возврата нет, обеспечения (залога) нет, страховка АСВ НЕ действует — риск полностью зависит от рейтинга эмитента и Индекса МосБиржи!</option>
+            <option value="gov">Выпуск обеспечен государственной гарантией РФ и залогом недвижимости.</option>
+          </select>
+          <div class="item-hint" id="h6"></div>
+        </div>
+      </div>
+
+      <!-- Кнопки -->
+      <div class="controls">
+        <button type="button" class="btn-check" id="btn-check">Подписать заключение главбуха</button>
+        <button type="button" class="btn-reset" id="btn-reset">Сбросить</button>
+      </div>
+
+      <!-- Итоговый вердикт директору (открывается при успехе) -->
+      <div class="verdict-summary" id="verdict-summary">
+        <div style="font-weight:800; color:#15803d; font-size:13.5px;">📊 Итоговая справка для директора ООО «тчк баланса» (при вложении 1 000 000 ₽ = 1 000 ЦФА):</div>
+        <div class="vs-grid">
+          <div class="vs-box vs-best">
+            <strong>📈 Если Индекс МосБиржи 23.03.2027 ≥ старта:</strong><br>
+            Вернут: 1 000 000 ₽ + 30 ₽ (ДД1) + 55 450 ₽ (ДД2) = <strong>1 055 480 ₽</strong>!
+          </div>
+          <div class="vs-box vs-worst">
+            <strong>📉 Если Индекс МосБиржи упадёт хоть на 0,1%:</strong><br>
+            Вернут: 1 000 000 ₽ + 30 ₽ (ДД1) + 0 ₽ (ДД2) = <strong>1 000 030 ₽</strong>! *(Всего 30 рублей прибыли за 3 месяца!)*
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Баннер с кодовым словом -->
+    <div class="stepik-victory" id="stepik-victory">
+      <div style="font-size:16px; font-weight:800;">🏆 Блестящий аудит! Вы раскусили структурный ЦФА № 912 до последней копейки!</div>
+      <div style="margin-top:4px; font-size:13px;">Директор ООО «тчк баланса» в восторге от вашей внимательности! Введите кодовое слово в поле ответа Stepik ниже:</div>
+      <div class="secret-code">ЦФА-912-2027</div>
+    </div>
+
+    <!-- Подвал -->
+    <div class="brand-footer">
+      <span>© <strong>тчк баланса</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    function parseNum(str) {
+      if (!str) return NaN;
+      const clean = str.replace(/\s+/g, "").replace(/₽/g, "").replace(",", ".");
+      return parseFloat(clean);
+    }
+
+    function setResult(num, isOk, msg) {
+      const box = document.getElementById(`box-${num}`);
+      const field = document.getElementById(`q${num}`);
+      const hint = document.getElementById(`h${num}`);
+      box.classList.remove("is-ok", "is-err");
+      field.classList.remove("v-ok", "v-err");
+      box.classList.add(isOk ? "is-ok" : "is-err");
+      field.classList.add(isOk ? "v-ok" : "v-err");
+      hint.innerHTML = (isOk ? "✅ " : "❌ ") + msg;
+    }
+
+    function checkAudit() {
+      let okCount = 0;
+
+      // 1
+      const v1 = document.getElementById("q1").value;
+      if (v1 === "ok") {
+        okCount++;
+        setResult(1, true, "Точно! По п. 4.1 это денежное требование (счёт 58), а по п. 5.11 расчёты идут в рублях через Номинальный счёт Оператора (ООО «АТОМАЙЗ»).");
+      } else {
+        setResult(1, false, "Откройте п. 4.1 (стр. 5) и п. 5.11 (стр. 10) Решения: ЦФА удостоверяет денежное требование, оплата — в рублях через Номинальный счёт Оператора!");
+      }
+
+      // 2 (30 рублей на 1000 ЦФА)
+      const v2 = parseNum(document.getElementById("q2").value);
+      if (v2 === 30) {
+        okCount++;
+        setResult(2, true, "В точку! По п. 4.6 гарантированный Допдоход 1 — всего 3 копейки (0,03 ₽) за 1 ЦФА. На 1 000 ЦФА это ровно 30 рублей!");
+      } else if (v2 === 0.03 || v2 === 3) {
+        setResult(2, false, "Вы нашли 3 копейки (0,03 ₽) на ОДИН ЦФА — отличная находка! А теперь умножьте 0,03 ₽ на всю пачку из 1 000 ЦФА (сколько выйдет в рублях?).");
+      } else {
+        setResult(2, false, "Загляните в п. 4.6 на стр. 5: «Сумма Дополнительного дохода 1 на каждый ЦФА составляет 3 (Три) копейки». Умножьте 0,03 ₽ × 1 000 ЦФА!");
+      }
+
+      // 3 (55.45 руб. на 1 ЦФА)
+      const v3 = parseNum(document.getElementById("q3").value);
+      if (Math.abs(v3 - 55.45) < 0.001) {
+        okCount++;
+        setResult(3, true, "Безупречно! По п. 4.7.3: 1 000 × 22% × 92 / 365 = 55,45205... → по правилу математического округления из п. 4.7.4 это ровно 55,45 ₽ за 1 ЦФА!");
+      } else if (v3 === 55450 || v3 === 55452) {
+        setResult(3, false, "Вы посчитали на всю пачку (1 000 ЦФА), а в вопросе нужно указать сумму на ОДИН ЦФА (номинал 1 000 ₽) с округлением до копеек!");
+      } else {
+        setResult(3, false, "Посчитайте по формуле из п. 4.7.3 (стр. 7): ДД2 = 1000 × 22% × 92 / 365 и округлите до 2 знаков после запятой (п. 4.7.4)!");
+      }
+
+      // 4
+      const v4 = document.getElementById("q4").value;
+      if (v4 === "ok") {
+        okCount++;
+        setResult(4, true, "Браво! Это условный структурный доход: до 23–24 марта 2027 года он может превратиться в 0 ₽, поэтому заранее начислять 22% в декабре–феврале нельзя (и п. 4.7.3 прямо указывает начисление в дату погашения)!");
+      } else {
+        setResult(4, false, "Осторожно! В п. 4.7.3 сказано: минимальная сумма ДД2 — 0 ₽ (если Индекс МосБиржи упадёт), а дата начисления — Дата погашения (25.03.2027). Заранее начислять 22% нельзя!");
+      }
+
+      // 5
+      const v5 = document.getElementById("q5").value;
+      if (v5 === "ok") {
+        okCount++;
+        setResult(5, true, "Идеальная квалификация! Несмотря на короткий срок 92 дня, досрочного возврата нет (п. 4.10.1), а доход привязан к фондовому индексу — это строка 1240, а не 1250!");
+      } else {
+        setResult(5, false, "Не попадитесь в ловушку 92 дней! У этого ЦФА нет досрочного погашения (п. 4.10.1) и есть рыночный риск по Индексу МосБиржи — это краткосрочное финансовое вложение (строка 1240)!");
+      }
+
+      // 6
+      const v6 = document.getElementById("q6").value;
+      if (v6 === "ok") {
+        okCount++;
+        setResult(6, true, "Абсолютно честно и точно! Пункт 4.10.1 (нет досрочного погашения), пункт 7 (обеспечение не предусмотрено), пункт 11 (АСВ не страхует ЦФА!).");
+      } else {
+        setResult(6, false, "Проверьте п. 7 (стр. 10) и п. 11 (стр. 15): обеспечения нет, досрочного погашения нет, и ЦФА прямо НЕ застрахованы по 177-ФЗ (АСВ)!");
+      }
+
+      const sheet = document.getElementById("memo-sheet");
+      const verdict = document.getElementById("verdict-summary");
+      const victory = document.getElementById("stepik-victory");
+
+      if (okCount === 6) {
+        sheet.classList.add("success-glow");
+        verdict.classList.add("show");
+        victory.classList.add("show");
+      } else {
+        sheet.classList.remove("success-glow");
+        verdict.classList.remove("show");
+        victory.classList.remove("show");
+      }
+    }
+
+    document.getElementById("btn-check").onclick = checkAudit;
+    document.getElementById("btn-reset").onclick = () => {
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById(`q${i}`);
+        el.value = "";
+        el.classList.remove("v-ok", "v-err");
+        document.getElementById(`box-${i}`).classList.remove("is-ok", "is-err");
+        document.getElementById(`h${i}`).innerHTML = "";
+      }
+      document.getElementById("memo-sheet").classList.remove("success-glow");
+      document.getElementById("verdict-summary").classList.remove("show");
+      document.getElementById("stepik-victory").classList.remove("show");
+    };
+  </script>
+</body>
+</html>
