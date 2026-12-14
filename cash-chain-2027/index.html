@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Денежная цепочка ООО «тчк баланса» (2027)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Живая панель счетов наверху */
+    .dash {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      border: 2px solid #1e293b;
+      transition: all 0.35s ease;
+    }
+    .dash.done-glow {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3), 0 8px 22px rgba(22, 163, 74, 0.22);
+    }
+    .dash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dash-title { font-weight: 800; font-size: 14.5px; }
+    .brand-accent { color: #38bdf8; }
+    .dash-step {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .acc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    @media (max-width: 680px) {
+      .acc-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .acc-tile {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 7px 9px;
+      transition: all 0.25s;
+    }
+    .acc-tile.changed {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+    }
+    .acc-tile.bridge-open {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #fbbf24;
+    }
+    .acc-name {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .acc-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    /* Прогресс-полоса */
+    .p-track {
+      height: 7px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .p-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.35s ease;
+    }
+
+    /* Карточка активного шага */
+    .step-card {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 12px;
+    }
+    .step-card.step-ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .step-card.step-err {
+      border-color: #dc2626;
+    }
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .step-tag {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .step-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .step-title {
+      font-weight: 800;
+      font-size: 15.5px;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+    .step-desc {
+      color: #334155;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    /* Поля проводки */
+    .entry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 12px;
+    }
+    @media (max-width: 600px) {
+      .entry-grid { grid-template-columns: 1fr; }
+    }
+    .e-lbl {
+      display: block;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    select.e-sel, input.e-inp {
+      width: 100%;
+      padding: 8px 9px;
+      border: 2px solid #60a5fa;
+      border-radius: 7px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    select.e-sel.v-ok, input.e-inp.v-ok {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    select.e-sel.v-err, input.e-inp.v-err {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-go {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-go:hover { background: #1d4ed8; }
+    .btn-next {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-next:hover { background: #15803d; }
+
+    .fb {
+      display: none;
+      margin-top: 11px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .fb.err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .fb.ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    /* Лента проведённых проводок внизу */
+    .journal-box {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .journal-title {
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #334155;
+      margin-bottom: 7px;
+    }
+    .j-empty {
+      color: #94a3b8;
+      font-size: 12px;
+      font-style: italic;
+    }
+    .j-list {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .j-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border-left: 3px solid #16a34a;
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .j-entry {
+      font-family: "Courier New", monospace;
+      font-weight: 700;
+      color: #15803d;
+      white-space: nowrap;
+    }
+
+    /* Финал Stepik */
+    .victory {
+      display: none;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 20px;
+      background: #fff;
+      color: #15803d;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+    .btn-replay {
+      margin-top: 12px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-replay:hover { background: rgba(255,255,255,0.3); }
+
+    /* Подвал */
+    .brand-footer {
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Живая панель счетов -->
+    <div class="dash" id="dash">
+      <div class="dash-top">
+        <div class="dash-title">⛓️ Живая оборотка <span class="brand-accent">ООО «тчк баланса»</span> (Май 2027)</div>
+        <div class="dash-step" id="dash-step">Шаг 1 из 11</div>
+      </div>
+      <div class="acc-grid" id="acc-grid"></div>
+    </div>
+
+    <!-- Прогресс -->
+    <div class="p-track"><div class="p-fill" id="p-fill"></div></div>
+
+    <!-- Карточка шага -->
+    <div class="step-card" id="step-card"></div>
+
+    <!-- Журнал проведённых проводок -->
+    <div class="journal-box">
+      <div class="journal-title">📒 Журнал проведённых проводок (хронология цепочки):</div>
+      <div id="j-container"><div class="j-empty">Пока ни одной проводки — проведите Шаг 1 выше!</div></div>
+    </div>
+
+    <!-- Экран победы -->
+    <div class="victory" id="victory">
+      <div style="font-size:17px; font-weight:800;">🏆 Цепочка собрана! Все 600 000 ₽ сошлись до единой копейки!</div>
+      <div style="margin-top:6px; font-size:13px;">
+        Мостики <strong>57</strong> и <strong>71</strong> закрылись в <strong>0 ₽</strong>, в строке <strong>1250 Баланса</strong> — честные <strong>235 000 ₽</strong>, на <strong>50-3</strong> — 10 000 ₽, на <strong>58-3</strong> — 200 000 ₽, на ЕНС <strong>68.9</strong> — 150 000 ₽, и расход <strong>91-2</strong> — 5 000 ₽!<br>
+        Введите кодовое слово в поле ответа Stepik ниже:
+      </div>
+      <div class="secret-code">ЦЕПОЧКА-2027</div>
+      <div><button type="button" class="btn-replay" id="btn-replay">🔄 Пройти цепочку ещё раз</button></div>
+    </div>
+
+    <!-- Подвал -->
+    <div class="brand-footer">
+      <span>© <strong>тчк баланса</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const ACCOUNTS_META = [
+      { code: "50-1", label: "💵 50-1 Касса", isBridge: false },
+      { code: "51",   label: "🏦 51 Расч. счёт", isBridge: false },
+      { code: "52",   label: "🇨🇳 52 Валюта (CNY)", isBridge: false },
+      { code: "53",   label: "🤖 53 Цифр. рубль", isBridge: false },
+      { code: "57",   label: "🚛 57 В пути (мостик)", isBridge: true },
+      { code: "71",   label: "👤 71 Подотчёт (мостик)", isBridge: true },
+      { code: "50-3", label: "✉️ 50-3 Ден. док.", isBridge: false },
+      { code: "58-3", label: "📈 58-3 Заём (6 мес.)", isBridge: false }
+    ];
+
+    const ALL_ACCOUNTS = [
+      { v: "", t: "— счёт —" },
+      { v: "50-1", t: "50-1 (Касса)" },
+      { v: "50-3", t: "50-3 (Денежные документы)" },
+      { v: "51",   t: "51 (Расчётный счёт)" },
+      { v: "52",   t: "52 (Валютный счёт CNY)" },
+      { v: "53",   t: "53 (Счёт цифрового рубля)" },
+      { v: "57",   t: "57 (Переводы в пути)" },
+      { v: "58-3", t: "58-3 (Выданные займы)" },
+      { v: "68.9", t: "68.9 (Расчёты по ЕНС)" },
+      { v: "71",   t: "71 (Подотчётные лица)" },
+      { v: "91-2", t: "91-2 (Прочие расходы)" }
+    ];
+
+    const STEPS = [
+      {
+        type: "entry",
+        tag: "Шаг 1 • Инкассация (Разделы 2 и 8)",
+        date: "01.05.2027 (вечер)",
+        title: "Сдали наличную выручку инкассаторам",
+        desc: "Вечером 1 мая кассир ООО «тчк баланса» передал инкассаторам по препроводительной ведомости всю наличную выручку из сейфа (<strong>500 000 ₽</strong>). На счёт 51 деньги придут завтра.",
+        dt: "57", kt: "50-1", sum: 500000,
+        sumOpts: [500000, 100000, 600000],
+        ok: "Отлично! Касса 50-1 обнулилась, а 500 000 ₽ выехали в броневике по «мостику» счёта 57!",
+        err: "Деньги ушли из кассы (Кт 50-1), но до банка ещё не доехали — на ночь отправляем их на счёт 57 (Дт 57 — Кт 50-1)!"
+      },
+      {
+        type: "entry",
+        tag: "Шаг 2 • Банковская выписка (Разделы 3 и 8)",
+        date: "02.05.2027",
+        title: "Инкассация поступила в банк",
+        desc: "Утром 2 мая вы открыли Банк-Клиент и увидели в выписке зачисление инкассированной выручки <strong>500 000 ₽</strong> на расчётный счёт.",
+        dt: "51", kt: "57", sum: 500000,
+        sumOpts: [500000, 100000, 600000],
+        ok: "Идеально! Счёт 57 закрылся в 0 ₽, а на расчётном счёте 51 теперь 600 000 ₽!",
+        err: "Не дублируйте Кт 50-1! Вчера деньги ушли на 57-й, значит сегодня зачисляем на расчётный счёт с 57-го: Дт 51 — Кт 57!"
+      },
+      {
+        type: "entry",
+        tag: "Шаг 3 • Цифровой рубль (Раздел 4)",
+        date: "05.05.2027",
+        title: "Пополнили кошелёк Цифрового рубля",
+        desc: "5 мая компания перевела со своего расчётного счёта <strong>200 000 ₽</strong> на свой счёт цифрового рубля на платформе Банка России.",
+        dt: "53", kt: "51", sum: 200000,
+        sumOpts: [200000, 150000, 500000],
+        ok: "Точно! Для цифрового рубля используем балансовый счёт 53 (Дт 53 — Кт 51).",
+        err: "Цифровой рубль учитывается на счёте 53 «Счета цифрового рубля»! Списываем со счёта 51: Дт 53 — Кт 51 на 200 000 ₽."
+      },
+      {
+        type: "entry",
+        tag: "Шаг 4 • Налоги и ЕНС (Разделы 3 и 4)",
+        date: "10.05.2027",
+        title: "Заплатили налоги на ЕНС с цифрового кошелька",
+        desc: "10 мая ООО «тчк баланса» перечислило Единый налоговый платёж (<strong>150 000 ₽</strong> — в т.ч. НДС, НДФЛ и травматизм 2027 г.) напрямую со своего <strong>цифрового кошелька</strong> (комиссия ЦБ = 0 ₽).",
+        dt: "68.9", kt: "53", sum: 150000,
+        sumOpts: [150000, 200000, 50000],
+        ok: "Верно! На 53-м счёте осталось 50 000 ₽, а 150 000 ₽ ушли в «копилку» ЕНС на 68.9 (причём абсолютно бесплатно!).",
+        err: "Платили с цифрового кошелька (Кт 53, а не 51!), а ЕНП учитывается на субсчёте 68.9: Дт 68.9 — Кт 53!"
+      },
+      {
+        type: "entry",
+        tag: "Шаг 5 • Валюта, часть 1 (Раздел 5)",
+        date: "12.05.2027",
+        title: "Отправили рубли банку на покупку юаней",
+        desc: "ООО «тчк баланса» покупает <strong>10 000 CNY</strong>. Банк списывает рубли по своему коммерческому курсу 13,50 ₽ (<strong>135 000 ₽</strong>), а зачислит юани завтра. Проведите списание рублей со счёта 51 через «мостик».",
+        dt: "57", kt: "51", sum: 135000,
+        sumOpts: [135000, 130000, 5000],
+        ok: "Супер! Банк списал 135 000 ₽, и они ждут конвертации на «мостике» счёта 57.",
+        err: "Пока юани не зачислены на 52-й, отправляем списанные рубли на счёт 57 (Дт 57 — Кт 51) строго в сумме списания по выписке (135 000 ₽)!"
+      },
+      {
+        type: "entry",
+        tag: "Шаг 6 • Валюта, часть 2 (Раздел 5)",
+        date: "13.05.2027",
+        title: "Зачислили купленные юани строго по курсу ЦБ",
+        desc: "13 мая на текущий валютный счёт поступили <strong>10 000 CNY</strong>. Официальный курс ЦБ РФ на этот день — <strong>13,00 ₽/CNY</strong> (= 130 000 ₽). По какой сумме ставим юани на счёт 52?",
+        dt: "52", kt: "57", sum: 130000,
+        sumOpts: [130000, 135000, 5000],
+        ok: "Браво! На счёт 52 валюта всегда встаёт строго по официальному курсу ЦБ РФ (130 000 ₽). На 57-м осталась разница 5 000 ₽!",
+        err: "По ПБУ 3/2006 валюту зачисляют на счёт 52 с кредита счёта 57 строго по курсу ЦБ РФ — 130 000 ₽ (а не по курсу банка 135 000 ₽)!"
+      },
+      {
+        type: "entry",
+        tag: "Шаг 7 • Валюта, часть 3 (Раздел 5)",
+        date: "13.05.2027",
+        title: "Списали разницу от покупки валюты дороже ЦБ",
+        desc: "Мы отдали банку 135 000 ₽, а получили валюту оценкой 130 000 ₽ по ЦБ. Куда списать «зависшие» на счёте 57 <strong>5 000 ₽</strong> разницы от конвертации?",
+        dt: "91-2", kt: "57", sum: 5000,
+        sumOpts: [5000, 130000, 135000],
+        ok: "Идеально! Счёт 57 снова закрылся ровно в 0 ₽, а конверсионная разница 5 000 ₽ ушла в прочие расходы на 91-2!",
+        err: "Покупка валюты дороже курса ЦБ — это прочий расход (Дт 91-2 — Кт 57 на 5 000 ₽). Именно эта проводка обнулит счёт 57!"
+      },
+      {
+        type: "entry",
+        tag: "Шаг 8 • Бизнес-карта (Разделы 2 и 8)",
+        date: "15.05.2027",
+        title: "Сотрудник снял наличку с корпоративной карты",
+        desc: "15 мая офис-менеджер снял в банкомате с корпоративной бизнес-карты <strong>10 000 ₽</strong> на покупку почтовых марок (списание по счёту 51 прошло тем же днём). Деньги в кассу офиса не сдавались!",
+        dt: "71", kt: "51", sum: 10000,
+        sumOpts: [10000, 5000, 50000],
+        ok: "Точно! Не гоняем деньги зря через 50-1 — снятие наличных с бизнес-карты сразу идёт под отчёт сотруднику (Дт 71 — Кт 51)!",
+        err: "Помните Урок 8.2? Когда сотрудник снимает наличные с бизнес-карты на хознужды, в кассу 50-1 их НЕ приходуют — сразу Дт 71 — Кт 51!"
+      },
+      {
+        type: "entry",
+        tag: "Шаг 9 • Денежные документы (Раздел 6)",
+        date: "16.05.2027",
+        title: "Приняли купленные почтовые марки в сейф",
+        desc: "16 мая менеджер сдал авансовый отчёт с квитанцией Почты России и передал в сейф бухгалтерии <strong>200 почтовых марок по 50 ₽</strong> (всего на <strong>10 000 ₽</strong>, без НДС) по «фондовому» ПКО.",
+        dt: "50-3", kt: "71", sum: 10000,
+        sumOpts: [10000, 5000, 20000],
+        ok: "Красиво! Мостик 71-го счёта закрылся в 0 ₽, а почтовые марки легли в сейф на субсчёт 50-3!",
+        err: "Почтовые марки — денежный документ (Дт 50-3, а не 50-1!), и закрываем мы ими подотчётный счёт сотрудника (Кт 71)!"
+      },
+      {
+        type: "entry",
+        tag: "Шаг 10 • Финансовые вложения (Раздел 9)",
+        date: "20.05.2027",
+        title: "Выдали процентный заём партнёру",
+        desc: "20 мая ООО «тчк баланса» выдало надёжному партнёру со счёта 51 <strong>процентный заём 200 000 ₽</strong> сроком на 6 месяцев под 18% годовых.",
+        dt: "58-3", kt: "51", sum: 200000,
+        sumOpts: [200000, 55000, 100000],
+        ok: "Блестяще! Раз заём процентный, он приносит доход и становится краткосрочным финансовым вложением на счёте 58-3! На 51-м осталось ровно 55 000 ₽.",
+        err: "Процентный заём другой организации — это финансовое вложение на субсчёте 58-3! Переводим со счёта 51: Дт 58-3 — Кт 51 на 200 000 ₽."
+      },
+      {
+        type: "final_bs",
+        tag: "Шаг 11 • Финал: Баланс на 31.05.2027 (Раздел 1 + ФСБУ 4/2023)",
+        date: "31.05.2027",
+        title: "Соберите итоговую строку 1250 «Денежные средства»!",
+        desc: "Посмотрите на живую панель счетов сверху! Все проводки мая выполнены, курсы валют не менялись. Какая итоговая сумма должна попасть в <strong>строку 1250 Бухгалтерского баланса</strong> (не забудьте отсечь 50-3 и 58-3!)?",
+        correctSum: 235000,
+        ok: "Ура!! 0 (50-1) + 55 000 (51) + 130 000 (52) + 50 000 (53) + 0 (57) = ровно 235 000 ₽! А 50-3 (10 тыс.) идёт в дебиторку/прочие, 58-3 (200 тыс.) — в строку 1240!",
+        err: "Сложите сверху ТОЛЬКО денежные счета (50-1 + 51 + 52 + 53 + 57). Напоминание: 50-3 (марки) и 58-3 (заём на 6 мес.) в строку 1250 НЕ входят!"
+      }
+    ];
+
+    let curStep = 0;
+    let balances = { "50-1": 500000, "51": 100000, "52": 0, "53": 0, "57": 0, "71": 0, "50-3": 0, "58-3": 0 };
+    let lastChanged = new Set();
+    let stepSolved = false;
+    const journal = [];
+
+    function fmt(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+    }
+
+    function renderDash() {
+      document.getElementById("dash-step").textContent = `Шаг ${Math.min(curStep + 1, STEPS.length)} из ${STEPS.length}`;
+      const grid = document.getElementById("acc-grid");
+      grid.innerHTML = ACCOUNTS_META.map(a => {
+        const v = balances[a.code];
+        let cls = "acc-tile";
+        if (lastChanged.has(a.code)) cls += " changed";
+        else if (a.isBridge && v > 0) cls += " bridge-open";
+        return `
+          <div class="${cls}">
+            <div class="acc-name">${a.label}</div>
+            <div class="acc-val">${fmt(v)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderJournal() {
+      const box = document.getElementById("j-container");
+      if (journal.length === 0) {
+        box.innerHTML = `<div class="j-empty">Пока ни одной проводки — проведите Шаг 1 выше!</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="j-list" id="j-list">` + journal.map((j, idx) =>
+        `<div class="j-row"><span><strong>${idx + 1}.</strong> ${j.title}</span><span class="j-entry">Дт ${j.dt} — Кт ${j.kt} • ${fmt(j.sum)}</span></div>`
+      ).join("") + `</div>`;
+      const listEl = document.getElementById("j-list");
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function renderStep() {
+      const s = STEPS[curStep];
+      stepSolved = false;
+
+      document.getElementById("p-fill").style.width = `${(curStep / STEPS.length) * 100}%`;
+      const card = document.getElementById("step-card");
+      card.className = "step-card";
+
+      if (s.type === "entry") {
+        const optHtml = ALL_ACCOUNTS.map(o => `<option value="${o.v}">${o.t}</option>`).join("");
+        const sumHtml = `<option value="">— сумма —</option>` + s.sumOpts.map(sm => `<option value="${sm}">${fmt(sm)}</option>`).join("");
+
+        card.innerHTML = `
+          <div class="step-head">
+            <span class="step-tag">${s.tag}</span>
+            <span class="step-date">📅 ${s.date}</span>
+          </div>
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.desc}</div>
+          <div class="entry-grid">
+            <div>
+              <label class="e-lbl" for="sel-dt">Дебет (Дт)</label>
+              <select class="e-sel" id="sel-dt">${optHtml}</select>
+            </div>
+            <div>
+              <label class="e-lbl" for="sel-kt">Кредит (Кт)</label>
+              <select class="e-sel" id="sel-kt">${optHtml}</select>
+            </div>
+            <div>
+              <label class="e-lbl" for="sel-sum">Сумма, ₽</label>
+              <select class="e-sel" id="sel-sum">${sumHtml}</select>
+            </div>
+          </div>
+          <div class="controls">
+            <button type="button" class="btn-go" id="btn-go">Провести операцию ✓</button>
+          </div>
+          <div class="fb" id="fb"></div>
+        `;
+
+        document.getElementById("btn-go").onclick = () => {
+          if (stepSolved) return;
+          const dtEl = document.getElementById("sel-dt");
+          const ktEl = document.getElementById("sel-kt");
+          const smEl = document.getElementById("sel-sum");
+          const fb = document.getElementById("fb");
+
+          const dtOk = dtEl.value === s.dt;
+          const ktOk = ktEl.value === s.kt;
+          const smOk = parseInt(smEl.value || "0", 10) === s.sum;
+
+          dtEl.className = "e-sel " + (dtOk ? "v-ok" : "v-err");
+          ktEl.className = "e-sel " + (ktOk ? "v-ok" : "v-err");
+          smEl.className = "e-sel " + (smOk ? "v-ok" : "v-err");
+
+          if (dtOk && ktOk && smOk) {
+            stepSolved = true;
+            dtEl.disabled = ktEl.disabled = smEl.disabled = true;
+            card.classList.add("step-ok");
+
+            lastChanged = new Set();
+            if (balances.hasOwnProperty(s.dt)) { balances[s.dt] += s.sum; lastChanged.add(s.dt); }
+            if (balances.hasOwnProperty(s.kt)) { balances[s.kt] -= s.sum; lastChanged.add(s.kt); }
+            journal.push({ title: s.title, dt: s.dt, kt: s.kt, sum: s.sum });
+
+            renderDash();
+            renderJournal();
+            document.getElementById("p-fill").style.width = `${((curStep + 1) / STEPS.length) * 100}%`;
+
+            fb.className = "fb ok";
+            fb.innerHTML = `<strong>✅ Проведено!</strong> ${s.ok}`;
+            const ctrl = card.querySelector(".controls");
+            ctrl.innerHTML = `<button type="button" class="btn-next" id="btn-next">К следующему шагу (${curStep + 2} из ${STEPS.length}) →</button>`;
+            document.getElementById("btn-next").onclick = () => {
+              curStep++;
+              lastChanged.clear();
+              renderDash();
+              renderStep();
+            };
+          } else {
+            card.classList.add("step-err");
+            fb.className = "fb err";
+            fb.innerHTML = `<strong>❌ Не сходится!</strong> ${s.err}`;
+          }
+        };
+      } else {
+        // Финальный шаг 11: сборка строки 1250 Баланса
+        card.innerHTML = `
+          <div class="step-head">
+            <span class="step-tag">${s.tag}</span>
+            <span class="step-date">📅 ${s.date}</span>
+          </div>
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.desc}</div>
+          <div class="entry-grid" style="grid-template-columns: 1fr;">
+            <div>
+              <label class="e-lbl" for="inp-1250">Итоговая сумма строки 1250 «Денежные средства и денежные эквиваленты» (в рублях):</label>
+              <input type="text" class="e-inp" id="inp-1250" placeholder="Посчитайте по панели счетов сверху (например: 200000)" />
+            </div>
+          </div>
+          <div class="controls">
+            <button type="button" class="btn-go" id="btn-go">Проверить Баланс 1250 ✓</button>
+          </div>
+          <div class="fb" id="fb"></div>
+        `;
+
+        document.getElementById("btn-go").onclick = () => {
+          const inp = document.getElementById("inp-1250");
+          const val = parseFloat((inp.value || "").replace(/\s+/g, "").replace(/₽/g, "").replace(",", "."));
+          const fb = document.getElementById("fb");
+
+          if (val === s.correctSum) {
+            inp.className = "e-inp v-ok";
+            inp.disabled = true;
+            card.classList.remove("step-err");
+            card.classList.add("step-ok");
+            document.getElementById("p-fill").style.width = "100%";
+            document.getElementById("dash").classList.add("done-glow");
+            fb.className = "fb ok";
+            fb.innerHTML = `<strong>✅ Идеально!</strong> ${s.ok}`;
+            card.querySelector(".controls").innerHTML = "";
+            document.getElementById("victory").classList.add("show");
+          } else {
+            inp.className = "e-inp v-err";
+            card.classList.add("step-err");
+            fb.className = "fb err";
+            fb.innerHTML = `<strong>❌ Проверьте строку 1250!</strong> ${s.err}`;
+          }
+        };
+      }
+    }
+
+    document.getElementById("btn-replay").onclick = () => {
+      curStep = 0;
+      balances = { "50-1": 500000, "51": 100000, "52": 0, "53": 0, "57": 0, "71": 0, "50-3": 0, "58-3": 0 };
+      lastChanged.clear();
+      journal.length = 0;
+      document.getElementById("dash").classList.remove("done-glow");
+      document.getElementById("victory").classList.remove("show");
+      renderDash();
+      renderJournal();
+      renderStep();
+    };
+
+    renderDash();
+    renderJournal();
+    renderStep();
+  </script>
+</body>
+</html>
