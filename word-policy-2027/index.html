@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Учетная_политика_2027_тчк_баланса.docx — Word</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Окно Microsoft Word */
+    .word-window {
+      background: #d1d5db;
+      border: 2px solid #1e3a8a;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .word-window.all-done {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3), 0 12px 28px rgba(22, 163, 74, 0.22);
+    }
+
+    /* Синяя шапка Word */
+    .word-titlebar {
+      background: #2b579a;
+      color: #fff;
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .word-filename {
+      font-weight: 700;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .w-logo {
+      background: #fff;
+      color: #2b579a;
+      font-weight: 900;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .word-progress {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Лента вкладок Word */
+    .word-ribbon {
+      background: #f3f4f6;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ribbon-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .r-tab {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .r-tab:hover { border-color: #2b579a; }
+    .r-tab.active {
+      background: #2b579a;
+      border-color: #2b579a;
+      color: #fff;
+    }
+    .r-tab.done {
+      border-color: #16a34a;
+      color: #15803d;
+      background: #f0fdf4;
+    }
+    .r-tab.active.done {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+    .font-tools {
+      font-size: 11px;
+      color: #64748b;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .font-pill {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Белый лист А4 внутри серого поля Word */
+    .word-workspace {
+      padding: 14px;
+      background: #cbd5e1;
+    }
+    .a4-page {
+      position: relative;
+      background: #fff;
+      border: 1px solid #94a3b8;
+      padding: 22px 24px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+      border-radius: 2px;
+      font-family: "Georgia", "Times New Roman", serif;
+      transition: background 0.3s ease;
+    }
+    @media (max-width: 600px) {
+      .a4-page { padding: 14px 12px; }
+    }
+    .a4-page.page-ok {
+      background: #fcfffd;
+    }
+
+    .doc-stamp {
+      display: none;
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      border: 3px solid #16a34a;
+      color: #15803d;
+      background: rgba(240, 253, 244, 0.96);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: "Segoe UI", sans-serif;
+      font-weight: 900;
+      font-size: 12.5px;
+      letter-spacing: 0.7px;
+      transform: rotate(-5deg);
+      pointer-events: none;
+    }
+    .a4-page.page-ok .doc-stamp { display: block; }
+
+    /* Шапка приказа */
+    .doc-header {
+      text-align: center;
+      border-bottom: 1.5px solid #334155;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .doc-org {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      color: #0f172a;
+    }
+    .doc-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-top: 3px;
+      color: #1e3a8a;
+    }
+    .doc-sub {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .sec-pane { display: none; }
+    .sec-pane.active { display: block; }
+
+    /* Пункт приказа */
+    .clause-box {
+      margin-bottom: 13px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+    .clause-box.c-ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .clause-box.c-err {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .clause-title {
+      font-family: "Segoe UI", sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      color: #2b579a;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 5px;
+    }
+    .clause-text {
+      font-size: 13.5px;
+      color: #111827;
+      margin-bottom: 7px;
+    }
+
+    /* Жёлтая выпадающая вставка внутри документа Word */
+    select.w-sel {
+      width: 100%;
+      padding: 7px 9px;
+      border: 2px solid #eab308;
+      background: #fef9c3;
+      color: #1e293b;
+      border-radius: 6px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    select.w-sel:focus { border-color: #2b579a; }
+    .clause-box.c-ok select.w-sel {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .clause-box.c-err select.w-sel {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .c-hint {
+      display: none;
+      margin-top: 6px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 5px;
+    }
+    .clause-box.c-ok .c-hint {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .clause-box.c-err .c-hint {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Кнопки управления */
+    .doc-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .btn-word {
+      background: #2b579a;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-word:hover { background: #1e3a8a; }
+    .btn-rst {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-rst:hover { background: #cbd5e1; }
+
+    .fb {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 12.5px;
+    }
+    .fb.err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .fb.ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    /* Победа и кодовое слово + копирование готовой УП */
+    .stepik-victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .stepik-victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 18px;
+      background: #fff;
+      color: #15803d;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+    .btn-copy-up {
+      margin-top: 10px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.6);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-copy-up:hover { background: rgba(255,255,255,0.3); }
+
+    /* Строка состояния Word внизу */
+    .word-statusbar {
+      background: #2b579a;
+      color: #e0e7ff;
+      padding: 4px 12px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Копирайт */
+    .brand-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .brand-footer strong { color: #1e293b; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="word-window" id="word-window">
+      <!-- Синяя шапка Word -->
+      <div class="word-titlebar">
+        <div class="word-filename">
+          <span class="w-logo">W</span>
+          <span>Учетная_политика_2027_тчк_баланса.docx — Word</span>
+        </div>
+        <div class="word-progress" id="w-progress">Разделов собрано: 0 / 3</div>
+      </div>
+
+      <!-- Лента вкладок документа -->
+      <div class="word-ribbon">
+        <div class="ribbon-tabs">
+          <button type="button" class="r-tab active" id="rtab-0" onclick="switchSec(0)">1. Бухучёт 2027 <span id="ric-0">📝</span></button>
+          <button type="button" class="r-tab" id="rtab-1" onclick="switchSec(1)">2. Налоги: ОСНО <span id="ric-1">📝</span></button>
+          <button type="button" class="r-tab" id="rtab-2" onclick="switchSec(2)">3. Налоги: УСН «Д−Р» <span id="ric-2">📝</span></button>
+        </div>
+        <div class="font-tools">
+          <span class="font-pill">Times New Roman</span>
+          <span class="font-pill">12</span>
+          <span class="font-pill"><b>Ж</b> <i>К</i> <u>Ч</u></span>
+        </div>
+      </div>
+
+      <!-- Серый фон + Белый лист А4 -->
+      <div class="word-workspace">
+        <div class="a4-page" id="a4-page">
+          <div class="doc-stamp" id="doc-stamp">РАЗДЕЛ УТВЕРЖДЁН ✓</div>
+
+          <div class="doc-header">
+            <div class="doc-org" id="hdr-org">ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «ТЧК БАЛАНСА»</div>
+            <div class="doc-title" id="hdr-title">ПРИКАЗ № 2027-УП «Об утверждении Учётной политики на 2027 год»</div>
+            <div class="doc-sub" id="hdr-sub">Раздел I. Бухгалтерский учёт денежных средств, финвложений и Пояснений (единый для группы компаний)</div>
+          </div>
+
+          <!-- Контейнеры 3 разделов -->
+          <div class="sec-pane active" id="sec-0"></div>
+          <div class="sec-pane" id="sec-1"></div>
+          <div class="sec-pane" id="sec-2"></div>
+
+          <div class="doc-controls">
+            <button type="button" class="btn-word" onclick="checkCurrentSec()">Проверить этот раздел приказа</button>
+            <button type="button" class="btn-rst" onclick="resetCurrentSec()">Сбросить раздел</button>
+          </div>
+          <div class="fb" id="fb"></div>
+        </div>
+      </div>
+
+      <!-- Нижняя панель Word -->
+      <div class="word-statusbar">
+        <span id="sb-page">Раздел 1 из 3 • Русский (Россия)</span>
+        <span>Пунктов проверено: <strong id="sb-pts">0 из 10</strong></span>
+      </div>
+    </div>
+
+    <!-- Баннер победы для Stepik -->
+    <div class="stepik-victory" id="stepik-victory">
+      <div style="font-size:16px; font-weight:800;">🏆 Приказ об Учётной политике ООО «тчк баланса» на 2027 год идеально собран!</div>
+      <div style="margin-top:4px; font-size:13px;">Все 10 формулировок (БУ + Пояснения + ОСНО + УСН) безупречны с точки зрения законов 2027 года. Введите кодовое слово в поле ответа Stepik ниже:</div>
+      <div class="secret-code">ПОЛИТИКА-2027</div>
+      <div>
+        <button type="button" class="btn-copy-up" id="btn-copy-up" onclick="copyPolicy()">📋 Скопировать собранный текст Учётной политики в буфер</button>
+      </div>
+    </div>
+
+    <!-- Подвал -->
+    <div class="brand-footer">
+      <span>© <strong>ООО «тчк баланса»</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      {
+        org: "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «ТЧК БАЛАНСА»",
+        title: "ПРИКАЗ № 2027-УП «Об утверждении Учётной политики на 2027 год»",
+        sub: "Раздел I. Бухгалтерский учёт денежных средств, финвложений и Пояснений (ФСБУ 2027)",
+        clauses: [
+          {
+            id: "c1",
+            title: "Пункт 1.1. Стандарты признания доходов, расходов и отсрочек",
+            lead: "С 01.01.2027 проценты, дивиденды, курсовые разницы и комиссии банков признаются в учёте на счёте 91 в соответствии с:",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "old", t: "ПБУ 9/99 «Доходы организации» и ПБУ 10/99 «Расходы организации»; дисконтируем все отсрочки платежа свыше 30 дней." },
+              { v: "ok", t: "ФСБУ 9/2025 «Доходы» и ФСБУ 10/2026 «Расходы» в составе доходов/расходов, отличных от выручки и обычных видов деятельности; при отсрочке до 12 месяцев дисконтирование не применяется." },
+              { v: "none", t: "ПБУ 19/02 — а отсрочку платежа от 12 до 36 месяцев не дисконтируем никогда, даже если не являемся МСП." }
+            ],
+            ok: "Точно! С 1 января 2027 года ПБУ 9/99 и 10/99 утратили силу — их заменили ФСБУ 9/2025 и 10/2026 (а право не дисконтировать отсрочки до 12 мес. закреплено в п. 31!).",
+            err: "Осторожно! ПБУ 9/99 и 10/99 отменены с 2027 года, а не дисконтировать отсрочки свыше 12 мес. обычным компаниям нельзя."
+          },
+          {
+            id: "c2",
+            title: "Пункт 1.2. Денежные эквиваленты (строка 1250 Баланса) и ЦФА",
+            lead: "Для составления Бухгалтерского баланса (ФСБУ 4/2023) и ОДДС (ПБУ 23/2011) к денежным эквивалентам относятся:",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "ok", t: "Депозиты до востребования и срочные вклады / надёжные долговые инструменты сроком до 3 месяцев (90 дней) с даты размещения без существенного риска потери стоимости (структурные ЦФА с доходом от индекса биржи и без досрочного возврата — не эквиваленты!)." },
+              { v: "year", t: "Все банковские депозиты и облигации со сроком погашения до 12 месяцев включительно, а также остаток на счёте 50-3." },
+              { v: "crypto", t: "Цифровые рубли (счёт 53), стейблкоины USDT для расчётов с Китаем и биржевые акции." }
+            ],
+            ok: "Идеально! Критерий 3 месяцев с даты размещения (ПБУ 23/2011) и исключение структурных рисковых бумаг — безупречная формулировка!",
+            err: "Проверьте границы! Вклады до 12 мес. и счёт 50-3 в строку 1250 не входят, а USDT и акции — это вообще не деньги и не эквиваленты!"
+          },
+          {
+            id: "c3",
+            title: "Пункт 1.3. Оценка выбытия финансовых вложений и допзатраты (ПБУ 19/02)",
+            lead: "При выбытии финансовых вложений, учитываемых на счёте 58 (включая ЦФА-денежные требования на субсчёте 58-5):",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "avg_all", t: "Все без исключения финансовые вложения (включая займы, доли в ООО и финансовые векселя) списываются по средней первоначальной стоимости." },
+              { v: "ok", t: "Котируемые акции, облигации и ЦФА списываются по средней первоначальной стоимости; займы, депозиты, векселя и доли в ООО — строго по стоимости каждой единицы; допрасходы до 5% от цены покупки относятся сразу на счёт 91-2." },
+              { v: "res", t: "Допрасходы всегда включаются в 58-й, а резерв под обесценение (счёт 59) создаётся только по котируемым на бирже акциям." }
+            ],
+            ok: "Блестяще! По п. 27 ПБУ 19/02 вклады в УК, займы, депозиты и векселя нельзя усреднять — только по единице, а несущественные комиссии до 5% удобно списать на 91-2 (п. 11)!",
+            err: "Загляните в п. 27 и 37 ПБУ 19/02: доли в ООО, займы и векселя списывают строго по единице, а счёт 59 создают только по НЕкотируемым вложениям!"
+          },
+          {
+            id: "c4",
+            title: "Пункт 1.4. Сроки подотчёта и Пояснения к отчётности (ФСБУ 4/2023)",
+            lead: "В части наличных расчётов и годовой бухгалтерской отчётности компания закрепляет:",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "15d", t: "Срок сдачи авансового отчёта по хознуждам и по командировкам — 15 рабочих дней; Пояснения к балансу при упрощённой отчётности не составляются." },
+              { v: "ok", t: "Срок отчёта по хознуждам — 10 раб. дней, по командировкам — 3 раб. дня (Пост. № 501); в обязательных Пояснениях по ФСБУ 4/2023 раскрываются выбранные в УП способы учёта, свёрнутый показ в ОФР и суммы ограниченных в использовании ДС (п. 25 ПБУ 23/2011)." },
+              { v: "copy", t: "Срок отчёта по командировкам — 3 раб. дня; в Пояснения к балансу ежегодно копируется полный текст всей Учётной политики целиком." }
+            ],
+            ok: "Супер! Срок по командировкам (3 дня) не нарушен, Пояснения обязательны по ФСБУ 4/2023, и в них раскрываются именно выбранные аспекты и ограничения ДС, без копипаста всей «простыни» УП!",
+            err: "Помните Постановление № 501 (3 раб. дня для командировок!) и ФСБУ 4/2023 (Пояснения обязательны для всех, и раскрывают ключевой выбор и ограничения ДС, а не весь текст УП до запятой!)."
+          }
+        ]
+      },
+      {
+        org: "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «ТЧК БАЛАНСА»",
+        title: "Раздел II. Налоговый учёт на ОСНО (Налог на прибыль и НДС)",
+        sub: "Применяется основной компанией ООО «тчк баланса» на общей системе налогообложения",
+        clauses: [
+          {
+            id: "c5",
+            title: "Пункт 2.1. Банковские комиссии, гарантии и резерв по счёту 59",
+            lead: "Для целей расчёта налога на прибыль (глава 25 НК РФ) организация устанавливает:",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "ok", t: "Расходы на услуги банков и вознаграждение за банковские гарантии (равномерно за срок действия гарантии) учитываются в прочих расходах (пп. 25 п. 1 ст. 264 НК); резерв под обесценение финвложений (счёт 59) в налоговом учёте НЕ создаётся (п. 10 ст. 270 НК)." },
+              { v: "res59", t: "Банковские гарантии списываются единовременно в день оплаты, а резерв под обесценение финвложений (счёт 59) уменьшает налог на прибыль в пределах 10% выручки." },
+              { v: "nobank", t: "Комиссии банков по переводам и гарантиям в расходах по налогу на прибыль не учитываются." }
+            ],
+            ok: "Безупречно! Выбор между ст. 264 и 265 закреплён, гарантия списывается равномерно за срок её действия, а запрет на налоговый резерв 59 для не-дилеров соблюдён!",
+            err: "Обычная компания (не профучастник рынка ценных бумаг) НЕ может уменьшать налог на прибыль на резерв 59 (п. 10 ст. 270 НК), а плату за гарантию нужно распределять равномерно!"
+          },
+          {
+            id: "c6",
+            title: "Пункт 2.2. Курсовые разницы на ОСНО в 2027–2029 гг. (Закон № 363-ФЗ)",
+            lead: "Положительные и отрицательные курсовые разницы при расчёте налога на прибыль признаются:",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "all_pay", t: "Все курсовые разницы — включая переоценку остатков валюты на счёте 52 и в кассе 50 — признаются только на дату списания/расходования валюты." },
+              { v: "ok", t: "По валютным требованиям, обязательствам и депозитам (включая договоры в у.е.) — на дату их прекращения/оплаты (особый порядок до 31.12.2029); по остаткам денег на валютном счёте 52 и в кассе 50 — ежемесячно на последнее число каждого месяца." },
+              { v: "none", t: "На основании п. 5 ст. 346.17 НК РФ переоценка в налоговом учёте ОСНО вообще не производится." }
+            ],
+            ok: "Высший пилотаж! Закон № 363-ФЗ продлил особый порядок (по оплате) до конца 2029 года для долгов и депозитов, но остатки на счёте 52 на ОСНО переоцениваются каждый месяц!",
+            err: "Внимание: особый порядок до 2029 года НЕ распространяется на остатки валюты на счёте 52 (их на ОСНО переоцениваем ежемесячно!), а п. 5 ст. 346.17 — это вообще норма для УСН!"
+          },
+          {
+            id: "c7",
+            title: "Пункт 2.3. Учёт БСО и штрафов за возврат отменённых билетов",
+            lead: "Расходы на приобретение чистых БСО (кроме чековых книжек) и сборы при отмене командировки:",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "no_fine", t: "Сборы перевозчиков и стоимость невозвратных билетов при отмене командировки в налоге на прибыль никогда не учитываются." },
+              { v: "ok", t: "БСО учитываются как канцелярские/прочие расходы (пп. 24 п. 1 ст. 264 НК); штрафы за возврат и стоимость невозвратных билетов при отмене поездки по производственной причине (с приказом руководителя) признаются во внереализационных расходах (пп. 13 п. 1 ст. 265 НК)." }
+            ],
+            ok: "Абсолютно верно! Чётко выбрана статья для БСО в НУ (избежали спора между ст. 254 и 264) и закреплено документальное условие для списания билетных потерь при отмене поездки!",
+            err: "Минфин разрешает учитывать сборы и невозвратные билеты по пп. 13 п. 1 ст. 265 НК, если отмена командировки экономически обоснована и подтверждена приказом!"
+          }
+        ]
+      },
+      {
+        org: "ООО «ТЧК БАЛАНСА — РОЗНИЦА» (УСН «Доходы минус расходы»)",
+        title: "Раздел III. Налоговый учёт на УСН (Открытый перечень и кассовый метод)",
+        sub: "Применяется розничной компанией группы на упрощённой системе налогообложения 15%",
+        clauses: [
+          {
+            id: "c8",
+            title: "Пункт 3.1. Комиссии банков и потери от конвертации валюты на УСН",
+            lead: "При определении налоговой базы по УСН «Доходы минус расходы» затраты на услуги банков:",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "ok", t: "Комиссии банков (РКО, инкассация, эквайринг, СБП, гарантии), а также отрицательные разницы при покупке/продаже валюты относительно курса ЦБ включаются в расходы КУДиР после оплаты на основании пп. 9 и открытого перечня пп. 45 п. 1 ст. 346.16 НК РФ." },
+              { v: "closed", t: "Отрицательные разницы от конвертации валюты и комиссии за досрочное погашение векселей на УСН учитывать запрещено, так как перечень ст. 346.16 НК РФ закрытый." },
+              { v: "notax", t: "Учитываются в расходах независимо от факта их оплаты и списания со счёта (по методу начисления)." }
+            ],
+            ok: "Точно! С 2026 года действует открытый перечень расходов по пп. 45 п. 1 ст. 346.16 НК РФ — и банковские комиссии, и конверсионные разницы после оплаты законно уменьшают налог на УСН!",
+            err: "Перечень расходов на УСН больше НЕ закрытый (работает пп. 45 п. 1 ст. 346.16 НК!), а на УСН действует кассовый метод (после оплаты)!"
+          },
+          {
+            id: "c9",
+            title: "Пункт 3.2. Признание доходов по эквайрингу, СБП и депозитам с капитализацией",
+            lead: "Дата и сумма дохода в КУДиР при расчётах с покупателями и по банковским вкладам:",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "net", t: "По эквайрингу в доход ставится сумма, поступившая на счёт 51 за вычетом удержанной банком комиссии; по депозиту с капитализацией проценты включаются в КУДиР только в конце срока вклада." },
+              { v: "ok", t: "По эквайрингу и СБП доход признаётся на дату зачисления средств на счёт 51 в ПОЛНОЙ сумме оплаты покупателем (без вычета комиссии банка); капитализированные проценты по депозиту — на дату каждой ежемесячной капитализации в тело вклада." },
+              { v: "inkas", t: "Сдача наличной выручки из кассы 50 в банк через счёт 57 повторно включается в доходы КУДиР на дату поступления инкассации на счёт 51." }
+            ],
+            ok: "Идеально! Полная выручка по эквайрингу (без занижения на комиссию!) и доход в день каждой капитализации процентов защитят от доначислений ФНС, а инкассация не удвоит налог!",
+            err: "Ловушки УСН! Нельзя занижать выручку по эквайрингу на комиссию банка, нельзя откладывать налог по капитализированным процентам на 3 года — и инкассация не является доходом!"
+          },
+          {
+            id: "c10",
+            title: "Пункт 3.3. Валютные остатки, дивиденды и купоны ОФЗ на УСН",
+            lead: "В отношении валютной переоценки, полученных дивидендов и купонов государственных облигаций (ОФЗ):",
+            correct: "ok",
+            options: [
+              { v: "", t: "[ выберите формулировку ▼ ]" },
+              { v: "usn_all", t: "Валютный счёт 52 переоценивается в КУДиР ежемесячно; по полученным дивидендам и купонам ОФЗ компания платит единый налог УСН 15%." },
+              { v: "ok", t: "Ежемесячная переоценка остатков валюты (счёт 52) и валютных долгов для целей УСН НЕ производится (п. 5 ст. 346.17 НК); по полученным дивидендам (13%/0%) и купонам ОФЗ (20%) исчисляется налог на прибыль (в базу УСН они повторно не включаются)." }
+            ],
+            ok: "Браво! На УСН нет налоговой курсовой переоценки, а по дивидендам и гособлигациям ОФЗ (п. 2 ст. 346.11 НК) применяется налог на прибыль без двойного обложения в КУДиР!",
+            err: "Перепроверьте п. 5 ст. 346.17 и п. 2 ст. 346.11 НК РФ: упрощенцы НЕ переоценивают счёт 52 в КУДиР, а по дивидендам и купонам ОФЗ платят налог на прибыль!"
+          }
+        ]
+      }
+    ];
+
+    let curSec = 0;
+    const solvedSecs = [false, false, false];
+    const answers = {}; // clauseId -> val
+
+    function buildSections() {
+      SECTIONS.forEach((sec, sIdx) => {
+        const pane = document.getElementById(`sec-${sIdx}`);
+        pane.innerHTML = sec.clauses.map(cl => {
+          const optsHtml = cl.options.map(o => `<option value="${o.v}">${o.t}</option>`).join("");
+          return `
+            <div class="clause-box" id="box-${cl.id}">
+              <div class="clause-title">${cl.title}</div>
+              <div class="clause-text">${cl.lead}</div>
+              <select class="w-sel" id="sel-${cl.id}" data-sec="${sIdx}" data-id="${cl.id}">
+                ${optsHtml}
+              </select>
+              <div class="c-hint" id="hint-${cl.id}"></div>
+            </div>
+          `;
+        }).join("");
+      });
+
+      document.querySelectorAll("select.w-sel").forEach(sel => {
+        sel.onchange = () => {
+          const id = sel.dataset.id;
+          const sIdx = parseInt(sel.dataset.sec, 10);
+          answers[id] = sel.value;
+          document.getElementById(`box-${id}`).classList.remove("c-ok", "c-err");
+          document.getElementById(`hint-${id}`).innerHTML = "";
+          solvedSecs[sIdx] = false;
+          document.getElementById("a4-page").classList.remove("page-ok");
+          document.getElementById("fb").className = "fb";
+          updateChrome();
+        };
+      });
+    }
+
+    function switchSec(sIdx) {
+      curSec = sIdx;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`sec-${i}`).classList.toggle("active", i === sIdx);
+        document.getElementById(`rtab-${i}`).classList.toggle("active", i === sIdx);
+      }
+      const s = SECTIONS[sIdx];
+      document.getElementById("hdr-org").textContent = s.org;
+      document.getElementById("hdr-title").textContent = s.title;
+      document.getElementById("hdr-sub").textContent = s.sub;
+      document.getElementById("sb-page").textContent = `Раздел ${sIdx + 1} из 3 • Русский (Россия)`;
+
+      const fb = document.getElementById("fb");
+      fb.className = "fb";
+      fb.innerHTML = "";
+      document.getElementById("a4-page").classList.toggle("page-ok", solvedSecs[sIdx]);
+    }
+
+    function updateChrome() {
+      const doneSecs = solvedSecs.filter(Boolean).length;
+      document.getElementById("w-progress").textContent = `Разделов собрано: ${doneSecs} / 3`;
+
+      let okPoints = 0;
+      SECTIONS.forEach((sec, i) => {
+        document.getElementById(`rtab-${i}`).classList.toggle("done", solvedSecs[i]);
+        document.getElementById(`ric-${i}`).textContent = solvedSecs[i] ? "✅" : "📝";
+        sec.clauses.forEach(cl => {
+          if (answers[cl.id] === cl.correct && document.getElementById(`box-${cl.id}`).classList.contains("c-ok")) {
+            okPoints++;
+          }
+        });
+      });
+      document.getElementById("sb-pts").textContent = `${okPoints} из 10`;
+
+      const win = document.getElementById("word-window");
+      const vic = document.getElementById("stepik-victory");
+      if (doneSecs === 3) {
+        win.classList.add("all-done");
+        vic.classList.add("show");
+      } else {
+        win.classList.remove("all-done");
+        vic.classList.remove("show");
+      }
+    }
+
+    function checkCurrentSec() {
+      const sec = SECTIONS[curSec];
+      let right = 0;
+      sec.clauses.forEach(cl => {
+        const val = document.getElementById(`sel-${cl.id}`).value;
+        answers[cl.id] = val;
+        const box = document.getElementById(`box-${cl.id}`);
+        const hint = document.getElementById(`hint-${cl.id}`);
+        box.classList.remove("c-ok", "c-err");
+        if (val === cl.correct) {
+          right++;
+          box.classList.add("c-ok");
+          hint.innerHTML = "✅ " + cl.ok;
+        } else {
+          box.classList.add("c-err");
+          hint.innerHTML = "❌ " + cl.err;
+        }
+      });
+
+      const fb = document.getElementById("fb");
+      const page = document.getElementById("a4-page");
+      if (right === sec.clauses.length) {
+        solvedSecs[curSec] = true;
+        page.classList.add("page-ok");
+        fb.className = "fb ok";
+        const nextIdx = solvedSecs.findIndex(x => !x);
+        fb.innerHTML = nextIdx !== -1
+          ? `<strong>✅ Раздел ${curSec + 1} утверждён без ошибок!</strong> Переключайтесь на следующую вкладку в ленте Word сверху →`
+          : `<strong>✅ Все 3 раздела приказа идеально собраны и утверждены!</strong> Забирайте кодовое слово (и готовый текст УП) ниже!`;
+      } else {
+        solvedSecs[curSec] = false;
+        page.classList.remove("page-ok");
+        fb.className = "fb err";
+        fb.innerHTML = `<strong>❌ В этом разделе верно выбрано ${right} из ${sec.clauses.length} формулировок.</strong> Посмотрите подсказки под красными пунктами и поправьте текст приказа!`;
+      }
+      updateChrome();
+    }
+
+    function resetCurrentSec() {
+      const sec = SECTIONS[curSec];
+      sec.clauses.forEach(cl => {
+        const sel = document.getElementById(`sel-${cl.id}`);
+        sel.value = "";
+        delete answers[cl.id];
+        document.getElementById(`box-${cl.id}`).classList.remove("c-ok", "c-err");
+        document.getElementById(`hint-${cl.id}`).innerHTML = "";
+      });
+      solvedSecs[curSec] = false;
+      document.getElementById("a4-page").classList.remove("page-ok");
+      document.getElementById("fb").className = "fb";
+      updateChrome();
+    }
+
+    function copyPolicy() {
+      let fullText = "УЧЁТНАЯ ПОЛИТИКА НА 2027 ГОД (ГРУППА КОМПАНИЙ ООО «ТЧК БАЛАНСА»)\n\n";
+      SECTIONS.forEach(sec => {
+        fullText += "=== " + sec.org + " — " + sec.title + " ===\n";
+        sec.clauses.forEach(cl => {
+          const rightOpt = cl.options.find(o => o.v === cl.correct);
+          fullText += cl.title + "\n" + cl.lead + " " + rightOpt.t + "\n\n";
+        });
+      });
+      navigator.clipboard.writeText(fullText).then(() => {
+        const btn = document.getElementById("btn-copy-up");
+        btn.textContent = "✅ Текст Учётной политики скопирован в буфер!";
+        setTimeout(() => {
+          btn.textContent = "📋 Скопировать собранный текст Учётной политики в буфер";
+        }, 3000);
+      });
+    }
+
+    buildSections();
+    switchSec(0);
+    updateChrome();
+  </script>
+</body>
+</html>
