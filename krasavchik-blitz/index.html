@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Шоу-блиц «Угадал — красавчик!» — ООО «тчк баланса» (2027)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Игровая шапка */
+    .hud {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(30, 27, 75, 0.22);
+    }
+    .hud-title {
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .brand-accent { color: #fbbf24; }
+    .hud-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .h-badge {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .h-badge.gold {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    /* Прогресс-точки 1..10 */
+    .dots-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .dot {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background 0.25s;
+    }
+    .dot.active { background: #4f46e5; }
+    .dot.first-ok { background: #16a34a; }
+    .dot.retried-ok { background: #f59e0b; }
+
+    /* Карточка раунда */
+    .round-card {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+      transition: all 0.25s ease;
+    }
+    .round-card.card-krasavchik {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.24), 0 10px 24px rgba(22, 163, 74, 0.16);
+    }
+    .round-card.card-retry-ok {
+      border-color: #16a34a;
+      background: #f8fafc;
+    }
+    .round-card.card-shake {
+      border-color: #dc2626;
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .round-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .section-tag {
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .round-num {
+      font-weight: 700;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .round-title {
+      font-weight: 800;
+      font-size: 16px;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .round-q {
+      color: #334155;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    .mono {
+      font-family: "Courier New", monospace;
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    /* Варианты ответов */
+    .opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 11px 13px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+    .opt-btn.opt-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .opt-btn.opt-right {
+      border-color: #16a34a;
+      background: #16a34a;
+      color: #fff;
+    }
+    .opt-btn:disabled { cursor: default; }
+
+    /* Реакция и разбор */
+    .reaction {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .reaction.r-err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .reaction.r-ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+    .r-head {
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .next-row {
+      margin-top: 12px;
+      text-align: right;
+    }
+    .btn-next {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-next:hover { background: #4338ca; }
+
+    /* Финальный экран с рангом */
+    .final-card {
+      display: none;
+      background: linear-gradient(145deg, #16a34a, #15803d);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(22, 163, 74, 0.28);
+    }
+    .final-card.show { display: block; }
+    .rank-pill {
+      display: inline-block;
+      background: #fbbf24;
+      color: #451a03;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .score-big {
+      font-size: 26px;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+    .secret-code {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 22px;
+      background: #fff;
+      color: #15803d;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+    .btn-replay {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-replay:hover { background: rgba(255,255,255,0.3); }
+
+    /* Подвал */
+    .brand-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Игровая шапка -->
+    <div class="hud">
+      <div class="hud-title">😎 Шоу-блиц «Угадал — <span class="brand-accent">красавчик!</span>»</div>
+      <div class="hud-badges">
+        <div class="h-badge" id="hud-round">Раунд 1 / 10</div>
+        <div class="h-badge gold" id="hud-score">🔥 С 1-й попытки: 0</div>
+      </div>
+    </div>
+
+    <!-- Прогресс-точки -->
+    <div class="dots-bar" id="dots-bar"></div>
+
+    <!-- Карточка текущего раунда -->
+    <div class="round-card" id="round-card">
+      <div class="round-top">
+        <span class="section-tag" id="r-tag"></span>
+        <span class="round-num" id="r-num"></span>
+      </div>
+      <div class="round-title" id="r-title"></div>
+      <div class="round-q" id="r-q"></div>
+      <div class="opts" id="r-opts"></div>
+      <div class="reaction" id="r-react"></div>
+    </div>
+
+    <!-- Финальный экран -->
+    <div class="final-card" id="final-card">
+      <div class="rank-pill" id="final-rank">🏆 ГРОССМЕЙСТЕР</div>
+      <div class="score-big" id="final-score">10 из 10 с первой попытки!</div>
+      <div style="font-size:13.5px; max-width:520px; margin:6px auto;" id="final-desc"></div>
+      <div style="margin-top:10px; font-size:13px;">Скопируйте секретное кодовое слово и вставьте его в поле ответа Stepik ниже:</div>
+      <div class="secret-code">КРАСАВЧИК-2027</div>
+      <div><button type="button" class="btn-replay" id="btn-replay">🔄 Пройти блиц заново (на 10 из 10!)</button></div>
+    </div>
+
+    <!-- Подвал -->
+    <div class="brand-footer">
+      <span>© <strong>тчк баланса</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const ROUNDS = [
+      {
+        tag: "Раздел 1 • Суть денег",
+        title: "«Мираж в годовом балансе» 💧",
+        q: "31 декабря у ООО «тчк баланса» лежат <strong>500 000 ₽</strong> на счёте 51 в банке, у которого <em>вчера отозвали лицензию</em>, и <strong>300 000 ₽</strong> в краткосрочном депозите сроком на <strong>45 дней</strong> в надёжном живом банке. Сколько денег попадёт в строку <strong>1250 «Денежные средства»</strong>?",
+        options: [
+          { t: "800 000 ₽ (оба остатка — деньги компании)", ok: false, err: "Осторожно! В банке с отозванной лицензией вы не можете распоряжаться деньгами — это больше не ДС!" },
+          { t: "500 000 ₽ (только то, что на 51-м счёте, ведь депозит на 55-3)", ok: false, err: "Всё ровно наоборот! Депозит на 45 дней — эквивалент денег, а «умерший» 51-й счёт переносится на счёт 76!" },
+          { t: "300 000 ₽ (только 45-дневный депозит как денежный эквивалент!)", ok: true },
+          { t: "0 ₽ (ни то, ни другое не является деньгами)", ok: false, err: "Забыли правило 3 месяцев (ПБУ 23/2011): 45-дневный вклад в живом банке — честный эквивалент в строке 1250!" }
+        ],
+        explain: "Краткосрочный 45-дневный депозит — это денежный эквивалент (строка 1250). А остаток в банке с отозванной лицензией превращается в дебиторку на счёте 76 (плюс резерв по сомнительным долгам)!"
+      },
+      {
+        tag: "Раздел 2 • Касса (5348-У)",
+        title: "«Щедрый малый бизнес» 💵",
+        q: "ООО «тчк баланса» — малое предприятие с приказом об отмене лимита кассы. В сейфе лежит <strong>80 000 ₽ наличной выручки</strong> из магазина. Пришёл арендодатель-ООО за оплатой аренды офиса <strong>60 000 ₽</strong>. Можно ли выдать ему 60 000 ₽ прямо из этой выручки?",
+        options: [
+          { t: "Да — у малого бизнеса нет лимита кассы, а 60 000 ₽ меньше порога в 100 000 ₽", ok: false, err: "Упс! Лимит остатка кассы (3210-У) и цели расхода выручки (5348-У) — это совершенно разные правила!" },
+          { t: "Да — главное выписать РКО и взять подпись представителя арендодателя", ok: false, err: "РКО не спасёт от штрафа до 50 000 ₽ по ст. 15.1 КоАП РФ — аренду нельзя платить напрямую из наличной выручки!" },
+          { t: "Нет! Отмена лимита НЕ отменяет запрет Указания № 5348-У тратить выручку на аренду", ok: true }
+        ],
+        explain: "Отмена лимита кассы касается только хранения остатка на ночь, но НЕ отменяет запретов Указания ЦБ № 5348-У! Выручку сначала нужно сдать в банк (и уже потом платить безналом или снять по чеку на аренду)."
+      },
+      {
+        tag: "Раздел 2 • ККТ 2027",
+        title: "«Отказ от чека и старый ФФД» 🧾",
+        q: "Ноябрь 2027 года. Покупатель на кассе сказал: <em>«Мне чек не нужен, не тратьте бумагу!»</em>. Кассир бумагу не напечатал (и e-mail не брал), а в настройках ККТ с прошлого года осталась версия <strong>ФФД 1.05</strong>. Сколько грубых нарушений допустил магазин?",
+        options: [
+          { t: "Ни одного — желание покупателя закон, а ФФД 1.05 действует бессрочно", ok: false, err: "Двойной промах! Вопрос «нужен ли чек?» незаконен, а ФФД 1.05 отменён!" },
+          { t: "Одно — только невыдача чека (ФФД 1.05 можно использовать без ограничений)", ok: false, err: "Не угадали про 2027 год! С 1 сентября 2027 года ФФД 1.05 и 1.1 полностью отменены!" },
+          { t: "Два грубых нарушения: невыдача чека + работа на запрещённом с 01.09.2027 ФФД 1.05!", ok: true }
+        ],
+        explain: "1) Без электронного чека продавец обязан выдать бумажный, даже если клиент отказывается. 2) С 1 сентября 2027 года (Приказ ФНС № ЕД-1-20/658@) форматы 1.05 и 1.1 отменены — законным остался только ФФД 1.2!"
+      },
+      {
+        tag: "Раздел 3 • Безнал и ЕНП 2027",
+        title: "«Привычка — вторая натура» 💳",
+        q: "Январь 2027 года. Новый бухгалтер отправил взносы «на травматизм» отдельной платёжкой в СФР до 15 числа на КБК <span class='mono'>797...</span>, а в платёжке на зарплату алиментщику забыл вписать <span class='mono'>//ВЗС//сумма//</span>. Что пошло не так?",
+        options: [
+          { t: "Всё идеально — травматизм платится в СФР до 15-го, а //ВЗС// можно не писать", ok: false, err: "Отстаём на год! Оба действия в 2027 году — грубые ошибки с крупными штрафами!" },
+          { t: "Ошибка только с //ВЗС//, а взносы на травматизм по-прежнему идут в СФР", ok: false, err: "А вот и нет! По Закону № 357-ФЗ с 1 января 2027 года травматизм передан в ФНС (платим в ЕНП)!" },
+          { t: "Две бомбы: с 01.01.2027 травматизм ушёл в ФНС/ЕНП (до 28-го), а за отсутствие //ВЗС// штраф до 100 000 ₽!", ok: true }
+        ],
+        explain: "С 1 января 2027 года взносы на травматизм администрирует ФНС (платятся в ЕНП до 28 числа — Закон № 357-ФЗ), а отсутствие взысканной суммы //ВЗС// в платёжке должнику грозит штрафом компании до 100 000 ₽ по ст. 17.14 КоАП!"
+      },
+      {
+        tag: "Раздел 4 • Цифра и Крипта",
+        title: "«Тариф ЦБ и китайский USDT» 🤖₿",
+        q: "В 2027 году ООО «тчк баланса» заплатило с цифрового кошелька (счёт 53) налоги на ЕНС 1 000 000 ₽, а ещё купило 10 000 USDT для оплаты китайскому поставщику по ВЭД. Сколько составила комиссия за налоги, и на какой счёт ставить USDT?",
+        options: [
+          { t: "Комиссия 15 ₽ (тариф 2027), USDT — на валютный счёт 52", ok: false, err: "15 ₽ — это B2B-переводы контрагентам, а USDT — вообще НЕ иностранная валюта (её выпускает не государство)!" },
+          { t: "Комиссия 0 ₽ (налоги в ЦР бесплатны навсегда!), а USDT — в Запасы/имущество (НЕ 52 и НЕ 1250!)", ok: true },
+          { t: "Комиссия 0,3% (до 1 500 ₽), а USDT — на счёт 53 к цифровому рублю", ok: false, err: "0,3% — это приём оплат от физлиц (C2B), а путать цифровой рубль с криптой USDT — главная ошибка курса!" }
+        ],
+        explain: "Платежи государству (B2G) в цифровых рублях бесплатны всегда (0 ₽). А USDT — даже при привязке к доллару 1:1 — для РСБУ является имуществом (Запасы / НМА / обособленный актив), но никак не счётом 52 или 53!"
+      },
+      {
+        tag: "Раздел 5 • Валютные горки",
+        title: "«Особый порядок 2027–2029» 🎢",
+        q: "31 марта 2027 года курс юаня вырос. На счёте 52 у ООО «тчк баланса» (ОСНО) лежат <span class='mono'>10 000 CNY</span>, а на счёте 60 висит долг китайскому заводу (постоплата <span class='mono'>10 000 CNY</span>). Схлопнутся ли эти две курсовые разницы в налоге на прибыль за 1 квартал?",
+        options: [
+          { t: "Да — плюс по счёту 52 и минус по счёту 60 дадут 0 ₽ в налоге на прибыль", ok: false, err: "А вот и ловушка! В налоге на прибыль для счёта 52 и счёта 60 действуют РАЗНЫЕ правила!" },
+          { t: "Нет — оба актива/долга ждут даты расходования валюты и оплаты", ok: false, err: "Особый порядок (Закон № 363-ФЗ) НЕ освобождает остаток на валютном счёте 52 от ежемесячной переоценки!" },
+          { t: "Нет! Долг (60) отложится до оплаты (до конца 2029 г.), а остаток на 52 даст доход прямо 31 марта!", ok: true }
+        ],
+        explain: "Особый порядок (продлён Законом № 363-ФЗ до 31.12.2029) переносит на дату погашения только долги и депозиты, а счёт 52 переоценивается в НУ каждый месяц! В 1 квартале придётся показать доход по 52-му, не перекрыв его расходом по 60-му!"
+      },
+      {
+        tag: "Раздел 6 • Денежные документы",
+        title: "«Охота за счётом 50-3» 🎟️",
+        q: "В сейфе лежат: 1) почтовые марки на <strong>5 000 ₽</strong>; 2) распечатка электронного авиабилета за <strong>15 000 ₽</strong>; 3) пластиковая топливная карта АЗС (аванс на 60-м — 50 000 ₽); 4) 10 чистых бланков трудовых книжек на <strong>2 500 ₽</strong>. Какой остаток должен быть на счёте <strong>50-3</strong>?",
+        options: [
+          { t: "22 500 ₽ (марки + электронный билет + трудовые книжки)", ok: false, err: "Попались! Ни электронные билеты, ни пустые бланки трудовых книжек к счёту 50-3 не относятся!" },
+          { t: "7 500 ₽ (марки + чистые трудовые книжки)", ok: false, err: "Не путайте 50-3 (оплаченные услуги) и 006 (пустые БСО трудовых книжек)!" },
+          { t: "5 000 ₽ (исключительно почтовые марки!)", ok: true },
+          { t: "72 500 ₽ (всё содержимое сейфа)", ok: false, err: "Топливная карта — лишь пластиковый ключ к авансу на счёте 60, а не денежный документ!" }
+        ],
+        explain: "Из всей стопки на субсчёт 50-3 идут только почтовые марки (5 000 ₽)! Электронный билет — аванс на счёте 76 (76.14), топливная карта — ключ к счёту 60 (контроль за балансом), а чистые трудовые книжки — БСО на счёте 006!"
+      },
+      {
+        tag: "Раздел 7 • Спецсчета и НСО",
+        title: "«Удар инкассо в 29-й день» 🔒",
+        q: "На счёте 51 открыта 30-дневная сделка НСО на <strong>3 000 000 ₽</strong> (остаток — 3 100 000 ₽). На 29-й день прилетело инкассовое поручение от ФНС на <strong>200 000 ₽</strong> (3-я очередь). Остаток упал до 2 900 000 ₽. Что сделает банк с процентами?",
+        options: [
+          { t: "Отклонит инкассо ФНС, чтобы защитить НСО клиента", ok: false, err: "Отклонить инкассо ФНС (3-я очередь) банк не имеет права по закону — отклоняются только ваши платежи 5-й очереди!" },
+          { t: "Спишет инкассо и начислит проценты на оставшиеся 2 900 000 ₽", ok: false, err: "При нарушении порога НСО проценты НЕ пересчитываются пропорционально!" },
+          { t: "Спишет инкассо, сделка НСО досрочно расторгнется, а проценты сгорят в 0%!", ok: true }
+        ],
+        explain: "Главная ловушка НСО/МНО из банковских ДКБО: банк не пропускает ваши собственные платежи 5-й очереди, но обязан исполнять требования 1–4 очередей (ФНС, приставы). Падение остатка ниже порога обнуляет проценты в 0%!"
+      },
+      {
+        tag: "Раздел 8 • Переводы в пути",
+        title: "«Предновогодний эквайринг на УСН» 🚛",
+        q: "Магазин на <strong>УСН «Доходы» (6%)</strong> принял оплату картой <strong>100 000 ₽</strong> вечером 30 декабря 2027 года. На расчётный счёт 51 деньги упали 10 января 2028 года за вычетом комиссии банка 2 000 ₽ (98 000 ₽). В каком году и с какой суммы заплатим 6% УСН?",
+        options: [
+          { t: "В 2027 году со 100 000 ₽ (по дате чека ККТ)", ok: false, err: "Для торгового эквайринга на УСН работает кассовый метод — доход возникает в дату прихода денег на счёт 51, а не в день чека!" },
+          { t: "В 2028 году с 98 000 ₽ (столько реально пришло на счёт 51)", ok: false, err: "Опасная ошибка! На УСН «Доходы» уменьшать выручку на комиссию банка категорически запрещено!" },
+          { t: "В 2028 году (10 января) со ВСЕХ 100 000 ₽!", ok: true }
+        ],
+        explain: "30 декабря деньги фиксируются на счёте 57 (и попадут в строку 1250 баланса за 2027 г.), но налоговый доход на УСН возникает 10 января 2028 г. — причём строго в полной сумме оплаты покупателем (100 000 ₽)!"
+      },
+      {
+        tag: "Разделы 9 и 10 • ЦФА, ОФЗ и Excel",
+        title: "«Двойной удар профи» 🎯",
+        q: "Компания на <strong>УСН «Доходы» (6%)</strong> получила 100 000 ₽ купонов по гособлигациям ОФЗ. Какой налог она с них заплатит? И как поправить формулу Excel <span class='mono'>=ЧПС(15%; B1:B3)</span>, если в <span class='mono'>B1</span> стоят сегодняшние вложения (t = 0)?",
+        options: [
+          { t: "6% УСН в КУДиР, а формула =ЧПС(15%; B1:B3) верна", ok: false, err: "Оба ответа мимо! ОФЗ на УСН облагаются не 6%, а внутри =ЧПС нельзя пихать ячейку t = 0!" },
+          { t: "20% налога на прибыль (по ОФЗ!) и исправить формулу на =ЧПС(15%; B2:B3) + B1", ok: true },
+          { t: "0% налога (ОФЗ не облагаются), а в Excel использовать =СУММ(B1:B3)", ok: false, err: "Льгота 0% по ОФЗ давно отменена (ставка 20% по п. 4 ст. 284 НК РФ), а СУММ не дисконтирует!" }
+        ],
+        explain: "1) Купоны по гособлигациям ОФЗ даже у компаний на УСН облагаются налогом на прибыль по ставке 20% (п. 2 ст. 346.11, п. 4 ст. 284 НК РФ) и в КУДиР не идут! 2) В Excel =ЧПС() дисконтирует с t = 1, поэтому B1 выносим за скобки!"
+      }
+    ];
+
+    let cur = 0;
+    let firstTryCount = 0;
+    let hadWrongInRound = false;
+    let roundDone = false;
+    const dotStatus = Array(ROUNDS.length).fill("pending"); // pending | first | retry
+
+    function renderDots() {
+      const bar = document.getElementById("dots-bar");
+      bar.innerHTML = ROUNDS.map((_, i) => {
+        let cls = "dot";
+        if (dotStatus[i] === "first") cls += " first-ok";
+        else if (dotStatus[i] === "retry") cls += " retried-ok";
+        else if (i === cur) cls += " active";
+        return `<div class="${cls}"></div>`;
+      }).join("");
+    }
+
+    function renderRound() {
+      const r = ROUNDS[cur];
+      hadWrongInRound = false;
+      roundDone = false;
+
+      document.getElementById("hud-round").textContent = `Раунд ${cur + 1} / ${ROUNDS.length}`;
+      document.getElementById("hud-score").textContent = `🔥 С 1-й попытки: ${firstTryCount}`;
+
+      const card = document.getElementById("round-card");
+      card.className = "round-card";
+
+      document.getElementById("r-tag").textContent = r.tag;
+      document.getElementById("r-num").textContent = `Вопрос ${cur + 1} из ${ROUNDS.length}`;
+      document.getElementById("r-title").textContent = r.title;
+      document.getElementById("r-q").innerHTML = r.q;
+
+      const react = document.getElementById("r-react");
+      react.className = "reaction";
+      react.innerHTML = "";
+
+      const optsEl = document.getElementById("r-opts");
+      optsEl.innerHTML = "";
+
+      r.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = opt.t;
+
+        btn.onclick = () => {
+          if (roundDone) return;
+
+          if (opt.ok) {
+            roundDone = true;
+            btn.classList.add("opt-right");
+            optsEl.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+
+            if (!hadWrongInRound) {
+              firstTryCount++;
+              dotStatus[cur] = "first";
+              card.classList.remove("card-shake");
+              card.classList.add("card-krasavchik");
+            } else {
+              dotStatus[cur] = "retry";
+              card.classList.remove("card-shake");
+              card.classList.add("card-retry-ok");
+            }
+
+            document.getElementById("hud-score").textContent = `🔥 С 1-й попытки: ${firstTryCount}`;
+            renderDots();
+
+            const isLast = cur === ROUNDS.length - 1;
+            react.className = "reaction r-ok";
+            react.innerHTML = `
+              <div class="r-head">${!hadWrongInRound ? "😎 Угадал — КРАСАВЧИК! (+1 в зачёт!)" : "✅ Верно! Разобрались с ловушкой!"}</div>
+              <div>${r.explain}</div>
+              <div class="next-row">
+                <button type="button" class="btn-next" id="btn-next">
+                  ${isLast ? "Посмотреть свой титул и код 🏆" : "Следующий раунд →"}
+                </button>
+              </div>
+            `;
+            document.getElementById("btn-next").onclick = () => {
+              if (isLast) {
+                showFinal();
+              } else {
+                cur++;
+                renderRound();
+              }
+            };
+          } else {
+            hadWrongInRound = true;
+            btn.classList.add("opt-wrong");
+            btn.disabled = true;
+
+            card.classList.remove("card-shake");
+            void card.offsetWidth;
+            card.classList.add("card-shake");
+
+            react.className = "reaction r-err";
+            react.innerHTML = `
+              <div class="r-head">😅 Попались в ловушку!</div>
+              <div>${opt.err} Попробуйте выбрать другой вариант выше!</div>
+            `;
+          }
+        };
+        optsEl.appendChild(btn);
+      });
+
+      renderDots();
+    }
+
+    function showFinal() {
+      document.getElementById("round-card").style.display = "none";
+      const fc = document.getElementById("final-card");
+      fc.classList.add("show");
+
+      document.getElementById("final-score").textContent = `${firstTryCount} из ${ROUNDS.length} с первой попытки!`;
+
+      let rank = "💼 Настойчивый бухгалтер";
+      let desc = "Вы прошли все 10 ловушек до победного конца! А то, что попались на парочке коварных деталей — только к лучшему: теперь в реальной работе их точно не пропустите!";
+      if (firstTryCount >= 9) {
+        rank = "👑 Финансовый гроссмейстер «тчк баланса»!";
+        desc = "Невероятный результат! Любой аудит, банк и совет директоров вы пройдёте с лёгкой улыбкой!";
+      } else if (firstTryCount >= 6) {
+        rank = "🛡️ Уверенный главбух-практик!";
+        desc = "Очень сильный уровень! Вы отлично ориентируетесь в законах 2027 года и видите риски там, где новички проходят мимо!";
+      }
+      document.getElementById("final-rank").textContent = rank;
+      document.getElementById("final-desc").textContent = desc;
+    }
+
+    document.getElementById("btn-replay").onclick = () => {
+      cur = 0;
+      firstTryCount = 0;
+      dotStatus.fill("pending");
+      document.getElementById("final-card").classList.remove("show");
+      document.getElementById("round-card").style.display = "block";
+      renderRound();
+    };
+
+    renderRound();
+  </script>
+</body>
+</html>
