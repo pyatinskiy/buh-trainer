@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кассовые документы ООО «тчк баланса» (ПКО, РКО, КО-4 — 2027)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Верхняя панель */
+    .hud {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .hud-title { font-weight: 800; font-size: 15px; }
+    .brand-accent { color: #38bdf8; }
+    .hud-badge {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .hud-badge.all-ok {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    /* Вкладки */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .tabs { grid-template-columns: 1fr; }
+    }
+    .tab-btn {
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: #2563eb; }
+    .tab-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .tab-btn.done {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    /* Контейнер вкладки */
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .scenario-box {
+      background: #fff;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      color: #334155;
+    }
+
+    /* Бланк кассового документа */
+    .doc-scroll { overflow-x: auto; padding: 2px; }
+    .paper-form {
+      position: relative;
+      background: #fffef9;
+      border: 2px solid #334155;
+      border-radius: 6px;
+      padding: 14px;
+      min-width: 650px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      transition: all 0.35s ease;
+    }
+    .paper-form.ok-glow {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28), 0 8px 22px rgba(22, 163, 74, 0.18);
+    }
+    .doc-stamp {
+      display: none;
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      border: 3px solid #16a34a;
+      background: rgba(240, 253, 244, 0.96);
+      color: #15803d;
+      padding: 4px 12px;
+      border-radius: 7px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.7px;
+      transform: rotate(-5deg);
+      pointer-events: none;
+      z-index: 6;
+    }
+    .paper-form.ok-glow .doc-stamp { display: block; }
+
+    /* Макет ПКО с линией отреза */
+    .pko-split {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 0;
+    }
+    .pko-left {
+      padding-right: 14px;
+      border-right: 2px dashed #64748b;
+    }
+    .pko-right {
+      padding-left: 14px;
+      background: rgba(248, 250, 252, 0.7);
+      border-radius: 4px;
+    }
+    .cut-label {
+      font-size: 10px;
+      color: #64748b;
+      text-align: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .form-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid #475569;
+      padding-bottom: 8px;
+    }
+    .okud-box {
+      border: 1px solid #334155;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      text-align: center;
+      font-weight: 700;
+      background: #fff;
+    }
+    .form-name {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #0f172a;
+      margin: 4px 0;
+    }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .mini-box {
+      border: 1px solid #475569;
+      padding: 4px 7px;
+      background: #fff;
+    }
+    .lbl-sm {
+      display: block;
+      font-size: 10px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .val-sm {
+      font-weight: 700;
+      font-size: 12px;
+      color: #0f172a;
+    }
+
+    .line-field {
+      margin-bottom: 9px;
+    }
+    .line-lbl {
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #334155;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .static-line {
+      border-bottom: 1px solid #475569;
+      padding: 3px 4px;
+      font-weight: 600;
+      font-size: 12px;
+      color: #0f172a;
+      background: rgba(255,255,255,0.65);
+    }
+
+    select.c-sel, input.c-inp {
+      width: 100%;
+      padding: 6px 8px;
+      border: 2px solid #60a5fa;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+    input.c-inp { font-weight: 800; }
+    select.c-sel:focus, input.c-inp:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    select.c-sel.v-ok, input.c-inp.v-ok {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    select.c-sel.v-err, input.c-inp.v-err {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    /* Таблица Кассовой книги КО-4 */
+    table.ko4-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      font-size: 12px;
+      background: #fff;
+    }
+    table.ko4-table th, table.ko4-table td {
+      border: 1px solid #475569;
+      padding: 6px 7px;
+      vertical-align: middle;
+    }
+    table.ko4-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      font-size: 11px;
+      color: #334155;
+    }
+    td.num-cell {
+      text-align: right;
+      font-family: "Consolas", "Courier New", monospace;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .extra-rules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 620px) {
+      .extra-rules { grid-template-columns: 1fr; }
+    }
+
+    /* Кнопки управления */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-check {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-check:hover { background: #1d4ed8; }
+    .btn-rst {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-rst:hover { background: #cbd5e1; }
+    .btn-next {
+      margin-left: auto;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-next:hover { background: #15803d; }
+
+    .fb {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .fb.err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .fb.ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+    .fb ul { margin: 5px 0 0 18px; padding: 0; }
+    .fb li { margin-bottom: 3px; }
+
+    /* Победа */
+    .victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 20px;
+      background: #fff;
+      color: #15803d;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+
+    /* Подвал */
+    .brand-footer {
+      margin-top: 13px;
+      padding-top: 9px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hud">
+      <div class="hud-title">💵 Кассовый день <span class="brand-accent">ООО «тчк баланса»</span> (15.05.2027)</div>
+      <div class="hud-badge" id="hud-progress">Оформлено документов: 0 / 3</div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tab-0" onclick="switchTab(0)"><span>1. ПКО № 15 (Форма КО-1)</span><span id="ic-0">📥</span></button>
+      <button type="button" class="tab-btn" id="tab-1" onclick="switchTab(1)"><span>2. РКО № 24 (Форма КО-2)</span><span id="ic-1">📤</span></button>
+      <button type="button" class="tab-btn" id="tab-2" onclick="switchTab(2)"><span>3. Кассовая книга (КО-4)</span><span id="ic-2">📖</span></button>
+    </div>
+
+    <!-- ==================== ВКЛАДКА 1: ПКО (КО-1) ==================== -->
+    <div class="pane active" id="pane-0">
+      <div class="scenario-box">
+        <strong>Ситуация 1 (Приход в кассу):</strong> 15.05.2027 старший кассир <strong>ООО «тчк баланса»</strong> (на ОСНО, НДС 22%) принимает от кассира-операциониста Сидоровой О.И. розничную наличную выручку за смену по отчёту о закрытии смены ККТ № 42 — <strong>122 000 ₽</strong> (в т.ч. НДС 22%). Заполните все 6 синих полей в бланке <strong>ПКО</strong> и его отрывной <strong>Квитанции</strong>!
+      </div>
+
+      <div class="doc-scroll">
+        <div class="paper-form" id="form-0">
+          <div class="doc-stamp">ПКО ОФОРМЛЕН ✓</div>
+          <div class="pko-split">
+            <!-- Левая часть ПКО -->
+            <div class="pko-left">
+              <div class="form-top-meta">
+                <div>
+                  <div style="font-size:11px; color:#475569;">Организация: <strong>ООО «тчк баланса»</strong></div>
+                  <div class="form-name">ПРИХОДНЫЙ КАССОВЫЙ ОРДЕР № 15</div>
+                </div>
+                <div class="okud-box">Форма КО-1<br>ОКУД 0310001</div>
+              </div>
+
+              <div class="mini-grid">
+                <div class="mini-box"><span class="lbl-sm">Дата составления</span><span class="val-sm">15.05.2027</span></div>
+                <div class="mini-box"><span class="lbl-sm">Сумма, руб. коп.</span><span class="val-sm">122 000,00</span></div>
+                <div class="mini-box"><span class="lbl-sm">Валюта</span><span class="val-sm">Российский рубль</span></div>
+              </div>
+
+              <div class="line-field">
+                <span class="line-lbl">Принято от:</span>
+                <select class="c-sel" id="pko-from">
+                  <option value="">— выберите, от кого приняты деньги —</option>
+                  <option value="ok">Сидоровой Ольги Ивановны (розничная выручка ККТ)</option>
+                  <option value="anon">Анонимных покупателей магазина (без ФИО)</option>
+                  <option value="empty">(оставить строку пустой — и так понятно)</option>
+                </select>
+              </div>
+
+              <div class="line-field">
+                <span class="line-lbl">Основание:</span>
+                <select class="c-sel" id="pko-basis">
+                  <option value="">— укажите основание поступления —</option>
+                  <option value="vague">Поступление наличных денег в кассу</option>
+                  <option value="ok">Розничная выручка за 15.05.2027 по отчёту о закрытии смены ККТ № 42</option>
+                  <option value="bank">Получение наличных по чековой книжке из банка</option>
+                </select>
+              </div>
+
+              <div class="line-field">
+                <span class="line-lbl">Сумма прописью:</span>
+                <div class="static-line">Сто двадцать две тысячи рублей 00 копеек</div>
+              </div>
+
+              <div class="line-field">
+                <span class="line-lbl">В том числе (НДС по ставке 2027 года!):</span>
+                <select class="c-sel" id="pko-vat">
+                  <option value="">— выберите строку НДС —</option>
+                  <option value="no">Без НДС</option>
+                  <option value="20">НДС 20% — 20 333 руб. 33 коп.</option>
+                  <option value="ok">В т.ч. НДС 22% — 22 000 руб. 00 коп.</option>
+                </select>
+              </div>
+
+              <div class="line-field">
+                <span class="line-lbl">Приложение (подтверждающие документы):</span>
+                <select class="c-sel" id="pko-attach">
+                  <option value="">— укажите прилагаемый документ —</option>
+                  <option value="km">Журнал кассира-операциониста КМ-4 и справка КМ-6</option>
+                  <option value="ok">Отчёт о закрытии смены ККТ № 42 от 15.05.2027</option>
+                </select>
+              </div>
+
+              <div class="line-field">
+                <span class="line-lbl">Подписи на Приходном кассовом ордере (кто ОБЯЗАН подписать?):</span>
+                <select class="c-sel" id="pko-sign">
+                  <option value="">— выберите состав подписей —</option>
+                  <option value="ok">Главный бухгалтер и кассир (подпись вносителя в ПКО не ставится!)</option>
+                  <option value="all">Руководитель, главный бухгалтер, кассир и вноситель денег</option>
+                  <option value="cashier">Только кассир</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Правая часть: отрывная Квитанция к ПКО -->
+            <div class="pko-right">
+              <div class="cut-label">✂️ ЛИНИЯ ОТРЕЗА</div>
+              <div style="font-size:11px; color:#475569;">Организация: <strong>ООО «тчк баланса»</strong></div>
+              <div class="form-name" style="font-size:12.5px;">КВИТАНЦИЯ<br>к приходному кассовому ордеру № 15</div>
+              <div class="static-line" style="margin-bottom:8px;">от «15» мая 2027 г. • Сумма: <strong>122 000,00 ₽</strong></div>
+
+              <div class="line-field">
+                <span class="line-lbl">Что делаем с отрывной Квитанцией и печатью?</span>
+                <select class="c-sel" id="pko-kvit">
+                  <option value="">— выберите действие —</option>
+                  <option value="keep">Оставляем подшитой в кассовой книге вместе с самим ПКО</option>
+                  <option value="ok">Заверяем печатью (штампом) кассы, подписываем главбухом/кассиром и ОТДАЁМ на руки вносителю (Сидоровой О.И.)</option>
+                </select>
+              </div>
+
+              <div class="line-field" style="margin-top:12px;">
+                <span class="line-lbl">⚠️ Вопрос-ловушка: при заполнении ПКО вы ошиблись в одной цифре. Можно ли зачеркнуть?</span>
+                <select class="c-sel" id="pko-err">
+                  <option value="">— выберите правило 3210-У —</option>
+                  <option value="fix">Да, зачеркнуть и написать «Исправленному верить»</option>
+                  <option value="ok">Нет! В ПКО (и РКО) исправления запрещены — аннулируем бланк и выписываем новый!</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn-check" onclick="checkTab(0)">Проверить ПКО (КО-1)</button>
+        <button type="button" class="btn-rst" onclick="resetTab(0)">Сбросить</button>
+        <button type="button" class="btn-next" id="next-0" style="display:none;" onclick="switchTab(1)">К РКО № 24 →</button>
+      </div>
+      <div class="fb" id="fb-0"></div>
+    </div>
+
+    <!-- ==================== ВКЛАДКА 2: РКО (КО-2) ==================== -->
+    <div class="pane" id="pane-1">
+      <div class="scenario-box">
+        <strong>Ситуация 2 (Расход из кассы — Указание № 5348-У):</strong> В тот же день 15.05.2027 менеджеру <strong>Петрову Алексею Ивановичу</strong> выдаётся из кассы <strong>25 000 ₽</strong> под отчёт на служебную командировку по Приказу № 18 от 14.05.2027 (по Постановлению № 501). Заполните поля <strong>РКО № 24</strong> и не попадитесь на запретах 5348-У!
+      </div>
+
+      <div class="doc-scroll">
+        <div class="paper-form" id="form-1">
+          <div class="doc-stamp">РКО ОФОРМЛЕН ✓</div>
+          <div class="form-top-meta">
+            <div>
+              <div style="font-size:11px; color:#475569;">Организация: <strong>ООО «тчк баланса»</strong></div>
+              <div class="form-name">РАСХОДНЫЙ КАССОВЫЙ ОРДЕР № 24</div>
+            </div>
+            <div class="okud-box">Форма КО-2<br>ОКУД 0310002</div>
+          </div>
+
+          <div class="mini-grid">
+            <div class="mini-box"><span class="lbl-sm">Дата составления</span><span class="val-sm">15.05.2027</span></div>
+            <div class="mini-box"><span class="lbl-sm">Сумма, руб. коп.</span><span class="val-sm">25 000,00</span></div>
+            <div class="mini-box"><span class="lbl-sm">Лимит расчётов</span><span class="val-sm">Подотчёт физлицу</span></div>
+          </div>
+
+          <div class="line-field">
+            <span class="line-lbl">Выдать (кому):</span>
+            <select class="c-sel" id="rko-to">
+              <option value="">— заполните строку «Выдать» —</option>
+              <option value="dept">В отдел продаж на поездку</option>
+              <option value="ok">Петрову Алексею Ивановичу</option>
+              <option value="cashier">Самому кассиру на хранение</option>
+            </select>
+          </div>
+
+          <div class="line-field">
+            <span class="line-lbl">Основание (помните ограничения Указания № 5348-У на траты из выручки!):</span>
+            <select class="c-sel" id="rko-basis">
+              <option value="">— выберите законное основание —</option>
+              <option value="rent">Оплата аренды офиса ООО «БизнесЦентр» за май 2027 г. (из дневной выручки)</option>
+              <option value="ok">Выдача под отчёт на командировочные расходы по Приказу № 18 от 14.05.2027</option>
+              <option value="vague">На прочие расходы руководства</option>
+            </select>
+          </div>
+
+          <div class="line-field">
+            <span class="line-lbl">Сумма прописью:</span>
+            <div class="static-line">Двадцать пять тысяч рублей 00 копеек</div>
+          </div>
+
+          <div class="extra-rules">
+            <div class="line-field">
+              <span class="line-lbl">Кто подписывает РКО ДО выдачи денег?</span>
+              <select class="c-sel" id="rko-boss">
+                <option value="">— выберите —</option>
+                <option value="ok">Руководитель и главный бухгалтер (или уполномоченные лица) + кассир</option>
+                <option value="only">Только кассир, директор подпишет потом в конце месяца</option>
+              </select>
+            </div>
+            <div class="line-field">
+              <span class="line-lbl">Что ОБЯЗАН заполнить сам получатель (Петров А.И.) при получении наличных?</span>
+              <select class="c-sel" id="rko-rec">
+                <option value="">— выберите —</option>
+                <option value="none">Ничего, в РКО подпись получателя не нужна</option>
+                <option value="ok">Дату и свою личную подпись в получении (на бумаге — также сумму прописью от руки!)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="line-field">
+            <span class="line-lbl">Строка «По» (документ, удостоверяющий личность получателя):</span>
+            <select class="c-sel" id="rko-id">
+              <option value="">— что проверяет и вписывает кассир? —</option>
+              <option value="ok">Наименование, номер, дата и место выдачи паспорта Петрова А.И. (а если получает другой человек — ещё и доверенность!)</option>
+              <option value="card">Номер банковской карты и СНИЛС</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn-check" onclick="checkTab(1)">Проверить РКО (КО-2)</button>
+        <button type="button" class="btn-rst" onclick="resetTab(1)">Сбросить</button>
+        <button type="button" class="btn-next" id="next-1" style="display:none;" onclick="switchTab(2)">К Кассовой книге (КО-4) →</button>
+      </div>
+      <div class="fb" id="fb-1"></div>
+    </div>
+
+    <!-- ==================== ВКЛАДКА 3: КАССОВАЯ КНИГА (КО-4) ==================== -->
+    <div class="pane" id="pane-2">
+      <div class="scenario-box">
+        <strong>Ситуация 3 (Закрытие дня в Кассовой книге — КО-4):</strong> На утро 15.05.2027 в кассе лежало <strong>15 000 ₽</strong>. За день прошло 3 ордера: наш <strong>ПКО № 15 (+122 000 ₽)</strong>, наш <strong>РКО № 24 (−25 000 ₽)</strong> и <strong>РКО № 25 (−90 000 ₽ — сдача в банк по ОВН № 12)</strong>. Установленный лимит остатка кассы ООО «тчк баланса» — <strong>30 000 ₽</strong>. Подведите итоги дня и проверьте правила ведения КО-4!
+      </div>
+
+      <div class="doc-scroll">
+        <div class="paper-form" id="form-2">
+          <div class="doc-stamp">КАССОВАЯ КНИГА СВЕДЕНА ✓</div>
+          <div class="form-top-meta">
+            <div>
+              <div style="font-size:11px; color:#475569;">Организация: <strong>ООО «тчк баланса»</strong> • Касса за <strong>«15» мая 2027 г.</strong></div>
+              <div class="form-name">КАССОВАЯ КНИГА (Вкладной лист + Отчёт кассира)</div>
+            </div>
+            <div class="okud-box">Форма КО-4<br>ОКУД 0310004</div>
+          </div>
+
+          <table class="ko4-table">
+            <thead>
+              <tr>
+                <th style="width:14%;">Номер док.</th>
+                <th style="width:42%;">От кого получено или кому выдано</th>
+                <th style="width:12%;">Корр. счёт</th>
+                <th style="width:16%;">Приход, ₽</th>
+                <th style="width:16%;">Расход, ₽</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="3" style="font-weight:700; background:#f8fafc;">Остаток на начало дня (15.05.2027)</td>
+                <td class="num-cell" style="background:#f8fafc;">15 000,00</td>
+                <td class="num-cell" style="background:#f8fafc;">×</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">ПКО № 15</td>
+                <td>Сидорова О.И. (выручка ККТ за смену)</td>
+                <td style="text-align:center;">90-1 / 50-2</td>
+                <td class="num-cell">122 000,00</td>
+                <td class="num-cell">×</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">РКО № 24</td>
+                <td>Петров А.И. (под отчёт на командировку)</td>
+                <td style="text-align:center;">71</td>
+                <td class="num-cell">×</td>
+                <td class="num-cell">25 000,00</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">РКО № 25</td>
+                <td>Взнос наличных в банк (по ОВН № 12)</td>
+                <td style="text-align:center;">51 / 57</td>
+                <td class="num-cell">×</td>
+                <td class="num-cell">90 000,00</td>
+              </tr>
+              <tr style="background:#eff6ff;">
+                <td colspan="3" style="font-weight:800;">ИТОГО обороты за 15.05.2027 (посчитайте!):</td>
+                <td style="padding:4px;"><input type="text" class="c-inp" id="ko4-in" placeholder="Итого приход" /></td>
+                <td style="padding:4px;"><input type="text" class="c-inp" id="ko4-out" placeholder="Итого расход" /></td>
+              </tr>
+              <tr style="background:#f0fdf4;">
+                <td colspan="3" style="font-weight:800; color:#14532d;">Остаток на конец дня (переносится на следующий день):</td>
+                <td style="padding:4px;"><input type="text" class="c-inp" id="ko4-end" placeholder="Остаток, ₽" /></td>
+                <td class="num-cell" style="color:#64748b;">Лимит: 30 000,00</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="extra-rules">
+            <div class="line-field">
+              <span class="line-lbl">1. Куда девается второй экземпляр листа КО-4 («Отчёт кассира»)?</span>
+              <select class="c-sel" id="ko4-rep">
+                <option value="">— выберите —</option>
+                <option value="ok">Передаётся в бухгалтерию вместе с ПКО № 15, РКО № 24, 25 и приложениями под расписку</option>
+                <option value="bin">Уничтожается в конце дня — в бухгалтерию не передаётся</option>
+              </select>
+            </div>
+            <div class="line-field">
+              <span class="line-lbl">2. Нужно ли формировать лист КО-4 за субботу-воскресенье, если касса не работала?</span>
+              <select class="c-sel" id="ko4-days">
+                <option value="">— выберите правило 3210-У —</option>
+                <option value="empty">Да, пустые листы обязательны за каждый календарный день</option>
+                <option value="ok">Нет! Записи в КО-4 делаются только за те дни, когда были движения наличных</option>
+              </select>
+            </div>
+            <div class="line-field">
+              <span class="line-lbl">3. Как исправить ошибку в бумажной Кассовой книге (КО-4)?</span>
+              <select class="c-sel" id="ko4-fix">
+                <option value="">— выберите —</option>
+                <option value="white">Закрасить белым штрихом-корректором</option>
+                <option value="ok">В бумажной КО-4 можно зачеркнуть, написать верно и заверить подписями кассира и главбуха (а в электронной после УКЭП — правки запрещены!)</option>
+              </select>
+            </div>
+            <div class="line-field">
+              <span class="line-lbl">4. Нарушен ли лимит остатка кассы (30 000 ₽) на конец дня?</span>
+              <select class="c-sel" id="ko4-lim">
+                <option value="">— проверьте лимит —</option>
+                <option value="ok">Нет! Остаток 22 000 ₽ меньше лимита 30 000 ₽ — всё чисто</option>
+                <option value="over">Да, нужно срочно везти излишек в ночной банк</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn-check" onclick="checkTab(2)">Подписать Кассовую книгу (КО-4)</button>
+        <button type="button" class="btn-rst" onclick="resetTab(2)">Сбросить</button>
+      </div>
+      <div class="fb" id="fb-2"></div>
+    </div>
+
+    <!-- Победа -->
+    <div class="victory" id="victory">
+      <div style="font-size:16.5px; font-weight:800;">🏆 Браво! Кассовый день ООО «тчк баланса» оформлен без единого шанса на штраф!</div>
+      <div style="margin-top:4px; font-size:13px;">ПКО, РКО и Кассовая книга КО-4 сошлись копейка в копейку! Введите кодовое слово в поле ответа Stepik ниже:</div>
+      <div class="secret-code">КАССА-ОРДЕР-2027</div>
+    </div>
+
+    <!-- Подвал -->
+    <div class="brand-footer">
+      <span>© <strong>тчк баланса</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const solved = [false, false, false];
+
+    function parseNum(s) {
+      if (!s) return NaN;
+      return parseFloat(s.replace(/\s+/g, "").replace(/₽/g, "").replace(",", "."));
+    }
+
+    const RULES = [
+      // Tab 0: PKO
+      [
+        { id: "pko-from",   type: "sel", okVal: "ok", hint: "«Принято от»: обязательно указываем ФИО сотрудника, который фактически сдал выручку (Сидорова О.И.)." },
+        { id: "pko-basis",  type: "sel", okVal: "ok", hint: "«Основание»: пишем чётко — розничная выручка за 15.05.2027 по отчёту о закрытии смены ККТ № 42." },
+        { id: "pko-vat",    type: "sel", okVal: "ok", hint: "«В том числе НДС»: в 2027 году ставка НДС — 22% (из 122 000 ₽ это ровно 22 000 руб. 00 коп.)." },
+        { id: "pko-attach", type: "sel", okVal: "ok", hint: "«Приложение»: формы КМ-4 и КМ-6 отменены — прикладываем фискальный Отчёт о закрытии смены ККТ!" },
+        { id: "pko-sign",   type: "sel", okVal: "ok", hint: "«Подписи»: ПКО (и квитанцию) подписывают только главбух и кассир (подписи вносителя в КО-1 нет!)." },
+        { id: "pko-kvit",   type: "sel", okVal: "ok", hint: "«Квитанция»: заверяем печатью/штампом и отдаём на руки вносителю — Сидоровой О.И.!" },
+        { id: "pko-err",    type: "sel", okVal: "ok", hint: "«Ошибка в ПКО»: по Указанию 3210-У исправления в ПКО и РКО строго запрещены — бланк переписывается заново!" }
+      ],
+      // Tab 1: RKO
+      [
+        { id: "rko-to",    type: "sel", okVal: "ok", hint: "«Выдать»: в РКО указываются точные ФИО получателя (Петров Алексей Иванович), а не отдел." },
+        { id: "rko-basis", type: "sel", okVal: "ok", hint: "«Основание»: по Указанию 5348-У тратить дневную выручку на аренду нельзя, а выдача под отчёт на командировку разрешена!" },
+        { id: "rko-boss",  type: "sel", okVal: "ok", hint: "«Подписи руководства»: РКО до выдачи денег должен быть подписан руководителем, главбухом и кассиром." },
+        { id: "rko-rec",   type: "sel", okVal: "ok", hint: "«Получил»: без личной подписи получателя и даты (а на бумаге — и суммы прописью от руки) РКО считается фиктивным!" },
+        { id: "rko-id",    type: "sel", okVal: "ok", hint: "«По»: кассир сверяет паспорт получателя (а если деньги берут по доверенности — подшивает и её!)." }
+      ],
+      // Tab 2: KO-4
+      [
+        { id: "ko4-in",   type: "num", okVal: 122000, hint: "«Итого приход»: за 15.05.2027 был один приход по ПКО № 15 = 122 000 ₽." },
+        { id: "ko4-out",  type: "num", okVal: 115000, hint: "«Итого расход»: складываем РКО № 24 (25 000) + РКО № 25 (90 000) = 115 000 ₽." },
+        { id: "ko4-end",  type: "num", okVal: 22000,  hint: "«Остаток на конец дня»: 15 000 (утро) + 122 000 (приход) − 115 000 (расход) = 22 000 ₽." },
+        { id: "ko4-rep",  type: "sel", okVal: "ok",   hint: "«Отчёт кассира» (2-й лист КО-4) вместе со всеми ПКО/РКО передаётся в бухгалтерию под расписку." },
+        { id: "ko4-days", type: "sel", okVal: "ok",   hint: "Если движений по кассе не было (выходные), лист КО-4 за эти дни не формируется (п. 4.6 3210-У)." },
+        { id: "ko4-fix",  type: "sel", okVal: "ok",   hint: "В бумажной КО-4 ошибки исправляются корректурным способом с подписями кассира и главбуха (штрих запрещён!)." },
+        { id: "ko4-lim",  type: "sel", okVal: "ok",   hint: "«Лимит»: остаток 22 000 ₽ меньше установленного лимита 30 000 ₽ — нарушений нет!" }
+      ]
+    ];
+
+    function switchTab(idx) {
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`pane-${i}`).classList.toggle("active", i === idx);
+        document.getElementById(`tab-${i}`).classList.toggle("active", i === idx);
+      }
+    }
+
+    function updateHud() {
+      const cnt = solved.filter(Boolean).length;
+      const badge = document.getElementById("hud-progress");
+      badge.textContent = `Оформлено документов: ${cnt} / 3`;
+      badge.classList.toggle("all-ok", cnt === 3);
+
+      solved.forEach((ok, i) => {
+        document.getElementById(`tab-${i}`).classList.toggle("done", ok);
+        document.getElementById(`ic-${i}`).textContent = ok ? "✅" : (i === 0 ? "📥" : i === 1 ? "📤" : "📖");
+        document.getElementById(`form-${i}`).classList.toggle("ok-glow", ok);
+      });
+
+      document.getElementById("victory").classList.toggle("show", cnt === 3);
+    }
+
+    function checkTab(tIdx) {
+      const errs = [];
+      RULES[tIdx].forEach(r => {
+        const el = document.getElementById(r.id);
+        el.classList.remove("v-ok", "v-err");
+        const isOk = r.type === "sel" ? (el.value === r.okVal) : (parseNum(el.value) === r.okVal);
+        if (isOk) {
+          el.classList.add("v-ok");
+        } else {
+          el.classList.add("v-err");
+          errs.push(r.hint);
+        }
+      });
+
+      const fb = document.getElementById(`fb-${tIdx}`);
+      const nextBtn = document.getElementById(`next-${tIdx}`);
+
+      if (errs.length === 0) {
+        solved[tIdx] = true;
+        fb.className = "fb ok";
+        fb.innerHTML = tIdx < 2
+          ? "<strong>✅ Документ оформлен идеально!</strong> Ни один инспектор не придерётся — переходите к следующему документу →"
+          : "<strong>✅ Кассовая книга сведена до копейки!</strong> Забирайте кодовое слово для Stepik ниже!";
+        if (nextBtn) nextBtn.style.display = "inline-block";
+      } else {
+        solved[tIdx] = false;
+        fb.className = "fb err";
+        fb.innerHTML = `<strong>❌ Есть замечания по оформлению (${errs.length}):</strong><ul>${errs.map(e => `<li>${e}</li>`).join("")}</ul>`;
+        if (nextBtn) nextBtn.style.display = "none";
+      }
+      updateHud();
+    }
+
+    function resetTab(tIdx) {
+      RULES[tIdx].forEach(r => {
+        const el = document.getElementById(r.id);
+        el.value = "";
+        el.classList.remove("v-ok", "v-err");
+      });
+      solved[tIdx] = false;
+      document.getElementById(`fb-${tIdx}`).className = "fb";
+      const nextBtn = document.getElementById(`next-${tIdx}`);
+      if (nextBtn) nextBtn.style.display = "none";
+      updateHud();
+    }
+
+    // Сброс подсветки при изменении любого поля
+    RULES.forEach((arr, tIdx) => {
+      arr.forEach(r => {
+        const el = document.getElementById(r.id);
+        el.addEventListener("change", () => {
+          el.classList.remove("v-ok", "v-err");
+          solved[tIdx] = false;
+          document.getElementById(`fb-${tIdx}`).className = "fb";
+          const nextBtn = document.getElementById(`next-${tIdx}`);
+          if (nextBtn) nextBtn.style.display = "none";
+          updateHud();
+        });
+      });
+    });
+
+    updateHud();
+  </script>
+</body>
+</html>
