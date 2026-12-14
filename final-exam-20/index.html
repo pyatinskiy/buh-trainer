@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Итоговый экзамен-сканер: 20 заданий — ООО «тчк баланса» (2027)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Верхняя панель */
+    .hud {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+    .hud-title { font-weight: 800; font-size: 15px; }
+    .brand-accent { color: #38bdf8; }
+    .hud-score {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+    .hud-score.all-ok {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    /* 4 вкладки блоков */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 700px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tab-btn {
+      padding: 9px 10px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: #3b82f6; }
+    .tab-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .tab-btn.done {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    /* Панель блока */
+    .block-pane {
+      display: none;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .block-pane.active { display: block; }
+    .block-pane.block-ok {
+      border-color: #16a34a;
+      background: #fcfffd;
+    }
+
+    .block-banner {
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    /* Карточки заданий */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .q-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      transition: all 0.2s;
+    }
+    .q-card.is-ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .q-card.is-err {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .q-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    .q-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .q-desc {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    /* 3 кнопки выбора */
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    @media (max-width: 560px) {
+      .btn-row { grid-template-columns: 1fr; }
+    }
+    .c-btn {
+      padding: 7px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .c-btn:hover { border-color: #3b82f6; background: #eff6ff; }
+    .c-btn.sel-cash  { border-color: #16a34a; background: #16a34a; color: #fff; }
+    .c-btn.sel-fin   { border-color: #2563eb; background: #2563eb; color: #fff; }
+    .c-btn.sel-other { border-color: #d97706; background: #d97706; color: #fff; }
+
+    .q-hint {
+      display: none;
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+    .q-card.is-ok .q-hint {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .q-card.is-err .q-hint {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Кнопки управления */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 13px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-check {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-check:hover { background: #1d4ed8; }
+    .btn-rst {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-rst:hover { background: #cbd5e1; }
+    .btn-next {
+      margin-left: auto;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-next:hover { background: #15803d; }
+
+    .fb {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .fb.err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .fb.ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    /* Финальная победа */
+    .victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .victory.show { display: block; }
+    .diploma-stamp {
+      display: inline-block;
+      border: 2.5px solid #bbf7d0;
+      padding: 3px 12px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      transform: rotate(-2deg);
+    }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 20px;
+      background: #fff;
+      color: #15803d;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+
+    /* Подвал */
+    .brand-footer {
+      margin-top: 13px;
+      padding-top: 9px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hud">
+      <div class="hud-title">🔍 Экзамен-сканер <span class="brand-accent">ООО «тчк баланса»</span>: Что из этого деньги?</div>
+      <div class="hud-score" id="hud-score">Верно: 0 / 20</div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="blocks-root"></div>
+
+    <!-- Финальная победа -->
+    <div class="victory" id="victory">
+      <div class="diploma-stamp">ЭКЗАМЕН ТОМА 3 СДАН НА 20 / 20 ✓</div>
+      <div style="font-size:17px; font-weight:800;">🏆 Поздравляем! Вы безошибочно отсканировали все 20 объектов 2027 года!</div>
+      <div style="margin-top:5px; font-size:13px;">Ни овердрафт, ни USDT, ни структурный ЦФА больше не собьют ваш баланс с толку! Введите секретное кодовое слово в поле ответа Stepik ниже:</div>
+      <div class="secret-code">ЭКЗАМЕН-ТОМ3-2027</div>
+    </div>
+
+    <!-- Подвал -->
+    <div class="brand-footer">
+      <span>© <strong>тчк баланса</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const BLOCKS = [
+      {
+        title: "Блок 1: Касса и База",
+        range: "1–5",
+        intro: "<strong>Разделы 1, 2 и 6:</strong> Проверяем наличку, зарплатные деньги в сейфе, инкассацию и старую коробку из первого урока!",
+        items: [
+          {
+            id: 1, tag: "Счёт 50-1",
+            title: "1. Наличные рубли в сейфе офиса (подтверждены актом ИНВ-15)",
+            desc: "Купюры и монеты лежат в кассе в пределах установленного лимита.",
+            correct: "cash",
+            ok: "Конечно! Абсолютная ликвидность — чистая строка 1250.",
+            err: "Наличные рубли в кассе — это эталонные денежные средства (строка 1250)!"
+          },
+          {
+            id: 2, tag: "Зарплата в кассе",
+            title: "2. Невыданная зарплата в сейфе сверх лимита (2-й день из 5 разрешённых)",
+            desc: "Деньги сняли в банке по чеку с символом 40 на выдачу зарплаты, часть ещё не раздали.",
+            correct: "cash",
+            ok: "Верно! Пока не истекли 5 рабочих дней, лимит не нарушен, а это живые наличные деньги компании в строке 1250!",
+            err: "То, что деньги сняты под зарплату и ждут сотрудников 2-й день, не делает их «не деньгами» — это полноценный остаток на 50-1 (строка 1250)!"
+          },
+          {
+            id: 3, tag: "Счёт 57",
+            title: "3. Инкассированная выручка 31 декабря (зачислена банком 10 января)",
+            desc: "Сдана инкассаторам по препроводительной ведомости, квитанция подшита к РКО.",
+            correct: "cash",
+            ok: "Точно! Переводы в пути на счёте 57 включаются в строку 1250 баланса.",
+            err: "Инкассированная выручка в пути (счёт 57) — это реальные деньги компании, они входят в строку 1250!"
+          },
+          {
+            id: 4, tag: "Счёт 50-3",
+            title: "4. Почтовые марки и оплаченные санаторные путёвки в сейфе",
+            desc: "Оформлены «фондовыми» ПКО на субсчёт 50-3 «Денежные документы».",
+            correct: "other",
+            ok: "Браво! Не поддались номеру счёта 50-3: по ФСБУ 4/2023 это предоплаченные услуги (строка 1230/1260), а НЕ деньги!",
+            err: "Ловушка! Хотя 50-3 и живёт внутри 50-го счёта, почтовые марки и путёвки — НЕ деньги (строка 1230/1260 баланса)!"
+          },
+          {
+            id: 5, tag: "Коробка из Урока 1.2",
+            title: "5. Банковский вексель Сбербанка под проценты, купленный на 9 месяцев",
+            desc: "Бумажный финансовый вексель со сроком погашения через 9 месяцев (более 3 мес.).",
+            correct: "fin",
+            ok: "Верно! Процентный вексель на 9 месяцев — это краткосрочное финансовое вложение (счёт 58-2, строка 1240).",
+            err: "Это не деньги и не эквивалент (срок 9 месяцев > 3 мес.) — финансовый вексель является финансовым вложением (счёт 58-2)!"
+          }
+        ]
+      },
+      {
+        title: "Блок 2: Банк и Цифра",
+        range: "6–10",
+        intro: "<strong>Разделы 3, 4 и 7:</strong> Разбираемся с расчётными счетами, овердрафтом, блокировкой и цифровым рублём 2027 года!",
+        items: [
+          {
+            id: 6, tag: "Счёт 51 + НСО",
+            title: "6. Остаток 2 000 000 ₽ на расчётном счёте 51 со сделкой НСО на 30 дней",
+            desc: "Деньги лежат на обычном счёте 51; при необходимости сделку НСО можно прервать в любой день.",
+            correct: "cash",
+            ok: "Точно! НСО не делает деньги финвложением — они остаются на 51-м счёте в строке 1250.",
+            err: "Помните Урок 7.3? При НСО/МНО деньги никуда со счёта 51 не уходят и остаются обычными денежными средствами (1250)!"
+          },
+          {
+            id: 7, tag: "Овердрафт",
+            title: "7. Разрешённый «минус» по овердрафту (банк оплатил ваш счёт на 300 000 ₽ в долг)",
+            desc: "На счёте 51 было 0 ₽, сработал овердрафт, образовалась задолженность перед банком.",
+            correct: "other",
+            ok: "Супер! В РСБУ овердрафт — это не «отрицательные деньги», а краткосрочный кредит в пассиве на счёте 66!",
+            err: "Осторожно! Это вообще не актив и не «минус в строке 1250» — в РСБУ овердрафт отражается как обязательство (кредит) на счёте 66!"
+          },
+          {
+            id: 8, tag: "Отзыв лицензии",
+            title: "8. Остаток 700 000 ₽ в банке, у которого 25 декабря отозвали лицензию",
+            desc: "Счёт парализован, ООО «тчк баланса» подало требование в АСВ / встало в реестр кредиторов.",
+            correct: "other",
+            ok: "Верно! После отзыва лицензии это уже дебиторская задолженность банка (счёт 76 + резерв), а не деньги!",
+            err: "Этими деньгами нельзя платить — после отзыва лицензии остаток переносится из строки 1250 в дебиторку (счёт 76)!"
+          },
+          {
+            id: 9, tag: "Счёт 53",
+            title: "9. Цифровые рубли в кошельке на платформе Банка России",
+            desc: "Доступ к кошельку через приложение банка; курс 1:1 к безналичному рублю, открыт счёт 53.",
+            correct: "cash",
+            ok: "Идеально! Цифровой рубль (счёт 53) — официальная третья форма российской валюты, строка 1250!",
+            err: "Не путайте с криптой! Цифровой рубль — законные деньги Банка России (счёт 53, строка 1250)!"
+          },
+          {
+            id: 10, tag: "Счёт 57.03",
+            title: "10. Выручка по торговому эквайрингу, пробитая по ККТ вечером 31 декабря",
+            desc: "Покупатели оплатили картами, банк-эквайер зачислит средства на счёт 51 в январе.",
+            correct: "cash",
+            ok: "Верно! Денежные средства в пути от эквайринга (счёт 57.03) включаются в строку 1250 баланса.",
+            err: "Эквайринговая выручка, списанная с карт клиентов 31 декабря и едущая в ваш банк (счёт 57.03), — это денежные средства в пути (строка 1250)!"
+          }
+        ]
+      },
+      {
+        title: "Блок 3: Валюта и Спецсчета",
+        range: "11–15",
+        intro: "<strong>Разделы 5, 7 и 9:</strong> Проверяем юани на 52-м, авансы по импорту, длинный эскроу, аккредитивы и займы!",
+        items: [
+          {
+            id: 11, tag: "Счёт 52",
+            title: "11. 100 000 китайских юаней на текущем валютном счёте 52 в живом банке",
+            desc: "Пересчитаны в рубли по официальному курсу ЦБ РФ на 31 декабря.",
+            correct: "cash",
+            ok: "Да! Иностранная валюта на текущих счетах 52 — это полноценные денежные средства в строке 1250.",
+            err: "Валюта на счёте 52 в живом банке (пересчитанная по курсу ЦБ) — законные денежные средства компании (строка 1250)!"
+          },
+          {
+            id: 12, tag: "Счёт 60-2",
+            title: "12. Выданный 100% аванс поставщику из Китая (в сумме 1 300 000 ₽)",
+            desc: "Юани уже переведены заводу в оплату станка, станок ещё изготавливается.",
+            correct: "other",
+            ok: "Верно! Деньги уже ушли поставщику — теперь это выданный аванс (дебиторка / капвложения), а не деньги на счёте!",
+            err: "После перечисления аванса это больше не ваши деньги! В балансе это авансы выданные (дебиторская задолженность или Раздел I)!"
+          },
+          {
+            id: 13, tag: "Счёт эскроу",
+            title: "13. 5 000 000 ₽ на счёте эскроу для покупки строящегося офиса (сдача через 2 года)",
+            desc: "Деньги заблокированы до ввода здания в эксплуатацию в 2029 году.",
+            correct: "other",
+            ok: "Блестяще! По ФСБУ 4/2023 деньги, «запертые» >12 мес. под покупку внеоборотного актива, исключаем из 1250 в Раздел I!",
+            err: "Внимание на срок и цель! Деньги заморожены на 2 года под покупку здания — по ФСБУ 4/2023 в оборотной строке 1250 им не место!"
+          },
+          {
+            id: 14, tag: "Счёт 009",
+            title: "14. Непокрытый (гарантированный) аккредитив на 3 000 000 ₽",
+            desc: "Банк гарантирует оплату за свой счёт; деньги со счёта 51 компании не списывались.",
+            correct: "other",
+            ok: "Точно! По непокрытому аккредитиву активов на балансе нет — отражается только за балансом на счёте 009!",
+            err: "Собственные деньги не списывались и не замораживались! Непокрытый аккредитив учитывается только за балансом (009)!"
+          },
+          {
+            id: 15, tag: "Заём партнёру 0%",
+            title: "15. Беспроцентный заём (0% годовых) дружественному ООО на 6 месяцев",
+            desc: "Перевели партнёру 500 000 ₽ по договору беспроцентного займа.",
+            correct: "other",
+            ok: "Молодец, не попались! По ПБУ 19/02 беспроцентный заём не приносит дохода — это НЕ финвложение (58) и НЕ деньги, а дебиторка на счёте 76!",
+            err: "Ловушка ПБУ 19/02! Раз ставка 0% (нет дохода), такой заём — НЕ финансовое вложение, а обычная дебиторка на счёте 76 (строка 1230)!"
+          }
+        ]
+      },
+      {
+        title: "Блок 4: Эквиваленты и ЦФА",
+        range: "16–20",
+        intro: "<strong>Разделы 1, 4, 7 и 9:</strong> Финальный тест для профи — отделяем эквиваленты (1250) от финвложений (58) и имущества!",
+        items: [
+          {
+            id: 16, tag: "Депозит 60 дней",
+            title: "16. Краткосрочный депозит на 60 дней в крупном системном банке",
+            desc: "Открыт 15 декабря с фиксированным доходом; можно быстро забрать без существенной потери стоимости.",
+            correct: "cash",
+            ok: "Точно! Правило 3-х месяцев (ПБУ 23/2011): надёжный вклад на 60 дней — Денежный эквивалент в строке 1250!",
+            err: "Ультракороткий депозит до 3 месяцев без рыночного риска (ПБУ 23/2011) — это Денежный эквивалент, его место в строке 1250!"
+          },
+          {
+            id: 17, tag: "Депозит 18 мес.",
+            title: "17. Срочный безотзывный депозит на 18 месяцев (в 1С лежит на счёте 55-3)",
+            desc: "При досрочном снятии проценты сгорают до 0,01% годовых.",
+            correct: "fin",
+            ok: "Красота! Не дали счёту 55-3 себя запутать: по ФСБУ 4/2023 срочный вклад на 18 мес. — долгосрочное Финансовое вложение (строка 1170)!",
+            err: "Срок 18 месяцев и штраф при досрочном снятии! Даже если в 1С выбран счёт 55-3, в балансе это Финансовое вложение (строка 1170), а НЕ 1250!"
+          },
+          {
+            id: 18, tag: "Акции на бирже",
+            title: "18. Акции ПАО «Сбербанк», купленные «на 2 недели» для быстрой перепродажи",
+            desc: "Биржевые котировки меняются каждый час, есть риск падения цены.",
+            correct: "fin",
+            ok: "Верно! Из-за скачков рыночной цены акции никогда не могут быть денежным эквивалентом — это Финансовое вложение (1240)!",
+            err: "Даже если вы продадите акции завтра, их цена не гарантирована и подвержена рыночному риску — это Финансовое вложение (счёт 58-1, строка 1240)!"
+          },
+          {
+            id: 19, tag: "ЦФА № 912",
+            title: "19. Структурный ЦФА на 92 дня без досрочного возврата (доход привязан к Индексу МосБиржи)",
+            desc: "Тот самый ЦФА из нашего аудита в Уроке 9.5: АСВ не страхует, доход 0 или 22%.",
+            correct: "fin",
+            ok: "Блестяще! Вы запомнили урок 9.5 на все 100%: это краткосрочное Финансовое вложение (1240), а НЕ эквивалент в 1250!",
+            err: "Помните наш аудит Решения № 912? Досрочного возврата нет, АСВ нет, доход зависит от рынка — это НЕ эквивалент денег, а Финансовое вложение (1240)!"
+          },
+          {
+            id: 20, tag: "Крипта 1:1",
+            title: "20. 10 000 USDT (стейблкоин 1:1 к доллару США) для импорта в Китай по ВЭД",
+            desc: "Куплены через лицензированного посредника по Закону № 282-ФЗ.",
+            correct: "other",
+            ok: "Браво!! Даже USDT 1:1 к доллару — не деньги и не валюта (эмитент — частная компания), и не финвложение: в РСБУ это Запасы/имущество!",
+            err: "Главный вывод Урока 4.7: в российском бухучёте любая криптовалюта (даже USDT 1:1 к доллару!) — это НЕ деньги и НЕ финвложения, а имущество (Запасы / обособленный актив)!"
+          }
+        ]
+      }
+    ];
+
+    const CHOICES = [
+      { key: "cash",  label: "💵 Деньги (Строка 1250)", cls: "sel-cash" },
+      { key: "fin",   label: "📈 Финвложение (58)",    cls: "sel-fin" },
+      { key: "other", label: "📦 Другое / За баланс",  cls: "sel-other" }
+    ];
+
+    let curBlock = 0;
+    const picks = {}; // itemId -> key
+    const blockChecked = [false, false, false, false];
+    const blockSolved = [false, false, false, false];
+
+    function getCorrectCount() {
+      let n = 0;
+      BLOCKS.forEach((b, bIdx) => {
+        if (blockChecked[bIdx]) {
+          b.items.forEach(it => { if (picks[it.id] === it.correct) n++; });
+        }
+      });
+      return n;
+    }
+
+    function renderTabsAndHud() {
+      const totalRight = getCorrectCount();
+      const scoreEl = document.getElementById("hud-score");
+      scoreEl.textContent = `Верно: ${totalRight} / 20`;
+      scoreEl.classList.toggle("all-ok", totalRight === 20);
+
+      const tabs = document.getElementById("tabs");
+      tabs.innerHTML = BLOCKS.map((b, i) => {
+        let rightInBlock = 0;
+        b.items.forEach(it => { if (picks[it.id] === it.correct) rightInBlock++; });
+        const badge = blockSolved[i] ? "✅" : (blockChecked[i] ? `${rightInBlock}/5` : b.range);
+        const cls = "tab-btn" + (i === curBlock ? " active" : "") + (blockSolved[i] ? " done" : "");
+        return `<button type="button" class="${cls}" onclick="switchBlock(${i})"><span>${b.title}</span><span>${badge}</span></button>`;
+      }).join("");
+
+      const allDone = blockSolved.every(Boolean);
+      document.getElementById("victory").classList.toggle("show", allDone);
+    }
+
+    function renderBlocks() {
+      const root = document.getElementById("blocks-root");
+      root.innerHTML = BLOCKS.map((b, bIdx) => {
+        const isChecked = blockChecked[bIdx];
+        const cardsHtml = b.items.map(it => {
+          const ch = picks[it.id];
+          let cardCls = "q-card";
+          let hintHtml = "";
+          if (isChecked) {
+            if (ch === it.correct) {
+              cardCls += " is-ok";
+              hintHtml = "✅ " + it.ok;
+            } else {
+              cardCls += " is-err";
+              hintHtml = "❌ " + (ch ? it.err : "Вы не выбрали ответ для этого объекта!");
+            }
+          }
+          const btnsHtml = CHOICES.map(c =>
+            `<button type="button" class="c-btn ${ch === c.key ? c.cls : ""}" data-b="${bIdx}" data-id="${it.id}" data-k="${c.key}">${c.label}</button>`
+          ).join("");
+
+          return `
+            <div class="${cardCls}">
+              <div class="q-head">
+                <span class="q-title">${it.title}</span>
+                <span class="q-tag">${it.tag}</span>
+              </div>
+              <div class="q-desc">${it.desc}</div>
+              <div class="btn-row">${btnsHtml}</div>
+              <div class="q-hint">${hintHtml}</div>
+            </div>
+          `;
+        }).join("");
+
+        const nextIdx = bIdx < BLOCKS.length - 1 ? bIdx + 1 : -1;
+        const nextBtnHtml = (blockSolved[bIdx] && nextIdx !== -1)
+          ? `<button type="button" class="btn-next" onclick="switchBlock(${nextIdx})">Перейти к Блоку ${nextIdx + 1} →</button>`
+          : "";
+
+        let fbHtml = "";
+        if (isChecked) {
+          let rightInBlock = 0;
+          b.items.forEach(it => { if (picks[it.id] === it.correct) rightInBlock++; });
+          if (rightInBlock === b.items.length) {
+            fbHtml = `<div class="fb ok">✅ Отлично! Все 5 заданий этого блока выполнены на 100%!</div>`;
+          } else {
+            fbHtml = `<div class="fb err">❌ В этом блоке верно ${rightInBlock} из 5. Посмотрите красные карточки выше и исправьте выбор!</div>`;
+          }
+        }
+
+        return `
+          <div class="block-pane ${bIdx === curBlock ? "active" : ""} ${blockSolved[bIdx] ? "block-ok" : ""}" id="bp-${bIdx}">
+            <div class="block-banner">${b.intro}</div>
+            <div class="items-list">${cardsHtml}</div>
+            <div class="controls">
+              <button type="button" class="btn-check" onclick="checkBlock(${bIdx})">Проверить блок (${b.range})</button>
+              <button type="button" class="btn-rst" onclick="resetBlock(${bIdx})">Сбросить блок</button>
+              ${nextBtnHtml}
+            </div>
+            ${fbHtml}
+          </div>
+        `;
+      }).join("");
+
+      root.querySelectorAll(".c-btn").forEach(btn => {
+        btn.onclick = () => {
+          const bIdx = parseInt(btn.dataset.b, 10);
+          const id = parseInt(btn.dataset.id, 10);
+          picks[id] = btn.dataset.k;
+          blockChecked[bIdx] = false;
+          blockSolved[bIdx] = false;
+          renderBlocks();
+          renderTabsAndHud();
+        };
+      });
+    }
+
+    function switchBlock(idx) {
+      curBlock = idx;
+      renderBlocks();
+      renderTabsAndHud();
+    }
+
+    function checkBlock(bIdx) {
+      blockChecked[bIdx] = true;
+      const b = BLOCKS[bIdx];
+      let right = 0;
+      b.items.forEach(it => { if (picks[it.id] === it.correct) right++; });
+      blockSolved[bIdx] = (right === b.items.length);
+      renderBlocks();
+      renderTabsAndHud();
+    }
+
+    function resetBlock(bIdx) {
+      BLOCKS[bIdx].items.forEach(it => delete picks[it.id]);
+      blockChecked[bIdx] = false;
+      blockSolved[bIdx] = false;
+      renderBlocks();
+      renderTabsAndHud();
+    }
+
+    renderBlocks();
+    renderTabsAndHud();
+  </script>
+</body>
+</html>
