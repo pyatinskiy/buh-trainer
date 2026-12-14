@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный кабинет ЕНС — ООО «тчк баланса» и ИП</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1f2937;
+      font-size: 13px;
+      line-height: 1.44;
+    }
+    .app {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    /* Переключатель 4 ситуаций наверху */
+    .case-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .case-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    .case-btn {
+      padding: 9px 10px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .case-btn:hover { border-color: #1d6bf3; }
+    .case-btn.active {
+      border-color: #1d6bf3;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+    .case-btn.done {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    /* Окно Личного кабинета ФНС (по мотивам реального скриншота) */
+    .fns-shell {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      margin-bottom: 12px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .fns-shell.case-solved {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22), 0 8px 22px rgba(22, 163, 74, 0.14);
+    }
+
+    /* Шапка ЛК ФНС */
+    .fns-topbar {
+      padding: 11px 16px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fff;
+    }
+    .fns-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .fns-crest {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1d6bf3, #0b4db8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      border: 2px solid #fbbf24;
+    }
+    .fns-lk-name {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #374151;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .taxpayer-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .tp-ava {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid #ea580c;
+      color: #ea580c;
+      font-weight: 800;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff7ed;
+    }
+    .tp-name { font-weight: 700; font-size: 12px; color: #111827; }
+    .tp-meta { font-size: 10.5px; color: #6b7280; }
+
+    /* Рабочее поле ЛК ЕНС */
+    .fns-main {
+      padding: 14px 18px 16px;
+    }
+    .fns-h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111827;
+      margin: 0 0 3px 0;
+    }
+    .fns-ts {
+      font-size: 11.5px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+
+    /* Внутренние вкладки ЛК ЕНС (с синей полосой внизу!) */
+    .fns-tabs {
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .fns-tab {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 8px 2px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .fns-tab:hover { color: #1d6bf3; }
+    .fns-tab.active {
+      color: #111827;
+      font-weight: 700;
+      border-bottom-color: #1d6bf3;
+    }
+    .fns-tab.alert-tab { color: #dc2626; }
+    .fns-tab.alert-tab.active { border-bottom-color: #dc2626; }
+
+    /* Внутри вкладки Мой баланс */
+    .bal-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .bal-cards { grid-template-columns: 1fr; }
+    }
+    .b-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .b-card.b-zero { border-left: 4px solid #64748b; }
+    .b-card.b-res  { border-left: 4px solid #16a34a; background: #f0fdf4; }
+    .b-card.b-neg  { border-left: 4px solid #dc2626; background: #fef2f2; }
+    .b-card.b-pos  { border-left: 4px solid #16a34a; background: #f0fdf4; }
+    .b-lbl { font-size: 11.5px; color: #475569; font-weight: 600; }
+    .b-val { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+    .b-card.b-neg .b-val { color: #dc2626; }
+    .b-card.b-pos .b-val, .b-card.b-res .b-val { color: #15803d; }
+    .b-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    /* Таблица Платежи. Операции (точно как на скриншоте!) */
+    .ops-wrap {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    table.ops-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 12px;
+    }
+    table.ops-tbl th {
+      background: #f8fafc;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      text-align: left;
+      color: #6b7280;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    table.ops-tbl td {
+      border-bottom: 1px solid #f1f5f9;
+      padding: 9px 10px;
+      vertical-align: top;
+    }
+    table.ops-tbl tr:last-child td { border-bottom: none; }
+    .kbk-line {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+      font-family: "Consolas", "Courier New", monospace;
+    }
+    .amt-plus {
+      text-align: right;
+      font-weight: 800;
+      color: #15803d;
+      white-space: nowrap;
+    }
+    .amt-minus {
+      text-align: right;
+      font-weight: 800;
+      color: #dc2626;
+      white-space: nowrap;
+    }
+    .row-hl { background: #fffbeb; }
+
+    .alert-banner {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-left: 4px solid #dc2626;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #991b1b;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .info-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #1d6bf3;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    /* Блок вопросов бухгалтера под ЛК ФНС */
+    .quiz-panel {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .quiz-panel.q-done {
+      border-color: #16a34a;
+      background: #fcfffd;
+    }
+    .quiz-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .q-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+    .q-box.b-ok  { border-color: #16a34a; background: #f0fdf4; }
+    .q-box.b-err { border-color: #dc2626; background: #fef2f2; }
+    .q-lbl {
+      display: block;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+    select.f-sel, input.f-inp {
+      width: 100%;
+      padding: 7px 9px;
+      border: 2px solid #60a5fa;
+      border-radius: 7px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    input.f-inp { max-width: 240px; font-weight: 800; }
+    .q-box.b-ok select.f-sel, .q-box.b-ok input.f-inp {
+      border-color: #16a34a; background: #dcfce7; color: #14532d;
+    }
+    .q-box.b-err select.f-sel, .q-box.b-err input.f-inp {
+      border-color: #dc2626; background: #fee2e2; color: #7f1d1d;
+    }
+    .q-hint {
+      display: none;
+      margin-top: 6px;
+      font-size: 11.5px;
+    }
+    .q-box.b-ok  .q-hint { display: block; color: #14532d; }
+    .q-box.b-err .q-hint { display: block; color: #991b1b; }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 11px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-go {
+      background: #1d6bf3;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-go:hover { background: #1e40af; }
+    .btn-next {
+      margin-left: auto;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-next:hover { background: #15803d; }
+
+    /* Победа */
+    .victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+    .victory.show { display: block; }
+    .secret-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 20px;
+      background: #fff;
+      color: #15803d;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      border-radius: 8px;
+      user-select: all;
+    }
+
+    /* Подвал */
+    .brand-footer {
+      margin-top: 13px;
+      padding-top: 9px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .brand-footer strong { color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Переключатель 4 ситуаций -->
+    <div class="case-bar" id="case-bar"></div>
+
+    <!-- Симулятор Личного кабинета ФНС -->
+    <div class="fns-shell" id="fns-shell">
+      <div class="fns-topbar">
+        <div class="fns-brand">
+          <div class="fns-crest">ФНС</div>
+          <div class="fns-lk-name" id="lk-header-type">ЛИЧНЫЙ КАБИНЕТ ЮРЛИЦА</div>
+        </div>
+        <div class="taxpayer-pill">
+          <div class="tp-ava" id="tp-ava">ТБ</div>
+          <div>
+            <div class="tp-name" id="tp-name"></div>
+            <div class="tp-meta" id="tp-meta"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fns-main">
+        <h1 class="fns-h1">Единый налоговый счёт</h1>
+        <div class="fns-ts" id="fns-ts"></div>
+
+        <!-- Внутренние вкладки ЛК ФНС -->
+        <div class="fns-tabs" id="fns-tabs"></div>
+
+        <!-- Контент активной вкладки ЛК ФНС -->
+        <div id="fns-tab-body"></div>
+      </div>
+    </div>
+
+    <!-- Блок вопросов под ЛК -->
+    <div class="quiz-panel" id="quiz-panel"></div>
+
+    <!-- Победа для Stepik -->
+    <div class="victory" id="victory">
+      <div style="font-size:16.5px; font-weight:800;">🏆 Блестяще! Вы разобрали все 4 ситуации в Личном кабинете ЕНС (2027)!</div>
+      <div style="margin-top:4px; font-size:13px;">Резервирование, личные налоги ИП внутри ЕНС, травматизм-2027, 3-часовое взыскание и возвраты 3-го лица для вас полностью понятны! Введите кодовое слово в поле ответа Stepik ниже:</div>
+      <div class="secret-code">ЛК-ЕНС-2027</div>
+    </div>
+
+    <!-- Подвал -->
+    <div class="brand-footer">
+      <span>© <strong>тчк баланса</strong> — Авторский практикум</span>
+      <span>Курс «Бухгалтерская энциклопедия. Том 3. Денежные средства»</span>
+    </div>
+  </div>
+
+  <script>
+    const CASES = [
+      {
+        id: "reserve",
+        btnTitle: "Кейс 1 (ООО): 0 ₽ на сальдо?!",
+        headerType: "ЛИЧНЫЙ КАБИНЕТ ОРГАНИЗАЦИИ",
+        ava: "ТБ",
+        tpName: "ООО «тчк баланса»",
+        tpMeta: "ИНН 7701234567 • Система: ОСНО",
+        ts: "Данные актуальны по состоянию на: 26.05.2027, 10:15:20 (МСК)",
+        defaultTab: "balance",
+        tabs: {
+          balance: `
+            <div class="bal-cards">
+              <div class="b-card b-zero">
+                <div class="b-lbl">Сальдо ЕНС</div>
+                <div class="b-val">0,00 ₽</div>
+                <div class="b-sub">Свободный остаток к распоряжению</div>
+              </div>
+              <div class="b-card b-res">
+                <div class="b-lbl">Зарезервировано (Отложено)</div>
+                <div class="b-val">300 000,00 ₽</div>
+                <div class="b-sub">Взносы и НДФЛ (срок 28.05.2027)</div>
+              </div>
+              <div class="b-card">
+                <div class="b-lbl">Предстоящие платежи</div>
+                <div class="b-val">300 000,00 ₽</div>
+                <div class="b-sub">По Уведомлению от 25.05.2027</div>
+              </div>
+            </div>
+            <div class="info-banner">
+              💬 <strong>Ситуация:</strong> Бухгалтер отправил 300 000 ₽ ЕНП и подал Уведомление по страховым взносам и НДФЛ. На следующий день директор зашёл в ЛК, увидел «Сальдо ЕНС: 0,00 ₽» и в панике звонит вам: <em>«Куда делись 300 тысяч?!»</em>
+            </div>
+          `,
+          ops: `
+            <div class="ops-wrap">
+              <table class="ops-tbl">
+                <thead><tr><th>Операция</th><th>Обязательство</th><th>Основание</th><th>Дата</th><th style="text-align:right;">Сумма</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Уплата</td>
+                    <td><strong>Единый налоговый платёж</strong><div class="kbk-line">КБК 18201061201010000510</div></td>
+                    <td>Платёжное поручение № 42 (статус 01, ОКТМО 0)</td>
+                    <td>25.05.2027</td>
+                    <td class="amt-plus">+300 000,00 ₽ ↑</td>
+                  </tr>
+                  <tr>
+                    <td>Зачёт в резерв</td>
+                    <td><strong>Страховые взносы и НДФЛ</strong><div class="kbk-line">КБК 18210201000011000160</div></td>
+                    <td>Уведомление об исчисленных суммах от 25.05.2027</td>
+                    <td>26.05.2027</td>
+                    <td class="amt-minus">−300 000,00 ₽ ↓</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          recovery: `<div class="info-banner">Процедуры взыскания отсутствуют — задолженности перед бюджетом нет.</div>`,
+          claims: `<div class="info-banner">Доступны электронные заявления (с УКЭП): «Отмена зачёта (разрезервирование)», «Возврат сальдо ЕНС», «Зачёт в счёт третьего лица».</div>`
+        },
+        questions: [
+          {
+            id: "k1-1", type: "sel", okVal: "ok",
+            lbl: "1. Пропали ли 300 000 ₽ компании, если Сальдо ЕНС показывает «0,00 ₽»?",
+            options: [
+              { v: "", t: "— выберите ответ директору —" },
+              { v: "lost", t: "Да, платёж потерялся из-за неверного ОКТМО — нужно срочно доплатить ещё 300 000 ₽!" },
+              { v: "ok", t: "Нет! Деньги на месте: после подачи Уведомления они перешли в блок «Зарезервировано» и спокойно спишутся 28 мая в счёт взносов и НДФЛ." }
+            ],
+            okMsg: "Точно! Самая частая паника в ЛК ФНС: зарезервированные суммы временно обнуляют свободное сальдо, но числятся за вашим обязательством.",
+            errMsg: "Спокойно! Посмотрите зелёную карточку «Зарезервировано: 300 000,00 ₽» — деньги привязаны к будущему платежу 28 мая."
+          },
+          {
+            id: "k1-2", type: "sel", okVal: "ok",
+            lbl: "2. Выяснилось, что в Уведомлении ошиблись и подали 300 000 ₽ вместо 200 000 ₽. Лишние 100 000 ₽ срочно нужны в свободном сальдо! Как их «разморозить»?",
+            options: [
+              { v: "", t: "— выберите способ —" },
+              { v: "ok", t: "Подать уточнённое Уведомление на 200 000 ₽ (и при необходимости — Заявление об отмене зачёта во вкладке «Заявления»)" },
+              { v: "wait", t: "Никак нельзя — зарезервированные деньги вернут только через 3 года" }
+            ],
+            okMsg: "Верно! Уточнение Уведомления (на меньшую сумму) либо Заявление об отмене зачёта быстро возвращают деньги в свободное положительное сальдо.",
+            errMsg: "Разрезервировать переплату можно в любой момент через уточнённое Уведомление или Заявление об отмене зачёта!"
+          },
+          {
+            id: "k1-3", type: "sel", okVal: "ok",
+            lbl: "3. Новинка с 1 апреля 2027 года (Закон № 425-ФЗ): у ООО «тчк баланса» есть грузовик (транспортный налог) и участок земли. Нужно ли теперь подавать по ним Уведомления об исчисленных суммах?",
+            options: [
+              { v: "", t: "— выберите правило 2027 года —" },
+              { v: "yes", t: "Да, как и раньше — каждый квартал до 25-го числа" },
+              { v: "ok", t: "Нет! С 1 апреля 2027 года уведомления по транспортному, земельному и «кадастровому» имущественному налогу организаций отменены (ФНС считает сама и шлёт Сообщение)!" }
+            ],
+            okMsg: "Блестяще! С 2027 года уведомления сохранились только по налогу на имущество организаций со среднегодовой стоимости (а транспорт, земля и кадастровая недвижимость — по Сообщениям ФНС!).",
+            errMsg: "Загляните в Закон № 425-ФЗ: с 1 апреля 2027 года организации больше НЕ подают уведомления по транспортному, земельному и кадастровому налогу на имущество!"
+          }
+        ]
+      },
+      {
+        id: "ip_personal",
+        btnTitle: "Кейс 2 (ИП): Личный налог!",
+        headerType: "ЛИЧНЫЙ КАБИНЕТ ИП",
+        ava: "СА",
+        tpName: "ИП Смирнов Александр Викторович",
+        tpMeta: "ОГРНИП 32656580... • ИНН 56150... • Система: УСН",
+        ts: "Данные актуальны по состоянию на: 28.12.2026, 14:10:05 (МСК)",
+        defaultTab: "ops",
+        tabs: {
+          balance: `
+            <div class="bal-cards">
+              <div class="b-card b-neg">
+                <div class="b-lbl">Сальдо ЕНС (Отрицательное!)</div>
+                <div class="b-val">−12 499,62 ₽</div>
+                <div class="b-sub">Требуется пополнение ЕНП</div>
+              </div>
+              <div class="b-card">
+                <div class="b-lbl">Зарезервировано</div>
+                <div class="b-val">0,00 ₽</div>
+                <div class="b-sub">—</div>
+              </div>
+              <div class="b-card">
+                <div class="b-lbl">Пеня за просрочку (ИП)</div>
+                <div class="b-val">1/300 ставки ЦБ</div>
+                <div class="b-sub">С завтрашнего дня на недоимку</div>
+              </div>
+            </div>
+          `,
+          ops: `
+            <div class="info-banner">
+              💬 <strong>Ситуация (как на реальном скриншоте ЛК ИП!):</strong> ИП Смирнов А.В. пополнил ЕНС ровно на <strong>60 000 ₽</strong>, чтобы закрыть налог УСН (60 000 ₽). Но открыв ЛК, увидел красное отрицательное сальдо <strong>−12 499,62 ₽</strong>! Посмотрите ленту операций ниже:
+            </div>
+            <div class="ops-wrap">
+              <table class="ops-tbl">
+                <thead><tr><th>Операция</th><th>Обязательство</th><th>Основание</th><th>Дата</th><th style="text-align:right;">Сумма операции</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Начислено по декларации/уведомлению</td>
+                    <td><strong>Налог по УСН (6%)</strong><div class="kbk-line">КБК 18210501011011000110</div></td>
+                    <td>Уведомление / Аванс УСН</td>
+                    <td>28.12.2026</td>
+                    <td class="amt-minus">−60 000,00 ₽ ↓</td>
+                  </tr>
+                  <tr>
+                    <td>Уплата</td>
+                    <td><strong>Единый налоговый платёж</strong><div class="kbk-line">КБК 18201061201010000510</div></td>
+                    <td>Платёжное поручение № 6 от 07.12.2026</td>
+                    <td>07.12.2026</td>
+                    <td class="amt-plus">+60 000,00 ₽ ↑</td>
+                  </tr>
+                  <tr class="row-hl">
+                    <td>Начислено по расчёту</td>
+                    <td><strong>Налог на имущество физических лиц</strong><div class="kbk-line">КБК 18210601020040000110</div></td>
+                    <td>Налоговое уведомление ФЛ (личная квартира)</td>
+                    <td>02.12.2026</td>
+                    <td class="amt-minus">−12 500,00 ₽ ↓</td>
+                  </tr>
+                  <tr class="row-hl">
+                    <td>Уменьшена пеня по расчёту</td>
+                    <td><strong>Пени</strong><div class="kbk-line">КБК 18211617000010000140</div></td>
+                    <td>Иные документы (перерасчёт)</td>
+                    <td>13.11.2026</td>
+                    <td class="amt-plus">+0,38 ₽ ↑</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          recovery: `<div class="alert-banner">Внимание: при сохранении отрицательного сальдо −12 499,62 ₽ инспекция выставит Требование об уплате.</div>`,
+          claims: `<div class="info-banner">Вкладка заявлений ИП.</div>`
+        },
+        questions: [
+          {
+            id: "k2-1", type: "sel", okVal: "ok",
+            lbl: "1. Почему на ЕНС ИП возникла недоимка −12 499,62 ₽, хотя он внёс ровно 60 000 ₽ на УСН? (И бывает ли так у ООО?)",
+            options: [
+              { v: "", t: "— выберите объяснение —" },
+              { v: "err_tax", t: "Это ошибка программы ФНС — личный налог гражданина не может попадать на бизнес-счёт ИП" },
+              { v: "ok", t: "У ИП единый ЕНС и для бизнеса, и для личных налогов физлица! Личный налог на квартиру (−12 500 ₽) списался из той же копилки (а у ООО так не бывает!)." }
+            ],
+            okMsg: "В яблочко! У индивидуального предпринимателя ИНН один и как у гражданина, и как у бизнесмена — поэтому личная недвижимость, авто и земля списываются с того же ЕНС!",
+            errMsg: "Посмотрите на реальную строчку из ленты ЛК ИП: личный налог на имущество ФЛ лежит в одной таблице с ЕНП — у ИП это абсолютно законная особенность!"
+          },
+          {
+            id: "k2-2", type: "num", okVal: 12499.62,
+            lbl: "2. На какую точную сумму (до копейки!) нужно пополнить ЕНС ИП прямо сейчас, чтобы вывести сальдо в 0,00 ₽?",
+            placeholder: "Например: 12500,00",
+            okMsg: "Точно до копейки! −12 500,00 + 0,38 = −12 499,62 ₽ — ровно столько и нужно перечислить ЕНП.",
+            errMsg: "Обратите внимание на строку «Уменьшена пеня по расчёту +0,38 ₽ ↑»! Посчитайте: 12 500,00 − 0,38 = 12 499,62 ₽!"
+          },
+          {
+            id: "k2-3", type: "sel", okVal: "ok",
+            lbl: "3. Что означает строка «Уменьшена пеня по расчёту +0,38 ₽ ↑» с КБК 18211617000010000140?",
+            options: [
+              { v: "", t: "— выберите —" },
+              { v: "fine", t: "ФНС начислила новый штраф 38 копеек" },
+              { v: "ok", t: "Автоматический перерасчёт ФНС в вашу пользу: вернули 38 копеек излишне начисленной пени обратно на баланс ЕНС!" }
+            ],
+            okMsg: "Именно так! Зелёная стрелка ↑ с плюсом при уменьшении пени означает, что ФНС пересчитала сальдо и вернула эти копейки в вашу копилку.",
+            errMsg: "Раз стоит зелёная стрелка вверх (+0,38 ₽ ↑) и текст «Уменьшена пеня», ваш баланс увеличился!"
+          }
+        ]
+      },
+      {
+        id: "queue_2027",
+        btnTitle: "Кейс 3 (ООО): Очередь 2027",
+        headerType: "ЛИЧНЫЙ КАБИНЕТ ОРГАНИЗАЦИИ",
+        ava: "ТБ",
+        tpName: "ООО «тчк баланса»",
+        tpMeta: "ИНН 7701234567 • Система: ОСНО",
+        ts: "Данные актуальны по состоянию на: 28.05.2027, 16:00:00 (МСК)",
+        defaultTab: "balance",
+        tabs: {
+          balance: `
+            <div class="info-banner">
+              💬 <strong>Ситуация:</strong> В канун 28 мая на ЕНС компании лежало всего <strong>100 000 ₽</strong>. К сроку уплаты созрели 5 обязательств ФНС на <strong>160 000 ₽</strong> — плюс бухгалтер помнит, что остался долг в СФР по травматизму за <strong>декабрь 2026 года (20 000 ₽)</strong>!
+            </div>
+            <div class="ops-wrap">
+              <table class="ops-tbl">
+                <thead><tr><th>Обязательство к уплате (в ФНС, 160 000 ₽)</th><th>Статус</th><th style="text-align:right;">Сумма</th></tr></thead>
+                <tbody>
+                  <tr><td>Недоимка по НДФЛ (просрочена с апреля 2027)</td><td>Старый долг</td><td class="amt-minus">25 000,00 ₽</td></tr>
+                  <tr><td>Текущий НДФЛ (срок 28.05.2027)</td><td>Текущий</td><td class="amt-minus">35 000,00 ₽</td></tr>
+                  <tr><td>Недоимка по НДС (за I кв. 2027)</td><td>Старый долг</td><td class="amt-minus">40 000,00 ₽</td></tr>
+                  <tr><td>Текущие страховые взносы (<strong>в т.ч. травматизм за апрель 2027 г.!</strong>)</td><td>Текущий</td><td class="amt-minus">50 000,00 ₽</td></tr>
+                  <tr><td>Начисленные пени</td><td>Санкции</td><td class="amt-minus">10 000,00 ₽</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert-banner" style="margin-top:10px;">
+              ⚠️ <strong>Справка по СФР:</strong> В выписке Социального фонда (СФР) отдельно висит недоимка по взносам на травматизм за <strong>декабрь 2026 года</strong> — 20 000 ₽.
+            </div>
+          `,
+          ops: `<div class="info-banner">Пополнение ЕНП от 27.05.2027: <strong>+100 000,00 ₽ ↑</strong> (КБК 18201061201010000510).</div>`,
+          recovery: `<div class="info-banner">Идёт распределение имеющихся 100 000 ₽ по ст. 45 НК РФ.</div>`,
+          claims: `<div class="info-banner">Вкладка заявлений.</div>`
+        },
+        questions: [
+          {
+            id: "k3-1", type: "sel", okVal: "ok",
+            lbl: "1. Какие обязательства закроются ПОЛНОСТЬЮ из имеющихся 100 000 ₽ по жёсткой очерёдности ЕНС (ст. 45 НК РФ)?",
+            options: [
+              { v: "", t: "— выберите распределение —" },
+              { v: "all_prop", t: "Все 5 обязательств закроются пропорционально (каждому по чуть-чуть)" },
+              { v: "ok", t: "Закроются 1) Недоимка НДФЛ (25 тыс.) → 2) Текущий НДФЛ (35 тыс.) → 3) Недоимка НДС (40 тыс.) = 100 тыс. ₽! Взносы (50 тыс.) и пени (10 тыс.) останутся в долге!" },
+              { v: "fines_first", t: "Сначала спишут пени (10 тыс.) и текущие взносы (50 тыс.), а НДФЛ подождёт" }
+            ],
+            okMsg: "Идеально! НДФЛ (недоимка → текущий) всегда в абсолютном приоритете, затем старые недоимки по остальным налогам, затем текущие налоги/взносы и в самом конце — пени!",
+            errMsg: "Вспомните очерёдность ЕНС из Урока 3.10: 1) Недоимка НДФЛ → 2) Текущий НДФЛ → 3) Недоимки по другим налогам → 4) Текущие налоги/взносы → 5) Пени и штрафы!"
+          },
+          {
+            id: "k3-2", type: "num", okVal: -60000,
+            lbl: "2. Каким станет итоговое Сальдо ЕНС в шапке ЛК после списания этих 100 000 ₽? (Укажите число, например: -60000)",
+            placeholder: "Введите число со знаком минус",
+            okMsg: "Верно! 100 000 − 160 000 = −60 000 ₽ (непогашенные взносы 50 тыс. + пени 10 тыс.).",
+            errMsg: "Посчитайте разницу: было 100 000 ₽, а начислено в ФНС 160 000 ₽ (без долга перед СФР за 2026 год!). Сальдо = −60 000!"
+          },
+          {
+            id: "k3-3", type: "sel", okVal: "ok",
+            lbl: "3. Попадёт ли старый долг по травматизму за ДЕКАБРЬ 2026 года (20 000 ₽) в наш ЕНС в 2027 году, и как быть с травматизмом за апрель 2027?",
+            options: [
+              { v: "", t: "— выберите верное правило 2027 года —" },
+              { v: "merge", t: "Да, СФР передаст долг за 2026 год прямо на наш ЕНС в ФНС" },
+              { v: "ok", t: "Травматизм за 2027 год (апрель) уже идёт через ФНС/ЕНС, а вот старые долги за 2026 год в ФНС НЕ передаются — их нужно гасить отдельно в СФР!" }
+            ],
+            okMsg: "Браво! Важнейший переходный нюанс 2027 года (Закон № 357-ФЗ): взносы с января 2027 администрирует ФНС (в ЕНС), а «хвосты» 2026 года закрываются с СФР напрямую!",
+            errMsg: "Сальдо по взносам на травматизм за периоды до 2027 года в ЕНС НЕ переносится — долг за декабрь 2026 нужно доплатить в СФР отдельно!"
+          }
+        ]
+      },
+      {
+        id: "recovery_425",
+        btnTitle: "Кейс 4 (ООО): Взыскание и Заявления",
+        headerType: "ЛИЧНЫЙ КАБИНЕТ ОРГАНИЗАЦИИ",
+        ava: "ТБ",
+        tpName: "ООО «тчк баланса»",
+        tpMeta: "ИНН 7701234567 • Система: ОСНО",
+        ts: "Данные актуальны по состоянию на: 15.06.2027, 09:05:12 (МСК)",
+        defaultTab: "recovery",
+        tabs: {
+          balance: `
+            <div class="bal-cards">
+              <div class="b-card b-neg">
+                <div class="b-lbl">Сальдо ЕНС (Красная зона!)</div>
+                <div class="b-val">−520 000,00 ₽</div>
+                <div class="b-sub">Запущено взыскание по ст. 46 НК</div>
+              </div>
+              <div class="b-card">
+                <div class="b-lbl">Счета компании</div>
+                <div class="b-val">51, 52, 53</div>
+                <div class="b-sub">Вкл. Цифровой рубль!</div>
+              </div>
+              <div class="b-card b-pos">
+                <div class="b-lbl">Соседнее ООО (кейс для Заявления)</div>
+                <div class="b-val">+90 000,00 ₽</div>
+                <div class="b-sub">Внесены партнёром (3-м лицом)</div>
+              </div>
+            </div>
+          `,
+          ops: `<div class="info-banner">Отражено отрицательное сальдо по итогам выездной/камеральной проверки: <strong>−520 000,00 ₽ ↓</strong>.</div>`,
+          recovery: `
+            <div class="alert-banner">
+              🚨 <strong>АКТИВНО ВЗЫСКАНИЕ ЗАДОЛЖЕННОСТИ (с 01.01.2027 — Закон № 425-ФЗ):</strong><br>
+              Налоговый орган разместил Единое поручение на взыскание <strong>520 000,00 ₽</strong> в Реестре решений о взыскании (ст. 46 НК РФ).
+            </div>
+            <div class="info-banner">
+              📄 <strong>Соседняя ситуация (во вкладке Заявления):</strong> У дружественной фирмы группы на ЕНС образовалась переплата <strong>+90 000 ₽</strong>, которую за неё когда-то уплатил партнёр (третье лицо по её ИНН).
+            </div>
+          `,
+          claims: `
+            <div class="info-banner">
+              <strong>Доступные заявления по Закону № 425-ФЗ:</strong><br>
+              • Заявление о распоряжении путём <strong>возврата</strong> (по сумме от третьего лица +90 000 ₽)<br>
+              • Заявление о распоряжении путём <strong>зачёта в счёт исполнения обязанности иного лица</strong>
+            </div>
+          `
+        },
+        questions: [
+          {
+            id: "k4-1", type: "sel", okVal: "ok",
+            lbl: "1. По правилам с 1 января 2027 года (Закон № 425-ФЗ, ст. 46 НК РФ) в какой срок банк и оператор цифрового рубля обязаны исполнить Единое поручение ФНС из Реестра решений, и дотянутся ли до счёта 53?",
+            options: [
+              { v: "", t: "— выберите правило 2027 года —" },
+              { v: "slow", t: "У банков есть 10 рабочих дней, а счёт цифрового рубля 53 от взыскания защищён" },
+              { v: "ok", t: "Обязаны списать в течение 3 часов операционного дня! Очерёдность: рубли (51) → валюта (52) → драгметаллы → ЭДС → депозиты → счёт цифрового рубля (53)!" }
+            ],
+            okMsg: "Абсолютно точно! С 2027 года деньги по Реестру решений списываются буквально за 3 часа, включая цифровой рубль!",
+            errMsg: "По Закону № 425-ФЗ с 01.01.2027 банки и платформа цифрового рубля ЦБ исполняют единое поручение из реестра за 3 часа!"
+          },
+          {
+            id: "k4-2", type: "sel", okVal: "ok",
+            lbl: "2. Если компания подаст в ЛК Заявление о возврате переплаты +90 000 ₽, которую за неё ранее перечислил партнёр (третье лицо), куда уйдут деньги при возврате (Закон № 425-ФЗ)?",
+            options: [
+              { v: "", t: "— выберите получателя возврата —" },
+              { v: "self", t: "На любой расчётный счёт самой компании, указанный в заявлении" },
+              { v: "ok", t: "Только на счёт того третьего лица (партнёра), которое фактически перечислило этот ЕНП!" }
+            ],
+            okMsg: "Браво! Закон № 425-ФЗ закрыл лазейку «обнала через третье лицо и возврат себе» — при возврате деньги уходят только плательщику!",
+            errMsg: "Осторожно: при возврате ЕНП, уплаченного за вас третьим лицом, ФНС вернёт деньги именно на счёт плательщика (третьего лица)!"
+          },
+          {
+            id: "k4-3", type: "sel", okVal: "ok",
+            lbl: "3. Может ли компания через вкладку «Заявления» перевести свою переплату со своего ЕНС на ЕНС дружественного партнёра «просто про запас», если у партнёра сальдо и так в плюсе и нет предстоящих налогов?",
+            options: [
+              { v: "", t: "— выберите правило 2026–2027 гг. —" },
+              { v: "yes", t: "Да, можно свободно перекидывать переплату любому контрагенту без ограничений" },
+              { v: "ok", t: "Нет! Зачёт в счёт третьего лица разрешён только при наличии у этого третьего лица подтверждённой задолженности или предстоящих обязанностей (и подписывается УКЭП)!" }
+            ],
+            okMsg: "Идеально! Перекидывать переплаты «просто так» по ЕНС Закон № 425-ФЗ запретил — зачёт за третье лицо работает только под реальные долги/обязательства получателя.",
+            errMsg: "С 2026–2027 гг. (Закон № 425-ФЗ) перевести переплату третьему лицу «в пустоту про запас» нельзя — только в счёт его реального долга или предстоящих начислений!"
+          }
+        ]
+      }
+    ];
+
+    let curCase = 0;
+    let curFnsTab = "balance";
+    const solvedCases = [false, false, false, false];
+    const savedState = {}; // qId -> val
+
+    function parseNum(s) {
+      if (!s) return NaN;
+      return parseFloat(s.replace(/\s+/g, "").replace(/₽/g, "").replace("−", "-").replace(",", "."));
+    }
+
+    function renderCaseBar() {
+      const bar = document.getElementById("case-bar");
+      bar.innerHTML = CASES.map((c, i) => {
+        const cls = "case-btn" + (i === curCase ? " active" : "") + (solvedCases[i] ? " done" : "");
+        return `<button type="button" class="${cls}" onclick="selectCase(${i})"><span>${c.btnTitle}</span><span>${solvedCases[i] ? "✅" : "🔎"}</span></button>`;
+      }).join("");
+      document.getElementById("victory").classList.toggle("show", solvedCases.every(Boolean));
+    }
+
+    function renderFnsShell() {
+      const c = CASES[curCase];
+      document.getElementById("fns-shell").classList.toggle("case-solved", solvedCases[curCase]);
+      document.getElementById("lk-header-type").textContent = c.headerType;
+      document.getElementById("tp-ava").textContent = c.ava;
+      document.getElementById("tp-name").textContent = c.tpName;
+      document.getElementById("tp-meta").textContent = c.tpMeta;
+      document.getElementById("fns-ts").textContent = c.ts;
+
+      const tabDefs = [
+        { k: "balance",  t: "Мой баланс" },
+        { k: "ops",      t: "Платежи. Операции" },
+        { k: "recovery", t: "Процедуры взыскания", alert: c.id === "recovery_425" },
+        { k: "claims",   t: "Заявления" }
+      ];
+      document.getElementById("fns-tabs").innerHTML = tabDefs.map(td => {
+        const cls = "fns-tab" + (td.k === curFnsTab ? " active" : "") + (td.alert ? " alert-tab" : "");
+        return `<button type="button" class="${cls}" onclick="switchFnsTab('${td.k}')">${td.t}</button>`;
+      }).join("");
+
+      document.getElementById("fns-tab-body").innerHTML = c.tabs[curFnsTab];
+    }
+
+    function renderQuiz(checked = false) {
+      const c = CASES[curCase];
+      const qp = document.getElementById("quiz-panel");
+      qp.className = "quiz-panel" + (solvedCases[curCase] ? " q-done" : "");
+
+      const qsHtml = c.questions.map(q => {
+        const val = savedState[q.id] !== undefined ? savedState[q.id] : "";
+        let boxCls = "q-box";
+        let hintHtml = "";
+
+        if (checked) {
+          const isOk = q.type === "sel" ? (val === q.okVal) : (Math.abs(parseNum(val) - q.okVal) < 0.005);
+          boxCls += isOk ? " b-ok" : " b-err";
+          hintHtml = isOk ? ("✅ " + q.okMsg) : ("❌ " + q.errMsg);
+        }
+
+        let inputHtml = "";
+        if (q.type === "sel") {
+          const opts = q.options.map(o => `<option value="${o.v}" ${val === o.v ? "selected" : ""}>${o.t}</option>`).join("");
+          inputHtml = `<select class="f-sel" id="${q.id}" onchange="onFieldChange('${q.id}', this.value)">${opts}</select>`;
+        } else {
+          inputHtml = `<input type="text" class="f-inp" id="${q.id}" value="${val}" placeholder="${q.placeholder}" oninput="onFieldChange('${q.id}', this.value)" />`;
+        }
+
+        return `
+          <div class="${boxCls}">
+            <label class="q-lbl" for="${q.id}">${q.lbl}</label>
+            ${inputHtml}
+            <div class="q-hint">${hintHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      const nextIdx = solvedCases.findIndex((ok, idx) => !ok && idx !== curCase);
+      const nextBtn = (solvedCases[curCase] && nextIdx !== -1)
+        ? `<button type="button" class="btn-next" onclick="selectCase(${nextIdx})">Перейти к следующему кейсу →</button>`
+        : "";
+
+      qp.innerHTML = `
+        <div class="quiz-title">🧠 Решения бухгалтера по текущей ситуации в ЛК:</div>
+        ${qsHtml}
+        <div class="controls">
+          <button type="button" class="btn-go" onclick="checkCase()">Проверить решения ✓</button>
+          ${nextBtn}
+        </div>
+      `;
+    }
+
+    function selectCase(idx) {
+      curCase = idx;
+      curFnsTab = CASES[idx].defaultTab;
+      renderCaseBar();
+      renderFnsShell();
+      renderQuiz(solvedCases[idx]);
+    }
+
+    function switchFnsTab(k) {
+      curFnsTab = k;
+      renderFnsShell();
+    }
+
+    function onFieldChange(qId, val) {
+      savedState[qId] = val;
+      solvedCases[curCase] = false;
+      renderCaseBar();
+      document.getElementById("fns-shell").classList.remove("case-solved");
+      document.getElementById("quiz-panel").classList.remove("q-done");
+      const el = document.getElementById(qId);
+      if (el && el.closest(".q-box")) {
+        el.closest(".q-box").classList.remove("b-ok", "b-err");
+        el.closest(".q-box").querySelector(".q-hint").innerHTML = "";
+      }
+    }
+
+    function checkCase() {
+      const c = CASES[curCase];
+      let okCount = 0;
+      c.questions.forEach(q => {
+        const val = savedState[q.id] || "";
+        const isOk = q.type === "sel" ? (val === q.okVal) : (Math.abs(parseNum(val) - q.okVal) < 0.005);
+        if (isOk) okCount++;
+      });
+      solvedCases[curCase] = (okCount === c.questions.length);
+      renderCaseBar();
+      renderFnsShell();
+      renderQuiz(true);
+    }
+
+    selectCase(0);
+  </script>
+</body>
+</html>
