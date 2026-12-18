@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Открытие депозита и учёт процентов (2027) | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --purple: #7c5dfa;
+      --purple-dark: #6344e6;
+      --purple-bg: #f5f3ff;
+      --ink: #111827;
+      --slate: #374151;
+      --muted: #6b7280;
+      --field-bg: #f3f4f6;
+      --border: #e5e7eb;
+      --white: #ffffff;
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+      --red: #ef4444;
+      --red-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #eef1f5;
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.5;
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 12px 32px rgba(17, 24, 39, 0.08);
+      overflow: hidden;
+    }
+
+    /* TOP NAV (Tochka minimal style) */
+    .topnav {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #fff;
+    }
+
+    .bank-logo {
+      font-weight: 900;
+      font-size: 17px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: #000;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--slate);
+      font-weight: 500;
+    }
+
+    .org-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    .org-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ddd6fe;
+      color: var(--purple-dark);
+      font-weight: 800;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CASE SWITCHER BAR */
+    .case-bar {
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .case-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .case-pill {
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      color: var(--slate);
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .case-pill.active {
+      border-color: var(--purple);
+      background: var(--purple-bg);
+      color: var(--purple-dark);
+    }
+    .case-pill.done {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: #047857;
+    }
+
+    /* BODY 2-COLUMN LAYOUT (exact Tochka screenshot) */
+    .workspace {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      padding: 24px 28px 28px;
+      gap: 28px;
+      min-height: 600px;
+    }
+
+    /* LEFT STEPPER */
+    .left-col h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      color: var(--ink);
+    }
+
+    .step-track {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-left: 2px;
+    }
+
+    .step-item {
+      border-left: 3px solid #e5e7eb;
+      padding: 3px 0 3px 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .step-item.active {
+      border-left-color: var(--purple);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .step-item.done {
+      border-left-color: var(--green);
+      color: #047857;
+      font-weight: 600;
+    }
+
+    .task-card-side {
+      margin-top: 22px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 12.8px;
+      color: var(--slate);
+      line-height: 1.55;
+    }
+    .task-card-side strong { color: var(--ink); }
+
+    /* RIGHT MAIN FORM */
+    .right-col {
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .right-col h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* TOCHKA SOFT GREY INPUT CARDS */
+    .soft-box {
+      background: var(--field-bg);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      border: 1.5px solid transparent;
+      transition: border-color 0.15s;
+    }
+    .soft-box:focus-within {
+      border-color: var(--purple);
+      background: #f8f7ff;
+    }
+
+    .soft-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .soft-value-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .soft-static {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ru-flag {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .ru-flag span { flex: 1; display: block; }
+
+    .soft-input, .soft-select {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .soft-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    /* TOGGLE SWITCH (exact Tochka style) */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .toggle-title { font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+    .toggle-desc { font-size: 12.2px; color: var(--muted); line-height: 1.4; }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #d1d5db;
+      border-radius: 26px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: var(--purple); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    /* WHITE SUMMARY CARD */
+    .summary-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 14px 0 18px;
+    }
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 13.8px;
+    }
+    .sum-row span:first-child { color: var(--slate); }
+    .sum-row strong { color: var(--ink); font-weight: 700; }
+    .sum-row.profit strong { color: #047857; font-size: 15.5px; }
+
+    /* STEP 2: ACCOUNTING QUESTIONS */
+    .q-box {
+      background: #f9fafb;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .q-box label {
+      display: block;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+    .q-box select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .q-box select:focus { outline: none; border-color: var(--purple); }
+
+    /* BUTTONS */
+    .btn-purple {
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      padding: 12px 36px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-purple:hover { background: var(--purple-dark); }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--purple-dark);
+      border: 1.5px solid #ddd6fe;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--purple-bg); }
+
+    .btn-center {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    /* FEEDBACK */
+    .msg {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #065f46; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    /* VICTORY */
+    .victory {
+      display: none;
+      margin: 0 28px 24px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      border: 2px solid #a78bfa;
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 10px auto;
+      padding: 10px 26px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1.5px dashed #34d399;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #6ee7b7;
+    }
+
+    .footer {
+      background: #f9fafb;
+      border-top: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 780px) {
+      .workspace { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- TOP NAV -->
+  <header class="topnav">
+    <div class="bank-logo">
+      <div>тчк<br>банк</div>
+      <div class="nav-links">
+        <span>Главная</span>
+        <span>Платежи</span>
+        <span style="color:#7c5dfa; font-weight:700;">Депозиты</span>
+        <span>Сервисы</span>
+      </div>
+    </div>
+    <div class="org-pill">
+      <div class="org-avatar" id="org-av">ТБ</div>
+      <span id="org-label">ООО «тчк баланса» (ОСНО)</span>
+    </div>
+  </header>
+
+  <!-- CASE SWITCHER -->
+  <div class="case-bar">
+    <div class="case-pills">
+      <button class="case-pill active" id="cp-1" onclick="loadCase(1)">1. Овернайт на выходные (3 дня)</button>
+      <button class="case-pill" id="cp-2" onclick="loadCase(2)">2. Вклад 180 дней + АСВ и ЕНП</button>
+      <button class="case-pill" id="cp-3" onclick="loadCase(3)">3. Депозит на стыке года (ОСНО)</button>
+    </div>
+    <span style="font-size:12px; color:#6b7280; font-weight:600;" id="done-counter">Пройдено кейсов: 0 из 3</span>
+  </div>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+      <h2>Открыть депозит</h2>
+      <div class="step-track">
+        <div class="step-item active" id="st-1" onclick="setStep(1)">Выбор условий</div>
+        <div class="step-item" id="st-2" onclick="if(step2Open) setStep(2)">Подтверждение и бухучёт</div>
+      </div>
+
+      <div class="task-card-side" id="side-brief"></div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+      <!-- PANEL 1: TERMS -->
+      <div class="panel active" id="panel-1">
+        <h1>Выбор условий</h1>
+
+        <div class="soft-box">
+          <div class="soft-label"><span>Со счёта</span></div>
+          <div class="soft-value-row">
+            <div class="soft-static" id="acc-balance">2 764 670,31 ₽ — Расчётный</div>
+            <div class="ru-flag" title="RUB">
+              <span style="background:#fff;"></span>
+              <span style="background:#2563eb;"></span>
+              <span style="background:#dc2626;"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="soft-box">
+          <div class="soft-label"><span>Сумма депозита, ₽</span></div>
+          <input type="text" class="soft-input" id="in-sum" placeholder="Введите сумму..." oninput="recalcDeposit()">
+          <div class="soft-hint">от 100 000 ₽ до 1 млрд ₽</div>
+        </div>
+
+        <div class="soft-box">
+          <div class="soft-label"><span>Срок, дата возврата и базовая ставка</span></div>
+          <select class="soft-select" id="in-term" onchange="recalcDeposit()">
+            <option value="3|14.6|21 декабря (овернайт, 3 дня)">21 декабря (овернайт, 3 дня) — 14,6%</option>
+            <option value="30|15.0|17 января (30 дней)">17 января (30 дней) — 15,0%</option>
+            <option value="90|15.0|1 марта (90 дней)">1 марта (90 дней) — 15,0%</option>
+            <option value="180|16.0|16 июня (180 дней)">16 июня (180 дней) — 16,0%</option>
+          </select>
+          <div class="soft-hint">Скорректировано на ближайший рабочий день • Формула: Сумма × Ставка × Дни / 365</div>
+        </div>
+
+        <div class="soft-box">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Сделать снимаемым</div>
+              <div class="toggle-desc">Общая ставка уменьшится на 1%, но депозит получится закрыть досрочно — в любой рабочий день со ставкой 0,01%</div>
+            </div>
+            <div class="switch">
+              <input type="checkbox" id="in-cancel" onchange="recalcDeposit()">
+              <span class="slider"></span>
+            </div>
+          </label>
+        </div>
+
+        <div class="summary-card">
+          <div class="sum-row"><span>Процентная ставка</span><strong id="out-rate">14,6% годовых</strong></div>
+          <div class="sum-row"><span>Срок и возврат</span><strong id="out-date">21 декабря (3 дня)</strong></div>
+          <div class="sum-row"><span>Сумма депозита</span><strong id="out-sum">0,00 ₽</strong></div>
+          <div class="sum-row profit"><span>Доход в конце срока</span><strong id="out-profit">0,00 ₽</strong></div>
+        </div>
+
+        <div class="btn-center">
+          <button class="btn-purple" onclick="checkStep1()">Продолжить</button>
+        </div>
+        <div class="msg" id="msg-1"></div>
+      </div>
+
+      <!-- PANEL 2: CONFIRMATION & ACCOUNTING -->
+      <div class="panel" id="panel-2">
+        <h1>Подтверждение и учёт</h1>
+        <div class="summary-card" style="background:#f5f3ff; border-color:#ddd6fe; margin-top:0;">
+          <div class="sum-row"><span>Параметры депозита</span><strong id="conf-params"></strong></div>
+          <div class="sum-row profit"><span>Ожидаемый доход (без НДС!)</span><strong id="conf-profit"></strong></div>
+        </div>
+
+        <div id="questions-container"></div>
+
+        <div class="btn-center">
+          <button class="btn-ghost" onclick="setStep(1)">← Изменить условия</button>
+          <button class="btn-purple" onclick="checkStep2()">Подтвердить и открыть депозит</button>
+        </div>
+        <div class="msg" id="msg-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY -->
+  <div class="victory" id="victory">
+    <div style="font-size:20px; font-weight:800; color:#6ee7b7;">🎉 Все 3 депозита открыты грамотно и без кассовых разрывов!</div>
+    <div style="font-size:13.5px; color:#e0e7ff; margin-top:6px;">
+      Вы блестяще разместили овернайт (строка 1250), защитили ЕНП и лимит АСВ 1,4 млн ₽ для МСП (строка 1240), начислили декабрьские проценты на стыке года по п. 6 ст. 271 НК РФ и отличили депозит от НСО на счёте 51!
+    </div>
+    <div style="margin-top:12px; font-size:12.5px; color:#c7d2fe;">Ваше секретное кодовое слово для Stepik:</div>
+    <div class="code-box">ДЕПОЗИТ-2027</div>
+    <div>
+      <button class="btn-purple" style="background:#10b981; color:#052e16; padding:8px 20px; font-size:13.5px;" onclick="copyCode()">📋 Скопировать кодовое слово</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>© тчк баланса • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+    <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+  </div>
+</div>
+
+<script>
+  const CASES = {
+    1: {
+      org: 'ООО «тчк баланса» (ОСНО)',
+      av: 'ТБ',
+      balance: '2 764 670,31 ₽ — Расчётный',
+      maxSum: 2764670.31,
+      brief: '<strong>Кейс 1. Овернайт на выходные!</strong><br>Пятница, 18 декабря. На счёте <strong>2 764 670,31 ₽</strong>. Разместите ровно <strong>2 000 000 ₽</strong> на <strong>овернайт (3 дня до 21 декабря)</strong> под максимальную ставку (до понедельника снимать точно не будем — не теряйте 1% ставки!).',
+      expectSum: 2000000,
+      expectDays: 3,
+      expectCancel: false,
+      questions: [
+        {
+          id: 'q1',
+          label: '1. Какой проводкой отразить перевод 2 000 000 ₽ на отдельный депозитный счёт?',
+          opts: [
+            ['', '— Выберите проводку —'],
+            ['55', 'Дт 55.03 Кт 51 — 2 000 000,00 ₽'],
+            ['91', 'Дт 91.02 Кт 51 — 2 000 000,00 ₽'],
+            ['53', 'Дт 53 Кт 51 — 2 000 000,00 ₽']
+          ],
+          correct: '55',
+          err: '❌ Размещение денег на отдельном депозитном счёте отражается через счёт 55.03 (Дт 55.03 Кт 51), а не как расход (91.02) или цифровой рубль (53)!'
+        },
+        {
+          id: 'q2',
+          label: '2. В какую строку Баланса по ФСБУ 4/2023 попал бы такой сверхкороткий депозит до 3 месяцев (овернайт 3 дня), если бы переходил через 31 декабря?',
+          opts: [
+            ['', '— Выберите строку Баланса —'],
+            ['1250', 'Строка 1250 «Денежные средства и денежные эквиваленты»'],
+            ['1240', 'Строка 1240 «Финансовые вложения»'],
+            ['1170', 'Строка 1170 «Долгосрочные финвложения»']
+          ],
+          correct: '1250',
+          err: '❌ Депозиты до востребования и короткие депозиты сроком до 3 месяцев (включая овернайт на 3 дня) считаются денежными эквивалентами и идут в строку 1250!'
+        },
+        {
+          id: 'q3',
+          label: '3. Как отразить начисление дохода 2 400,00 ₽ процентов за выходные (ФСБУ 9/2025)?',
+          opts: [
+            ['', '— Выберите проводку —'],
+            ['ok', 'Дт 76.09 Кт 91.01 — 2 400,00 ₽ (без НДС!)'],
+            ['vat', 'Дт 76.09 Кт 90.01 — 2 400,00 ₽ + начислить НДС 22%'],
+            ['no', 'Проценты по овернайту не являются доходом']
+          ],
+          correct: 'ok',
+          err: '❌ Проценты по депозиту — это прочий (внереализационный) доход (Дт 76.09 Кт 91.01), и НДС они НЕ облагаются!'
+        }
+      ]
+    },
+    2: {
+      org: '«ООО тчк баланса — Розница» (УСН 6%, МСП)',
+      av: 'ТР',
+      balance: '2 000 000,00 ₽ — Расчётный',
+      maxSum: 2000000,
+      brief: '<strong>Кейс 2. Вклад на 6 месяцев + защита ЕНС и лимит АСВ!</strong><br>На счёте <strong>2 000 000 ₽</strong>, но 28-го числа нужно срочно заплатить <strong>600 000 ₽ на ЕНС</strong> (иначе взыскание за 3 часа по 425-ФЗ!). Остаток разместите ровно в лимите страховки АСВ для МСП на <strong>180 дней (6 месяцев)</strong>, обязательно с <strong>возможностью досрочного снятия</strong>!',
+      expectSum: 1400000,
+      expectDays: 180,
+      expectCancel: true,
+      questions: [
+        {
+          id: 'q1',
+          label: '1. Этот депозит открыт на 180 дней (> 3 месяцев), при досрочном закрытии теряются почти все проценты (до 0,01%). В какую строку Баланса (ФСБУ 4/2023) он попадёт?',
+          opts: [
+            ['', '— Выберите строку Баланса —'],
+            ['1250', 'Строка 1250 «Денежные средства и денежные эквиваленты»'],
+            ['1240', 'Строка 1240 «Финансовые вложения» (счёт 58.03 / 55.03 по ПБУ 19/02!)'],
+            ['1230', 'Строка 1230 «Дебиторская задолженность»']
+          ],
+          correct: '1240',
+          err: '❌ Депозит сроком более 3 месяцев с существенным штрафом (потерей процентов до 0,01%) при досрочном снятии НЕ является денежным эквивалентом — по ПБУ 19/02 и ФСБУ 4/2023 это Финансовое вложение (строка 1240)!'
+        },
+        {
+          id: 'q2',
+          label: '2. Когда «ООО тчк баланса — Розница» на УСН «Доходы» (6%) включит полученные проценты 103 561,64 ₽ в КУДиР?',
+          opts: [
+            ['', '— Выберите момент признания дохода —'],
+            ['month', 'Ежемесячно на последнее число каждого месяца'],
+            ['cash', 'В день фактического зачисления процентов на расчётный счёт (кассовый метод, ст. 346.17 НК РФ)'],
+            ['never', 'Проценты по депозитам ООО на УСН не облагаются налогом']
+          ],
+          correct: 'cash',
+          err: '❌ На УСН действует кассовый метод (ст. 346.17 НК РФ): проценты по депозиту попадают в доход КУДиР ровно в день их фактического зачисления на расчётный счёт!'
+        },
+        {
+          id: 'q3',
+          label: '3. Почему сумма 1 400 000 ₽ идеальна для субъекта МСП (включая малые и средние предприятия) в одном банке?',
+          opts: [
+            ['', '— Выберите причину —'],
+            ['asv', 'Это максимальный лимит страхования АСВ (1,4 млн ₽) для счетов и депозитов МСП и ИП в одном банке!'],
+            ['law', 'Банкам запрещено принимать от МСП вклады свыше 1,4 млн ₽'],
+            ['escrow', 'Это лимит страхования счетов эскроу с 2027 года']
+          ],
+          correct: 'asv',
+          err: '❌ 1,4 млн ₽ — это лимит государственной страховки АСВ для МСП (включая средние предприятия) и ИП в одном банке (а для счетов эскроу с 01.01.2027 лимит вырос до 30 млн ₽ по Закону № 375-ФЗ!).'
+        }
+      ]
+    },
+    3: {
+      org: 'ООО «тчк баланса» (ОСНО)',
+      av: 'ТБ',
+      balance: '5 000 000,00 ₽ — Расчётный',
+      maxSum: 5000000,
+      brief: '<strong>Кейс 3. Стык года на ОСНО + отличие от НСО!</strong><br>1 декабря размещаем <strong>3 650 000 ₽</strong> на <strong>90 дней (до 1 марта, 15% годовых)</strong> без досрочного снятия (выплата процентов 1 марта). В декабре деньги пролежат ровно <strong>30 дней</strong> (со 2 по 31 декабря). Откройте вклад и правильно закройте год!',
+      expectSum: 3650000,
+      expectDays: 90,
+      expectCancel: false,
+      questions: [
+        {
+          id: 'q1',
+          label: '1. Банк выплатит все 135 000 ₽ процентов только 1 марта 2027. Нужно ли ООО «тчк баланса» (ОСНО, метод начисления) начислить проценты за 30 дней декабря на 31 декабря 2026?',
+          opts: [
+            ['', '— Выберите решение —'],
+            ['no', 'Нет, признаем все 135 000 ₽ только 1 марта 2027, когда придут деньги'],
+            ['yes', 'Да! По п. 6 ст. 271 НК РФ начисляем проценты на конец каждого месяца: Дт 76.09 Кт 91.01 — 45 000,00 ₽ (3 650 000 × 15% × 30 / 365)!'],
+            ['half', 'Начисляем ровно половину — 67 500 ₽']
+          ],
+          correct: 'yes',
+          err: '❌ На ОСНО (метод начисления, п. 6 ст. 271 НК РФ) проценты по долговым/депозитным договорам, переходящим через отчётный период, признаются в доходах на конец каждого месяца! За 30 дней декабря: 3 650 000 × 15% × 30 / 365 = 45 000,00 ₽!'
+        },
+        {
+          id: 'q2',
+          label: '2. Нужно ли начислить НДС 22% на полученные 135 000 ₽ процентов по депозиту?',
+          opts: [
+            ['', '— Выберите ответ —'],
+            ['no', 'Нет, проценты по банковским депозитам НДС НЕ облагаются!'],
+            ['yes', 'Да, начисляем НДС 22% (24 344,26 ₽)']
+          ],
+          correct: 'no',
+          err: '❌ Получение процентов по банковскому вкладу не является реализацией товаров/работ/услуг и НДС 22% не облагается!'
+        },
+        {
+          id: 'q3',
+          label: '3. А если бы вместо открытия депозита компания подключила Неснижаемый остаток (НСО/МНО) на 3 650 000 ₽ прямо на расчётном счёте — на каком счёте бухучёта остались бы эти деньги?',
+          opts: [
+            ['', '— Выберите счёт —'],
+            ['51', 'Остались бы на счёте 51 «Расчётные счета»!'],
+            ['55', 'Обязательно перевели бы на счёт 55.03'],
+            ['58', 'Обязательно перевели бы на счёт 58']
+          ],
+          correct: '51',
+          err: '❌ При НСО/МНО отдельный депозитный счёт не открывается — деньги физически остаются на расчётном счёте, поэтому в бухучёте они остаются на счёте 51!'
+        }
+      ]
+    }
+  };
+
+  let activeCase = 1;
+  let step2Open = false;
+  let solved = { 1: false, 2: false, 3: false };
+
+  function parseNum(v) {
+    if (!v) return 0;
+    const n = parseFloat(String(v).replace(/\s+/g, '').replace(',', '.'));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+  }
+
+  function showMsg(id, ok, html) {
+    const el = document.getElementById(id);
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.innerHTML = html;
+  }
+
+  function setStep(n) {
+    document.getElementById('panel-1').classList.toggle('active', n === 1);
+    document.getElementById('panel-2').classList.toggle('active', n === 2);
+    document.getElementById('st-1').className = 'step-item' + (n === 1 ? ' active' : ' done');
+    document.getElementById('st-2').className = 'step-item' + (n === 2 ? ' active' : (solved[activeCase] ? ' done' : ''));
+  }
+
+  function recalcDeposit() {
+    const sum = parseNum(document.getElementById('in-sum').value);
+    const [daysStr, baseRateStr, label] = document.getElementById('in-term').value.split('|');
+    const days = parseInt(daysStr, 10);
+    const baseRate = parseFloat(baseRateStr);
+    const cancel = document.getElementById('in-cancel').checked;
+    const rate = cancel ? +(baseRate - 1).toFixed(1) : baseRate;
+    const profit = sum > 0 ? +(sum * (rate / 100) * days / 365).toFixed(2) : 0;
+
+    document.getElementById('out-rate').innerText = rate.toLocaleString('ru-RU') + '% годовых' + (cancel ? ' (снимаемый)' : '');
+    document.getElementById('out-date').innerText = label;
+    document.getElementById('out-sum').innerText = fmt(sum);
+    document.getElementById('out-profit').innerText = fmt(profit);
+    return { sum, days, rate, label, profit, cancel };
+  }
+
+  function loadCase(n) {
+    activeCase = n;
+    step2Open = false;
+    [1, 2, 3].forEach(i => {
+      document.getElementById('cp-' + i).classList.toggle('active', i === n);
+    });
+    const c = CASES[n];
+    document.getElementById('org-label').innerText = c.org;
+    document.getElementById('org-av').innerText = c.av;
+    document.getElementById('acc-balance').innerText = c.balance;
+    document.getElementById('side-brief').innerHTML = c.brief;
+
+    document.getElementById('in-sum').value = '';
+    document.getElementById('in-term').selectedIndex = 0;
+    document.getElementById('in-cancel').checked = false;
+    document.getElementById('msg-1').className = 'msg';
+    document.getElementById('msg-2').className = 'msg';
+    recalcDeposit();
+    setStep(1);
+  }
+
+  function checkStep1() {
+    const c = CASES[activeCase];
+    const d = recalcDeposit();
+
+    if (d.sum <= 0) {
+      return showMsg('msg-1', false, '❌ Введите сумму депозита (в рублях) согласно условию кейса слева!');
+    }
+    if (d.sum > c.maxSum) {
+      return showMsg('msg-1', false, '❌ Сумма превышает остаток на расчётном счёте!');
+    }
+    if (Math.abs(d.sum - c.expectSum) > 0.01) {
+      if (activeCase === 2) {
+        return showMsg('msg-1', false, '❌ Посчитайте безопасную сумму! На счёте 2 000 000 ₽, но 600 000 ₽ нужно оставить на ЕНС → на депозит кладём ровно <strong>1 400 000 ₽</strong> (и это идеальный лимит АСВ для МСП!)!');
+      }
+      return showMsg('msg-1', false, '❌ Проверьте сумму по условию кейса: нужно разместить ровно <strong>' + fmt(c.expectSum) + '</strong>!');
+    }
+    if (d.days !== c.expectDays) {
+      return showMsg('msg-1', false, '❌ Выберите правильный срок депозита по условию кейса (<strong>' + c.expectDays + ' дней</strong>)!');
+    }
+    if (d.cancel !== c.expectCancel) {
+      return showMsg('msg-1', false, c.expectCancel
+        ? '❌ По условию этого кейса нужна возможность досрочного снятия — включите тумблер <strong>«Сделать снимаемым»</strong>!'
+        : '❌ По условию этого кейса досрочное снятие не требуется — выключите тумблер <strong>«Сделать снимаемым»</strong>, чтобы не потерять 1% годовых!');
+    }
+
+    // Build Step 2 questions
+    step2Open = true;
+    document.getElementById('conf-params').innerText = `${fmt(d.sum)} • ${d.label} • ${d.rate}%`;
+    document.getElementById('conf-profit').innerText = fmt(d.profit);
+
+    const qWrap = document.getElementById('questions-container');
+    qWrap.innerHTML = '';
+    c.questions.forEach(q => {
+      const div = document.createElement('div');
+      div.className = 'q-box';
+      const optsHtml = q.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
+      div.innerHTML = `<label>${q.label}</label><select id="sel-${q.id}">${optsHtml}</select>`;
+      qWrap.appendChild(div);
+    });
+
+    document.getElementById('msg-1').className = 'msg';
+    document.getElementById('msg-2').className = 'msg';
+    setStep(2);
+  }
+
+  function checkStep2() {
+    const c = CASES[activeCase];
+    for (const q of c.questions) {
+      const val = document.getElementById('sel-' + q.id).value;
+      if (!val) return showMsg('msg-2', false, '❌ Ответьте на все 3 вопроса по бухгалтерскому и налоговому учёту депозита!');
+      if (val !== q.correct) return showMsg('msg-2', false, q.err);
+    }
+
+    if (!solved[activeCase]) {
+      solved[activeCase] = true;
+      const pill = document.getElementById('cp-' + activeCase);
+      pill.classList.add('done');
+      pill.innerText = '✅ ' + pill.innerText.replace(/^✅\s*/, '');
+      const cnt = Object.values(solved).filter(Boolean).length;
+      document.getElementById('done-counter').innerText = `Пройдено кейсов: ${cnt} из 3`;
+    }
+
+    if (solved[1] && solved[2] && solved[3]) {
+      showMsg('msg-2', true, '✅ Безупречно! Все 3 депозита открыты, учтены по ФСБУ 4/2023, ПБУ 19/02 и НК РФ! Забирайте кодовое слово ниже!');
+      const v = document.getElementById('victory');
+      v.classList.add('show');
+      v.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      const next = !solved[1] ? 1 : (!solved[2] ? 2 : 3);
+      showMsg('msg-2', true, '✅ Депозит успешно открыт и проведён в учёте! Переходим к следующему кейсу...');
+      setTimeout(() => loadCase(next), 1200);
+    }
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('ДЕПОЗИТ-2027').then(() => {
+      alert('Кодовое слово ДЕПОЗИТ-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+
+  loadCase(1);
+</script>
+</body>
+</html>
