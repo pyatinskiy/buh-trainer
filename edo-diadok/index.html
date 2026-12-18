@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Личный кабинет ЭДО (2027) | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --teal: #159a80;
+      --teal-dark: #0f766e;
+      --teal-light: #e6f7f3;
+      --sidebar: #f3f4f6;
+      --navy: #111827;
+      --slate: #374151;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --bg: #eef2f6;
+      --white: #ffffff;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.1);
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      min-height: 760px;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR (Diadoc style) */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .logo-row {
+      padding: 2px 10px 14px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111827;
+    }
+    .logo-row span { color: var(--teal); }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 8px;
+      color: var(--slate);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 3px;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: background 0.15s;
+    }
+    .nav-item:hover:not(:disabled) { background: #e5e7eb; }
+    .nav-item.active {
+      background: #ffffff;
+      color: #111827;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .nav-item:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+    .nav-count {
+      background: var(--teal);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 10px;
+    }
+
+    .nav-sub {
+      padding-left: 26px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .sidebar-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 12px;
+      color: var(--slate);
+      padding-left: 8px;
+    }
+    .org-name { font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+
+    /* MAIN CONTENT */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #fff;
+    }
+
+    .workspace {
+      padding: 18px 22px;
+      flex: 1;
+    }
+
+    /* TOP INFO BANNER (like Diadoc grey card) */
+    .promo-banner {
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      border: 1px solid #e5e7eb;
+      flex-wrap: wrap;
+    }
+
+    .promo-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .promo-shield {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--teal);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .promo-title { font-weight: 700; font-size: 14px; color: var(--navy); }
+    .promo-desc { font-size: 12.5px; color: var(--slate); }
+
+    .progress-pill {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      white-space: nowrap;
+    }
+
+    /* HEADINGS */
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .page-title { font-size: 22px; font-weight: 800; color: var(--navy); }
+
+    /* ACTION TOOLBAR (exact Diadoc buttons) */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .t-btn {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .t-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: var(--teal-light);
+      color: var(--teal-dark);
+    }
+    .t-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .t-btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .t-btn.primary:hover:not(:disabled) { background: var(--teal-dark); color: #fff; }
+    .t-btn.danger:hover:not(:disabled) { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+
+    /* INBOX TABLE */
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.3px;
+    }
+    .doc-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .doc-row {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .doc-row:hover { background: #f8fafc; }
+    .doc-row.selected { background: #ecfdf5; }
+    .doc-row.resolved { opacity: 0.72; }
+
+    .doc-link {
+      color: var(--teal-dark);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .doc-sum { font-size: 12.5px; color: var(--slate); }
+
+    .tag-mchd {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid #6ee7b7;
+      color: #047857;
+      background: #ecfdf5;
+    }
+    .tag-mchd.bad {
+      border-color: #fca5a5;
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+    .tag-fmt {
+      display: inline-block;
+      margin-top: 4px;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .tag-fmt.pdf {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+
+    .status-text { font-size: 12.5px; font-weight: 600; color: var(--slate); }
+    .status-text.ok { color: #15803d; }
+    .status-text.warn { color: #b45309; }
+
+    /* DOCUMENT INSPECTOR PANEL */
+    .inspector {
+      margin-top: 14px;
+      border: 1.5px solid var(--teal);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 14px 16px;
+      display: none;
+    }
+    .inspector.open { display: block; }
+
+    .insp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .insp-title { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .insp-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .insp-note {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 9px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      color: #78350f;
+      margin-bottom: 10px;
+    }
+
+    /* SCREEN 2: NEW DOCUMENT (mirror of screenshot 2) */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      background: #fafafa;
+      margin-bottom: 18px;
+    }
+
+    .mission-card {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .mission-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .mission-desc {
+      font-size: 13px;
+      color: var(--slate);
+      margin-bottom: 10px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .chip-btn {
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover { border-color: var(--teal); background: var(--teal-light); }
+    .chip-btn.picked {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    /* FEEDBACK & VICTORY */
+    .msg {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    .victory {
+      display: none;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      border: 2px solid #34d399;
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 10px auto;
+      padding: 10px 24px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1.5px dashed #34d399;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #6ee7b7;
+    }
+
+    .footer {
+      background: #f9fafb;
+      border-top: 1px solid var(--border);
+      padding: 9px 22px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .insp-meta { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo-row">ЭДО <span>Диадок</span></div>
+      <button class="nav-item" id="nav-new" onclick="switchScreen('new')" disabled>
+        <span>⊕ Новый документ</span>
+        <span id="new-lock" style="font-size:11px;">🔒</span>
+      </button>
+      <button class="nav-item active" id="nav-inbox" onclick="switchScreen('inbox')">
+        <span>📄 Входящие</span>
+        <span class="nav-count" id="left-badge">6</span>
+      </button>
+      <div class="nav-sub" style="padding:5px 11px 5px 28px;">Исходящие</div>
+      <div class="nav-sub" style="padding:5px 11px 5px 28px;">Требуют обработки</div>
+      <div class="nav-sub" style="padding:5px 11px 5px 28px;">Черновики</div>
+      <div style="height:10px;"></div>
+      <div class="nav-sub" style="padding:5px 11px;">👥 Контрагенты</div>
+      <div class="nav-sub" style="padding:5px 11px;">🚚 Транспортный ЭДО</div>
+      <div class="nav-sub" style="padding:5px 11px;">❓ Справочная</div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="org-name">ООО «тчк баланса»</div>
+      <div>ИНН 7721021031 • ОСНО</div>
+      <div style="color:#159a80; font-weight:600; margin-top:3px;">● УКЭП + МЧД активны</div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+    <div class="workspace">
+
+      <!-- ==================== SCREEN 1: INBOX ==================== -->
+      <div class="screen active" id="screen-inbox">
+        <div class="promo-banner">
+          <div class="promo-left">
+            <div class="promo-shield">✓</div>
+            <div>
+              <div class="promo-title">Пульт бухгалтера в ЭДО (2027) — 1 клик до вычета НДС или потери денег!</div>
+              <div class="promo-desc">Кликните по каждому из 6 входящих документов, проверьте формат (XML vs PDF), ставку НДС 22%, статус МЧД и примечания — затем нажмите верную кнопку в панели сверху!</div>
+            </div>
+          </div>
+          <div class="progress-pill" id="inbox-progress">Обработано: 0 из 6</div>
+        </div>
+
+        <div class="page-head">
+          <div class="page-title">Входящие документы</div>
+          <button class="t-btn primary" id="btn-go-new" style="display:none;" onclick="switchScreen('new')">Перейти в «⊕ Новый документ» ➜</button>
+        </div>
+
+        <!-- TOP ACTION TOOLBAR -->
+        <div class="toolbar">
+          <button class="t-btn primary" id="act-sign" onclick="doAction('sign')" disabled>✍️ Подписать</button>
+          <button class="t-btn danger" id="act-reject" onclick="doAction('reject')" disabled>✖ Отказать</button>
+          <button class="t-btn" id="act-approve" onclick="doAction('approve')" disabled>👥 Согласовать</button>
+          <button class="t-btn danger" id="act-annul" onclick="doAction('annul')" disabled>🗑️ Аннулировать</button>
+          <span id="sel-hint" style="font-size:12.5px; color:#6b7280; margin-left:6px;">← Выберите документ в таблице ниже</span>
+        </div>
+
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">Отправитель</th>
+              <th style="width:44%;">Документы</th>
+              <th style="width:20%;">Статус</th>
+              <th style="width:12%;">Дата</th>
+            </tr>
+          </thead>
+          <tbody id="inbox-body"></tbody>
+        </table>
+
+        <!-- INSPECTOR -->
+        <div class="inspector" id="inspector">
+          <div class="insp-head">
+            <div>
+              <div class="insp-title" id="insp-title"></div>
+              <div style="font-size:12.5px; color:#4b5563;" id="insp-sender"></div>
+            </div>
+            <div id="insp-badges"></div>
+          </div>
+          <div class="insp-meta" id="insp-meta"></div>
+          <div class="insp-note" id="insp-note"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="insp-actions">
+            <button class="t-btn primary" onclick="doAction('sign')">✍️ Подписать</button>
+            <button class="t-btn danger" onclick="doAction('reject')">✖ Отказать</button>
+            <button class="t-btn" onclick="doAction('approve')">👥 Согласовать</button>
+            <button class="t-btn danger" onclick="doAction('annul')">🗑️ Аннулировать</button>
+          </div>
+        </div>
+
+        <div class="msg" id="msg-inbox"></div>
+      </div>
+
+      <!-- ==================== SCREEN 2: NEW DOCUMENT ==================== -->
+      <div class="screen" id="screen-new">
+        <div class="promo-banner">
+          <div class="promo-left">
+            <div class="promo-shield">⊕</div>
+            <div>
+              <div class="promo-title">Финальный этап — «Новый документ»: выбираем верный формат для ФНС и контрагента!</div>
+              <div class="promo-desc">Вы блестяще разобрали входящие! Теперь отправьте два исходящих комплекта из ООО «тчк баланса» — не перепутайте формализованный XML, неформализованный PDF и Транспортный ЭДО.</div>
+            </div>
+          </div>
+          <button class="t-btn" onclick="switchScreen('inbox')">← Вернуться во Входящие</button>
+        </div>
+
+        <div class="page-head">
+          <div class="page-title">Новый документ</div>
+        </div>
+
+        <div class="dropzone">
+          <div style="font-size:28px; margin-bottom:4px;">📄</div>
+          <div style="font-weight:700; color:#111827;">Перетащите файлы для отправки или создайте документ в редакторе ниже</div>
+          <div style="font-size:12px; color:#6b7280; margin-top:3px;">Помните правило ФНС: для счетов-фактур и УПД налоговая принимает строго формализованный формат <strong>XML</strong>!</div>
+        </div>
+
+        <!-- MISSION 2A -->
+        <div class="mission-card">
+          <div class="mission-title">Миссия 1. Уточнение назначения платежа для ООО «КирпичОпт»</div>
+          <div class="mission-desc">Вчера мы ошиблись в поле 24 платёжки (указали неверный номер договора). Банк назначение уже исполненного платежа не меняет — отправляем контрагенту <strong>официальное письмо об уточнении назначения платежа</strong> с подписью директора. Какой формат файла подойдёт?</div>
+          <div class="chip-group" id="grp-m1">
+            <button class="chip-btn" onclick="pick('m1', 'pdf', this)">📎 Загрузить неформализованный PDF / DOCX</button>
+            <button class="chip-btn" onclick="pick('m1', 'sf', this)">Счёт-фактура (XML)</button>
+            <button class="chip-btn" onclick="pick('m1', 'etrn', this)">Транспортная накладная (ЭТрН)</button>
+          </div>
+        </div>
+
+        <!-- MISSION 2B -->
+        <div class="mission-card">
+          <div class="mission-title">Миссия 2. Отгрузка партии кирпича покупателю ООО «СтройСити» на 244 000 ₽ (в т.ч. НДС 22%)</div>
+          <div class="mission-desc">Выберите <strong>два документа</strong>, которые нужно создать в редакторе и в блоке «Транспортный ЭДО», чтобы покупатель законно принял <strong>44 000 ₽ НДС 22% к вычету</strong> и подтвердил доставку груза автотранспортом:</div>
+
+          <div style="font-size:12.5px; font-weight:700; color:#374151; margin-top:8px;">А) Создать в редакторе (закрывающий документ на отгрузку + НДС 22%):</div>
+          <div class="chip-group" id="grp-m2a">
+            <button class="chip-btn" onclick="pick('m2a', 'upd_xml', this)">УПД (формализованный XML, НДС 22%)</button>
+            <button class="chip-btn" onclick="pick('m2a', 'pdf_scan', this)">Скан бумажного счёта-фактуры (JPG/PDF)</button>
+            <button class="chip-btn" onclick="pick('m2a', 'upd_20', this)">УПД (XML со ставкой НДС 20%)</button>
+          </div>
+
+          <div style="font-size:12.5px; font-weight:700; color:#374151; margin-top:12px;">Б) Транспортный ЭДО (подтверждение перевозки стройматериалов грузовиком):</div>
+          <div class="chip-group" id="grp-m2b">
+            <button class="chip-btn" onclick="pick('m2b', 'zayavka', this)">Только Заказ-заявка</button>
+            <button class="chip-btn" onclick="pick('m2b', 'etrn', this)">Транспортная накладная (ЭТрН)</button>
+            <button class="chip-btn" onclick="pick('m2b', 'pko', this)">Приходный кассовый ордер (ПКО)</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+          <button class="t-btn primary" style="padding:10px 24px; font-size:14px;" onclick="checkNewDocs()">🚀 Подписать УКЭП и отправить контрагентам</button>
+        </div>
+
+        <div class="msg" id="msg-new"></div>
+
+        <!-- VICTORY -->
+        <div class="victory" id="victory">
+          <div style="font-size:19px; font-weight:800; color:#6ee7b7;">🎉 Идеальная работа в ЭДО! Компания ООО «тчк баланса» под надёжной защитой!</div>
+          <div style="font-size:13.5px; color:#e2e8f0; margin-top:6px;">
+            За один сеанс вы подтвердили вычет <strong>440 ₽</strong> по эквайрингу, защитили <strong>130 000 ₽</strong> вычетов НДС (PDF-скан, старые 20% и отозванная МЧД), уберегли <strong>1 220 000 ₽</strong> на счёте 53 от преждевременного списания смарт-контрактом и аннулировали дубль на <strong>61 000 ₽</strong>!
+          </div>
+          <div style="margin-top:12px; font-size:12.5px; color:#cbd5e1;">Ваше секретное кодовое слово для Stepik:</div>
+          <div class="code-box">ЭДО-ПУЛЬТ-2027</div>
+          <div>
+            <button class="t-btn primary" onclick="copyCode()">📋 Скопировать кодовое слово</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DOCS = [
+    {
+      id: 1,
+      sender: 'ПАО «Банк-Эквайер»',
+      title: 'Сводный УПД № 3103 от 31.03.2027 (комиссия эквайринга)',
+      sum: '2 440,00 ₽',
+      vat: 'НДС 22%: 440,00 ₽',
+      fmt: 'XML',
+      mchdOk: true,
+      mchdText: 'Доверенность (МЧД) действительна',
+      status: 'Требует подписи',
+      date: '31 марта',
+      note: 'Сводный документ банка-эквайера за карточный эквайринг в марте 2027 года (с 01.01.2026 карточный эквайринг облагается НДС 22%!). Сумма сходится с выпиской банка, формат XML, МЧД сотрудника банка действительна.',
+      correct: 'sign',
+      okStatus: 'Подписан ✅',
+      okMsg: '✅ Верно! Формализованный XML-УПД с верной ставкой НДС 22% и действующей МЧД подписан — ООО «тчк баланса» законно примет 440 ₽ НДС к вычету в Книге покупок!'
+    },
+    {
+      id: 2,
+      sender: 'ООО «КирпичОпт»',
+      title: 'Счёт-фактура № 145 от 18.03.2027.pdf (скан)',
+      sum: '244 000,00 ₽',
+      vat: 'НДС 22%: 44 000,00 ₽',
+      fmt: 'PDF',
+      mchdOk: true,
+      mchdText: 'Доверенность (МЧД) действительна',
+      status: 'Требует подписи',
+      date: '18 марта',
+      note: 'Поставщик прислал счёт-фактуру на поставку кирпича не в формализованном формате XML (утверждённом ФНС), а просто прикрепил скан-картинку в PDF!',
+      correct: 'reject',
+      okStatus: 'Отказано в подписи ✅',
+      okMsg: '✅ В точку! Электронный счёт-фактура в виде PDF-скана НЕ даёт права на вычет 44 000 ₽ НДС! Вы правильно нажали «Отказать» — поставщик должен перевыставить его в формализованном формате XML!'
+    },
+    {
+      id: 3,
+      sender: 'ООО «КраскаСнаб»',
+      title: 'УПД № 88 от 15.03.2027 (поставка краски)',
+      sum: '120 000,00 ₽',
+      vat: 'НДС 20%: 20 000,00 ₽ (!)',
+      fmt: 'XML',
+      mchdOk: true,
+      mchdText: 'Доверенность (МЧД) действительна',
+      status: 'Требует подписи',
+      date: '15 марта',
+      note: 'Документ поступил в формате XML, но бухгалтер поставщика забыл обновить 1С и указал устаревшую ставку НДС 20% вместо действующей ставки НДС 22%!',
+      correct: 'reject',
+      okStatus: 'Отказано в подписи ✅',
+      okMsg: '✅ Отличный глаз! Принимать в 2027 году УПД с устаревшей ставкой 20% нельзя — налоговая снимет вычет! Отказываем в подписи и просим исправленный УПД со ставкой НДС 22%!'
+    },
+    {
+      id: 4,
+      sender: 'ЗАО «СтанкоЗавод»',
+      title: 'УПД № 501 от 20.03.2027 (Смарт-контракт #SC-912)',
+      sum: '1 220 000,00 ₽',
+      vat: 'НДС 22%: 220 000,00 ₽',
+      fmt: 'XML',
+      mchdOk: true,
+      mchdText: 'Доверенность (МЧД) действительна',
+      status: 'Требует подписи',
+      date: '20 марта',
+      note: '⚠️ Осторожно! Этот УПД привязан к смарт-контракту на счёте 53: в секунду нажатия «Подписать» платформа ЦБ автоматически и безвозвратно переведёт 1 220 000 ₽ заводу! Но кладовщик ещё НЕ подтвердил, что станок доехал без брака!',
+      correct: 'approve',
+      okStatus: 'Отправлен на согласование ✅',
+      okMsg: '✅ Супер-решение! Вы не стали подписывать триггер смарт-контракта вслепую и отправили УПД на внутреннее согласование кладовщику и руководителю — 1 220 000 ₽ на счёте 53 в безопасности!'
+    },
+    {
+      id: 5,
+      sender: 'ООО «ЛогистикПро»',
+      title: 'УПД № 77 от 12.03.2027 (ошибочный дубль УПД № 76)',
+      sum: '61 000,00 ₽',
+      vat: 'НДС 22%: 11 000,00 ₽',
+      fmt: 'XML',
+      mchdOk: true,
+      mchdText: 'Доверенность (МЧД) действительна',
+      status: 'Документооборот завершён',
+      date: '12 марта',
+      note: 'Вчера помощник случайно подписал этот документ обеими сторонами (статус уже «Документооборот завершён»), хотя это полный дубль уже учтённого УПД № 76 на те же 61 000 ₽!',
+      correct: 'annul',
+      okStatus: 'Запрос на аннулирование ✅',
+      okMsg: '✅ Абсолютно верно! Отказать в уже подписанном документе со статусом «Документооборот завершён» нельзя — в ЭДО его отменяют исключительно через двустороннее «Аннулирование»!'
+    },
+    {
+      id: 6,
+      sender: 'ООО «СтройПром»',
+      title: 'УПД № 204 от 19.03.2027 (цемент М500)',
+      sum: '366 000,00 ₽',
+      vat: 'НДС 22%: 66 000,00 ₽',
+      fmt: 'XML',
+      mchdOk: false,
+      mchdText: 'МЧД ОТОЗВАНА / ИСТЕКЛА!',
+      status: 'Требует подписи',
+      date: '19 марта',
+      note: 'Сумма, формат XML и ставка НДС 22% верны — НО посмотрите на красный бейджик проверки ЭП: документ подписан менеджером поставщика, чья машиночитаемая доверенность (МЧД) вчера была отозвана!',
+      correct: 'reject',
+      okStatus: 'Отказано в подписи ✅',
+      okMsg: '✅ Блестяще! УПД, подписанный неуполномоченным лицом с отозванной МЧД, юридически недействителен и лишает ООО «тчк баланса» вычета 66 000 ₽ НДС! Отказываем и просим подписать действующей УКЭП директора или актуальной МЧД!'
+    }
+  ];
+
+  let selectedId = null;
+  let resolved = {};
+  let newPicks = { m1: '', m2a: '', m2b: '' };
+
+  function renderInbox() {
+    const tbody = document.getElementById('inbox-body');
+    tbody.innerHTML = '';
+    DOCS.forEach(d => {
+      const isDone = !!resolved[d.id];
+      const tr = document.createElement('tr');
+      tr.className = 'doc-row' + (selectedId === d.id ? ' selected' : '') + (isDone ? ' resolved' : '');
+      tr.onclick = () => selectDoc(d.id);
+      tr.innerHTML = `
+        <td><strong>${d.sender}</strong></td>
+        <td>
+          <div class="doc-link">${d.title}</div>
+          <div class="doc-sum">${d.sum} &nbsp; <span style="color:#6b7280;">${d.vat}</span></div>
+          <div>
+            <span class="tag-mchd ${d.mchdOk ? '' : 'bad'}">${d.mchdText}</span>
+            <span class="tag-fmt ${d.fmt === 'PDF' ? 'pdf' : ''}">${d.fmt}</span>
+          </div>
+        </td>
+        <td><span class="status-text ${isDone ? 'ok' : (d.status.includes('завершён') ? 'warn' : '')}">${isDone ? d.okStatus : d.status}</span></td>
+        <td style="color:#6b7280;">${d.date}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const count = Object.keys(resolved).length;
+    const rem = DOCS.length - count;
+    document.getElementById('inbox-progress').innerText = `Обработано: ${count} из ${DOCS.length}`;
+    document.getElementById('left-badge').innerText = rem;
+
+    if (count === DOCS.length) {
+      document.getElementById('nav-new').disabled = false;
+      document.getElementById('new-lock').innerText = '✨';
+      document.getElementById('btn-go-new').style.display = 'inline-flex';
+    }
+  }
+
+  function selectDoc(id) {
+    selectedId = id;
+    const d = DOCS.find(x => x.id === id);
+    const isDone = !!resolved[id];
+
+    ['act-sign', 'act-reject', 'act-approve', 'act-annul'].forEach(btnId => {
+      document.getElementById(btnId).disabled = isDone;
+    });
+    document.getElementById('sel-hint').innerText = isDone
+      ? '✅ Документ уже обработан — выберите следующий!'
+      : `Выбран: ${d.sender} (${d.sum})`;
+
+    document.getElementById('insp-title').innerText = d.title;
+    document.getElementById('insp-sender').innerText = `Отправитель: ${d.sender} • Дата: ${d.date} 2027`;
+    document.getElementById('insp-badges').innerHTML = `
+      <span class="tag-mchd ${d.mchdOk ? '' : 'bad'}">${d.mchdText}</span>
+      <span class="tag-fmt ${d.fmt === 'PDF' ? 'pdf' : ''}">Формат: ${d.fmt}</span>
+    `;
+    document.getElementById('insp-meta').innerHTML = `
+      <div><span style="color:#6b7280;">Сумма:</span><br><strong>${d.sum}</strong></div>
+      <div><span style="color:#6b7280;">Налог:</span><br><strong>${d.vat}</strong></div>
+      <div><span style="color:#6b7280;">Текущий статус:</span><br><strong>${isDone ? d.okStatus : d.status}</strong></div>
+    `;
+    document.getElementById('insp-note').innerHTML = `<strong>Детали для бухгалтера:</strong> ${d.note}`;
+    document.getElementById('insp-actions').style.display = isDone ? 'none' : 'flex';
+    document.getElementById('inspector').classList.add('open');
+    document.getElementById('msg-inbox').className = 'msg';
+    renderInbox();
+  }
+
+  function showMsg(elId, ok, text) {
+    const el = document.getElementById(elId);
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.innerHTML = text;
+  }
+
+  function doAction(act) {
+    if (!selectedId || resolved[selectedId]) return;
+    const d = DOCS.find(x => x.id === selectedId);
+
+    if (act === d.correct) {
+      resolved[d.id] = true;
+      showMsg('msg-inbox', true, d.okMsg);
+      selectDoc(d.id);
+      if (Object.keys(resolved).length === DOCS.length) {
+        showMsg('msg-inbox', true, d.okMsg + '<br><br><strong>🎯 Все 6 входящих документов обработаны! Нажмите зелёную кнопку «Перейти в ⊕ Новый документ ➜» выше!</strong>');
+      }
+      return;
+    }
+
+    // Точные объяснения ошибок
+    const wrongHints = {
+      1: '❌ С этим сводным XML-УПД от банка-эквайера всё идеально (НДС 22% с 2026 года, действующая МЧД) — его нужно именно <strong>Подписать</strong>, чтобы забрать вычет 440 ₽ НДС!',
+      2: '❌ Опасно! Это скан-PDF вместо формализованного XML — подписывать его нельзя (потеряете 44 000 ₽ вычета НДС!), а аннулируют только уже подписанные документы. Нажмите <strong>«Отказать»</strong>!',
+      3: '❌ В 2027 году ставка НДС 20% недействительна (нужна ставка 22%)! Нельзя подписывать документ с неверной ставкой — нажмите <strong>«Отказать»</strong>!',
+      4: '❌ Осторожно! Если нажмёте «Подписать», смарт-контракт за 2 секунды безвозвратно спишет 1 220 000 ₽ со счёта 53, хотя кладовщик ещё не проверил станок! Сначала отправьте документ на внутреннее <strong>«Согласовать»</strong>!',
+      5: '❌ Смотрите на статус: «Документооборот завершён» (документ УЖЕ подписан вчера!). Кнопка «Отказать» на подписанном документе не работает — в ЭДО его нужно <strong>«Аннулировать»</strong>!',
+      6: '❌ Смотрите на красный бейджик: МЧД подписанта ОТОЗВАНА! Подписывать документ от неуполномоченного лица нельзя (ФНС снимет 66 000 ₽ вычета НДС!) — нажмите <strong>«Отказать»</strong>!'
+    };
+    showMsg('msg-inbox', false, wrongHints[d.id]);
+  }
+
+  function switchScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.getElementById('nav-inbox').classList.toggle('active', name === 'inbox');
+    document.getElementById('nav-new').classList.toggle('active', name === 'new');
+  }
+
+  function pick(group, val, btn) {
+    newPicks[group] = val;
+    document.querySelectorAll('#grp-' + group + ' .chip-btn').forEach(b => b.classList.remove('picked'));
+    btn.classList.add('picked');
+    document.getElementById('msg-new').className = 'msg';
+  }
+
+  function checkNewDocs() {
+    if (!newPicks.m1 || !newPicks.m2a || !newPicks.m2b) {
+      return showMsg('msg-new', false, '❌ Выберите ответы в Миссии 1 и в обоих пунктах (А и Б) Миссии 2!');
+    }
+    if (newPicks.m1 !== 'pdf') {
+      return showMsg('msg-new', false, '❌ Миссия 1: письмо контрагенту об уточнении назначения платежа — это произвольный деловой документ (не счёт-фактура!), его отправляют как <strong>неформализованный PDF / DOCX</strong> с УКЭП!');
+    }
+    if (newPicks.m2a !== 'upd_xml') {
+      return showMsg('msg-new', false, '❌ Миссия 2А: для законного вычета НДС 22% покупателю нужен строго <strong>формализованный УПД в формате XML со ставкой НДС 22%</strong> (скан-PDF и старые 20% ФНС не примет!).');
+    }
+    if (newPicks.m2b !== 'etrn') {
+      return showMsg('msg-new', false, '❌ Миссия 2Б: факт перевозки груза автотранспортом подтверждается в Транспортном ЭДО <strong>Транспортной накладной (ЭТрН)</strong>!');
+    }
+
+    showMsg('msg-new', true, '✅ Оба исходящих комплекта подписаны УКЭП и успешно отправлены контрагентам!');
+    const v = document.getElementById('victory');
+    v.classList.add('show');
+    v.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('ЭДО-ПУЛЬТ-2027').then(() => {
+      alert('Кодовое слово ЭДО-ПУЛЬТ-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+
+  renderInbox();
+</script>
+</body>
+</html>
