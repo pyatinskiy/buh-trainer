@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Saby (СБИС) — Маркетплейс B2B, УПД и роуминг (2027) | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --saby-blue: #2563eb;
+      --saby-navy: #1e3a5f;
+      --saby-orange: #ef5323;
+      --saby-sidebar: #f0f3f7;
+      --ink: #111827;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #dde3ec;
+      --bg: #e9eef5;
+      --white: #ffffff;
+      --green: #16a34a;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --purple-stamp: #6d28d9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.8px;
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.11);
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      min-height: 770px;
+      overflow: hidden;
+    }
+
+    /* FAR LEFT SABY ICON RAIL */
+    .rail {
+      background: var(--saby-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 4px;
+      gap: 12px;
+      font-size: 10px;
+      color: var(--slate);
+      text-align: center;
+    }
+
+    .saby-bird {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #0284c7;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rail-item {
+      position: relative;
+      width: 100%;
+      padding: 6px 2px;
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      user-select: none;
+    }
+    .rail-item.active {
+      background: #fff;
+      color: var(--saby-navy);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .rail-badge {
+      position: absolute;
+      top: 1px;
+      right: 4px;
+      background: var(--saby-orange);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 10px;
+    }
+
+    /* MAIN SHELL */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fff;
+    }
+
+    .top-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .plus-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--saby-blue);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .balance-chip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* SPLIT VIEW: LIST + RIGHT DRAWER (exact Saby screenshot 2!) */
+    .split {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* LEFT DOC LIST */
+    .list-col {
+      border-right: 1px solid var(--border);
+      background: #fbfcfe;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-brief {
+      padding: 11px 14px;
+      background: #fff7ed;
+      border-bottom: 1px solid #fed7aa;
+      font-size: 12.3px;
+      color: #7c2d12;
+      line-height: 1.45;
+    }
+
+    .doc-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      cursor: pointer;
+      transition: background 0.12s;
+      border-left: 3.5px solid transparent;
+    }
+    .doc-item:hover { background: #f1f5f9; }
+    .doc-item.active {
+      background: #eff6ff;
+      border-left-color: var(--saby-orange);
+    }
+    .doc-item.solved {
+      background: #f0fdf4;
+      border-left-color: var(--green);
+    }
+
+    .di-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .di-sender { font-weight: 700; color: var(--saby-navy); font-size: 13.5px; }
+    .di-sum { font-weight: 800; color: var(--saby-navy); font-size: 14px; white-space: nowrap; }
+    .di-sub { font-size: 11.8px; color: var(--muted); }
+    .di-foot {
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+
+    .badge-roam { color: #2563eb; font-weight: 700; text-decoration: underline; }
+    .badge-ok { color: #15803d; font-weight: 700; }
+    .badge-wait { color: #c2410c; font-weight: 700; }
+
+    /* RIGHT SLIDE-OVER CARD (Saby Поступление + УПД) */
+    .drawer-col {
+      padding: 16px 20px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dh-title { font-size: 17px; font-weight: 800; color: var(--ink); }
+    .dh-sub { font-size: 12.5px; color: var(--muted); }
+
+    .dh-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .saby-btn {
+      padding: 6px 13px;
+      border-radius: 18px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .saby-btn.pay-bait {
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    .saby-btn.pay-bait:hover { background: #eff6ff; }
+
+    .unpaid-tag {
+      font-size: 12px;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* REALISTIC UPD PAPER VIEW */
+    .upd-paper {
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 14px 16px;
+      background: #fcfcfd;
+      font-size: 12px;
+      position: relative;
+    }
+
+    .upd-top-grid {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 12px;
+      border-bottom: 1.5px solid #64748b;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .upd-status-box {
+      border-right: 1.5px solid #64748b;
+      padding-right: 10px;
+    }
+    .status-sq {
+      display: inline-flex;
+      width: 26px;
+      height: 26px;
+      border: 2px solid #0f172a;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      margin-left: 4px;
+      background: #fff;
+    }
+
+    .upd-kv {
+      display: grid;
+      grid-template-columns: 175px 1fr;
+      gap: 3px 8px;
+      font-size: 11.8px;
+    }
+    .upd-kv span { color: var(--muted); }
+    .upd-kv strong { color: var(--ink); }
+
+    .upd-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 10px;
+    }
+    .upd-tbl th, .upd-tbl td {
+      border: 1px solid #94a3b8;
+      padding: 5px 6px;
+      text-align: left;
+    }
+    .upd-tbl th { background: #f1f5f9; font-weight: 700; }
+
+    .ep-stamp {
+      margin-left: auto;
+      max-width: 310px;
+      border: 1.5px solid var(--purple-stamp);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      color: var(--purple-stamp);
+      background: rgba(109, 40, 217, 0.04);
+      line-height: 1.35;
+    }
+
+    /* INTERACTIVE QUESTIONS PANEL */
+    .qa-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .qa-title {
+      font-size: 13.8px;
+      font-weight: 800;
+      color: var(--saby-navy);
+      margin-bottom: 10px;
+    }
+    .q-row {
+      margin-bottom: 10px;
+    }
+    .q-row label {
+      display: block;
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+    }
+    select:focus, input:focus { outline: none; border-color: var(--saby-blue); }
+
+    .btn-save {
+      background: var(--saby-orange);
+      color: #fff;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-save:hover { filter: brightness(0.93); }
+
+    .msg {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    /* VICTORY */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 2px solid #34d399;
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 10px auto;
+      padding: 9px 24px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1.5px dashed #34d399;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #6ee7b7;
+    }
+
+    .footer {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .rail { display: none; }
+      .split { grid-template-columns: 1fr; }
+      .list-col { border-right: none; border-bottom: 1px solid var(--border); }
+      .upd-top-grid, .upd-kv { grid-template-columns: 1fr; }
+      .upd-status-box { border-right: none; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT SABY RAIL -->
+  <aside class="rail">
+    <div class="saby-bird">S</div>
+    <div class="rail-item active">
+      <span class="rail-badge" id="rail-cnt">4</span>
+      <span style="font-size:17px;">📥</span>
+      <span>Вход.</span>
+    </div>
+    <div class="rail-item"><span style="font-size:16px;">📤</span><span>Исход.</span></div>
+    <div class="rail-item"><span style="font-size:16px;">📄</span><span>Док-ты</span></div>
+    <div class="rail-item"><span style="font-size:16px;">📋</span><span>Соглас.</span></div>
+    <div class="rail-item"><span style="font-size:16px;">🏢</span><span>Контр-ты</span></div>
+    <div class="rail-item"><span style="font-size:16px;">✍️</span><span>Подписи</span></div>
+    <div class="rail-item"><span style="font-size:16px;">🤝</span><span>Довер-и</span></div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+    <div class="topbar">
+      <div class="top-title">
+        <span>Входящие</span>
+        <span class="plus-btn">+</span>
+        <span style="font-size:12.5px; font-weight:600; color:#64748b;">Saby (СБИС) • ООО «тчк баланса» (ОСНО, НДС 22%)</span>
+      </div>
+      <div class="balance-chip" id="prog-chip">Аванс на Ozon (п/п № 617): 10 000,00 ₽ • Проверено: 0 из 4</div>
+    </div>
+
+    <div class="split">
+      <!-- LEFT LIST OF DOCUMENTS -->
+      <div class="list-col">
+        <div class="list-brief">
+          <strong>Сюжет:</strong> 24.11.2026 ООО «тчк баланса» перечислило <strong>10 000 ₽</strong> предоплаты (п/п № 617) на корпоративный баланс маркетплейса <strong>ООО «Интернет Решения»</strong> (Ozon B2B). В Saby пришли 3 УПД по заказам и 1 счёт по роумингу. Разберите каждый документ!
+        </div>
+        <div id="doc-list"></div>
+      </div>
+
+      <!-- RIGHT DOCUMENT DRAWER -->
+      <div class="drawer-col">
+        <div id="drawer-content"></div>
+
+        <!-- VICTORY -->
+        <div class="victory" id="victory">
+          <div style="font-size:19px; font-weight:800; color:#6ee7b7;">🎉 Мастер Saby (СБИС) и маркетплейсов B2B!</div>
+          <div style="font-size:13.2px; color:#e2e8f0; margin-top:6px;">
+            Вы без единого разрыва АСК НДС-2 разнесли реальных продавцов в Книгу покупок (<strong>+540 ₽ вычетов НДС: 22% + 5% от УСН!</strong>), не попались на кнопку «Оплатить» по предоплаченному заказу, верно свели остаток на балансе Ozon (<strong>2 460,00 ₽</strong>) и разобрались с роумингом ЭДО!
+          </div>
+          <div style="margin-top:10px; font-size:12.5px; color:#cbd5e1;">Ваше секретное кодовое слово для Stepik:</div>
+          <div class="code-box">САБИ-ОЗОН-2027</div>
+          <div>
+            <button class="btn-save" style="background:#10b981; color:#052e16;" onclick="copyCode()">📋 Скопировать кодовое слово</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DOCS = [
+    {
+      id: 1,
+      listSender: 'Интернет Решения',
+      listSub: 'УПД 01.12.26 № 5133726/494 • в т.ч. НДС 22% (440.00)',
+      listSum: '2 440.00',
+      listType: 'Поступление',
+      headerTitle: 'Поступление 01.12.26 № 5133726/494',
+      headerSub: 'Отправитель ЭДО: Интернет Решения, ООО',
+      unpaidBait: true,
+      paperHtml: `
+        <div class="upd-paper">
+          <div class="upd-top-grid">
+            <div class="upd-status-box">
+              <div style="font-weight:700; margin-bottom:4px;">Универсальный передаточный документ</div>
+              <div>Статус: <span class="status-sq">1</span></div>
+              <div style="font-size:10px; color:#64748b; margin-top:4px;">1 — счёт-фактура и передаточный документ</div>
+            </div>
+            <div>
+              <div style="font-weight:800; font-size:13px; margin-bottom:5px;">Счёт-фактура № 5133726/494 от 01 декабря 2026 г.</div>
+              <div class="upd-kv">
+                <span>Продавец:</span><strong style="color:#b91c1c;">ООО «ОФИСПЛЮС»</strong>
+                <span>ИНН/КПП продавца:</span><strong>9703250201 / 770301001</strong>
+                <span>К платёжному документу:</span><strong style="color:#1d4ed8;">№ 617 от 24.11.2026 (аванс на маркетплейс!)</strong>
+                <span>Покупатель:</span><strong>ООО «тчк баланса» (ИНН 7721021031)</strong>
+              </div>
+            </div>
+          </div>
+          <table class="upd-tbl">
+            <thead>
+              <tr><th>Наименование товара</th><th>Кол-во</th><th>Без НДС</th><th>Ставка</th><th>Сумма НДС</th><th>Всего с НДС</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Бумага офисная А4 + расходники (коробка)</td><td>1</td><td>2 000,00</td><td><strong>22%</strong></td><td><strong>440,00</strong></td><td><strong>2 440,00</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="ep-stamp">
+            Оператор ЭДО Компания Тензор<br>
+            <strong>ОТПРАВЛЕНО:</strong> ООО «ИНТЕРНЕТ РЕШЕНИЯ» (агент)<br>
+            <strong>ПОЛУЧАТЕЛЬ:</strong> ООО «тчк баланса»
+          </div>
+        </div>`,
+      questions: [
+        {
+          id: 'q1',
+          type: 'select',
+          label: '1. Кого правильно указать Продавцом в Книге покупок ООО «тчк баланса», чтобы АСК НДС-2 не выдал разрыв по вычету 440 ₽?',
+          opts: [
+            ['', '— Выберите продавца для Книги покупок —'],
+            ['ozon', 'ООО «Интернет Решения» (ведь файл пришёл от них!)'],
+            ['real', 'ООО «ОФИСПЛЮС» (ИНН 9703250201) — реального продавца из строки УПД!']
+          ],
+          correct: 'real',
+          err: '❌ Ловушка маркетплейса! ООО «Интернет Решения» (Ozon) лишь переслало документ как агент. Если указать его в Книге покупок вместо ООО «ОФИСПЛЮС» (ИНН 9703250201), ФНС выставит автотребование о разрыве НДС!'
+        },
+        {
+          id: 'q2',
+          type: 'select',
+          label: '2. В шапке Saby горит статус «Не оплачено» и синяя кнопка «Оплатить». Нужно ли переводить 2 440 ₽?',
+          opts: [
+            ['', '— Выберите действие —'],
+            ['pay', 'Да, нажимаем «Оплатить» и отправляем 2 440 ₽ в банк'],
+            ['zachet', 'Нет! В УПД указано п/п № 617 от 24.11.2026 — товар уже оплачен с нашего аванса 10 000 ₽ на балансе маркетплейса (делаем зачёт аванса)!']
+          ],
+          correct: 'zachet',
+          err: '❌ Внимание на строку «К платёжному документу № 617 от 24.11.2026»! Вы уже внесли 10 000 ₽ на баланс маркетплейса — повторная оплата создаст переплату!'
+        }
+      ],
+      okMsg: '✅ Документ № 1 проведён идеально! В Книгу покупок пошло ООО «ОФИСПЛЮС» (+440 ₽ вычета НДС 22%), а оплата закрыта зачётом аванса!'
+    },
+    {
+      id: 2,
+      listSender: 'Интернет Решения',
+      listSub: 'УПД 01.12.26 № 109271/646 • 3 000.00 без НДС',
+      listSum: '3 000.00',
+      listType: 'Поступление',
+      headerTitle: 'Поступление 01.12.26 № 109271/646',
+      headerSub: 'Отправитель ЭДО: Интернет Решения, ООО',
+      unpaidBait: true,
+      paperHtml: `
+        <div class="upd-paper">
+          <div class="upd-top-grid">
+            <div class="upd-status-box">
+              <div style="font-weight:700; margin-bottom:4px;">Универсальный передаточный документ</div>
+              <div>Статус: <span class="status-sq" style="border-color:#0284c7; color:#0284c7;">2</span></div>
+              <div style="font-size:10px; color:#64748b; margin-top:4px;">2 — только передаточный документ (акт/накладная)</div>
+            </div>
+            <div>
+              <div style="font-weight:800; font-size:13px; margin-bottom:5px;">УПД № 109271/646 от 01 декабря 2026 г.</div>
+              <div class="upd-kv">
+                <span>Продавец:</span><strong>ИП Орлов Дмитрий Васильевич (УСН)</strong>
+                <span>ИНН продавца:</span><strong>502411223344</strong>
+                <span>К платёжному документу:</span><strong>№ 617 от 24.11.2026 (аванс на маркетплейс)</strong>
+                <span>Покупатель:</span><strong>ООО «тчк баланса» (ИНН 7721021031)</strong>
+              </div>
+            </div>
+          </div>
+          <table class="upd-tbl">
+            <thead>
+              <tr><th>Наименование товара</th><th>Кол-во</th><th>Цена</th><th>Ставка НДС</th><th>Сумма НДС</th><th>Всего к оплате</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Коробки упаковочные гофрокартон (комплект 100 шт.)</td><td>1</td><td>3 000,00</td><td><strong>Без НДС</strong></td><td>—</td><td><strong>3 000,00</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="ep-stamp">
+            Оператор ЭДО Компания Тензор<br>
+            <strong>ОТПРАВЛЕНО:</strong> ООО «ИНТЕРНЕТ РЕШЕНИЯ» (агент)
+          </div>
+        </div>`,
+      questions: [
+        {
+          id: 'q1',
+          type: 'select',
+          label: '1. Почему в левом углу этого УПД стоит Статус «2», а не «1», и попадает ли он в Книгу покупок по НДС?',
+          opts: [
+            ['', '— Выберите ответ —'],
+            ['s2', 'Статус «2» — это только накладная/акт (продавец ИП Орлов освобождён от НДС); в Книгу покупок такой УПД НЕ попадает!'],
+            ['s1', 'Это ошибка продавца — нужно срочно требовать Статус «1» и вычет НДС 22%!']
+          ],
+          correct: 's2',
+          err: '❌ Продавец ИП Орлов работает на УСН с освобождением от НДС, поэтому законно выставил УПД со Статусом «2» (только передаточный документ). В Книгу покупок он не включается!'
+        },
+        {
+          id: 'q2',
+          type: 'select',
+          label: '2. Какую сумму примет ООО «тчк баланса» на учёт запасов/расходов по этому документу?',
+          opts: [
+            ['', '— Выберите сумму —'],
+            ['full', 'Все 3 000,00 ₽ полностью (без выделения НДС), закрывая аванс на маркетплейсе'],
+            ['cut', '2 459,02 ₽ (самостоятельно выкрутив НДС 22/122)']
+          ],
+          correct: 'full',
+          err: '❌ Если поставщик работает без НДС, «выкручивать» НДС самостоятельно запрещено — на счёт 10 (или 44) ложится полная сумма 3 000,00 ₽!'
+        }
+      ],
+      okMsg: '✅ Документ № 2 закрыт верно! УПД со Статусом 2 (Без НДС) принят в полной сумме 3 000,00 ₽ в счёт аванса.'
+    },
+    {
+      id: 3,
+      listSender: 'Интернет Решения',
+      listSub: 'УПД 01.12.26 № 271223/1333 • в т.ч. НДС 5% (100.00)',
+      listSum: '2 100.00',
+      listType: 'Поступление',
+      headerTitle: 'Поступление 01.12.26 № 271223/1333',
+      headerSub: 'Отправитель ЭДО: Интернет Решения, ООО',
+      unpaidBait: true,
+      paperHtml: `
+        <div class="upd-paper">
+          <div class="upd-top-grid">
+            <div class="upd-status-box">
+              <div style="font-weight:700; margin-bottom:4px;">Универсальный передаточный документ</div>
+              <div>Статус: <span class="status-sq">1</span></div>
+              <div style="font-size:10px; color:#64748b; margin-top:4px;">1 — счёт-фактура и передаточный документ</div>
+            </div>
+            <div>
+              <div style="font-weight:800; font-size:13px; margin-bottom:5px;">Счёт-фактура № 271223/1333 от 01 декабря 2026 г.</div>
+              <div class="upd-kv">
+                <span>Продавец:</span><strong style="color:#047857;">ООО «СПЕЦИНСТРУМЕНТ» (УСН + НДС 5%)</strong>
+                <span>ИНН/КПП продавца:</span><strong>7714556677 / 771401001</strong>
+                <span>К платёжному документу:</span><strong>№ 617 от 24.11.2026 (аванс на маркетплейс)</strong>
+                <span>Покупатель:</span><strong>ООО «тчк баланса» (ИНН 7721021031)</strong>
+              </div>
+            </div>
+          </div>
+          <table class="upd-tbl">
+            <thead>
+              <tr><th>Наименование товара</th><th>Кол-во</th><th>Без НДС</th><th>Ставка</th><th>Сумма НДС</th><th>Всего с НДС</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Рулетка лазерная строительная для склада</td><td>1</td><td>2 000,00</td><td><strong style="color:#047857;">5%</strong></td><td><strong>100,00</strong></td><td><strong>2 100,00</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="ep-stamp">
+            Оператор ЭДО Компания Тензор<br>
+            <strong>ОТПРАВЛЕНО:</strong> ООО «ИНТЕРНЕТ РЕШЕНИЯ» (агент)
+          </div>
+        </div>`,
+      questions: [
+        {
+          id: 'q1',
+          type: 'select',
+          label: '1. Продавец на УСН применил спецставку НДС 5%. Может ли ООО «тчк баланса» (на ОСНО с 22%!) принять эти 100,00 ₽ НДС к вычету?',
+          opts: [
+            ['', '— Выберите ответ —'],
+            ['yes5', 'Да! Покупатель на ОСНО вправе принять к вычету входной НДС 5% (и 7%) от упрощенца на основании УПД Статус 1 (в Книге покупок — ООО «СПЕЦИНСТРУМЕНТ»)!'],
+            ['no5', 'Нет! К вычету на ОСНО принимается только ставка 22%']
+          ],
+          correct: 'yes5',
+          err: '❌ Важное правило НК РФ 2025–2027 годов: сам продавец на УСН со ставкой 5%/7% вычеты не берёт, а вот его ПОКУПАТЕЛЬ на ОСНО имеет полное право принять предъявленные 5% (100 ₽) к вычету!'
+        },
+        {
+          id: 'q2',
+          type: 'input',
+          label: '2. Сверяем аванс! Мы перевели на баланс Ozon 10 000 ₽. Закрыли 3 УПД (2 440 + 3 000 + 2 100 ₽). Сколько рублей аванса осталось на балансе маркетплейса?',
+          placeholder: 'Введите остаток в рублях (например: 2460)',
+          correctNum: 2460,
+          err: '❌ Пересчитайте аккуратно: 10 000 − (2 440 + 3 000 + 2 100) = 10 000 − 7 540 = <strong>2 460 ₽</strong>!'
+        }
+      ],
+      okMsg: '✅ Блестяще! Вычет 100 ₽ по спецставке 5% принят (ООО «СПЕЦИНСТРУМЕНТ»), и остаток аванса на маркетплейсе сверен до копейки — 2 460,00 ₽!'
+    },
+    {
+      id: 4,
+      listSender: 'ООО «МастерЛогист»',
+      listSub: 'Счёт на оплату № УТ-5828 от 30.11.2026.pdf',
+      listSum: '18 300.00',
+      listType: 'Отправка в роуминг',
+      isRoaming: true,
+      headerTitle: 'Счёт на оплату № УТ-5828 от 30.11.2026',
+      headerSub: 'Отправитель ЭДО: ООО «МастерЛогист» • Канал: Роуминг (Диадок → Saby)',
+      unpaidBait: false,
+      paperHtml: `
+        <div class="upd-paper">
+          <div style="font-weight:800; font-size:14px; margin-bottom:6px;">СЧЁТ НА ОПЛАТУ № УТ-5828 от 30 ноября 2026 г.</div>
+          <div class="upd-kv" style="margin-bottom:8px;">
+            <span>Поставщик:</span><strong>ООО «МастерЛогист» (ИНН 7725009988, р/с 40702810...)</strong>
+            <span>Покупатель:</span><strong>ООО «тчк баланса» (ИНН 7721021031)</strong>
+            <span>Статус доставки ЭДО:</span><strong style="color:#2563eb;">Роуминг (отправлено из Контур.Диадок → получено в Saby)</strong>
+          </div>
+          <table class="upd-tbl">
+            <thead>
+              <tr><th>Услуга</th><th>Без НДС</th><th>НДС 22%</th><th>Всего к оплате</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Доставка партии кирпича на объект (договор № 18)</td><td>15 000,00</td><td>3 300,00</td><td><strong>18 300,00</strong></td></tr>
+            </tbody>
+          </table>
+        </div>`,
+      questions: [
+        {
+          id: 'q1',
+          type: 'select',
+          label: '1. Что означает статус «Отправка в роуминг» в Saby (СБИС)?',
+          opts: [
+            ['', '— Выберите ответ —'],
+            ['roam', 'Контрагент использует другого оператора ЭДО (например, Диадок), но настроен автоматический обмен между операторами — документ полностью юридически значим!'],
+            ['foreign', 'Контрагент находится за границей и требуется валютный контроль 173-ФЗ']
+          ],
+          correct: 'roam',
+          err: '❌ Роуминг в ЭДО — это не заграница, а легальный межоператорский обмен документами между разными российскими операторами ЭДО (например, СБИС/Saby ↔ Контур.Диадок)!'
+        },
+        {
+          id: 'q2',
+          type: 'select',
+          label: '2. Можно ли на основании одного этого Счёта на оплату сразу списать 15 000 ₽ в расходы и взять 3 300 ₽ НДС к вычету?',
+          opts: [
+            ['', '— Выберите ответ —'],
+            ['no', 'Нет! Счёт — лишь основание для оплаты (нажимаем «Утвердить на оплату»); расходы и вычет НДС появятся только после оказания услуги и получения закрывающего УПД (Статус 1)!'],
+            ['yes', 'Да, счёта на оплату в ЭДО всегда достаточно для вычета НДС 22%!']
+          ],
+          correct: 'no',
+          err: '❌ Счёт на оплату не подтверждает факт оказания услуги и не заменяет счёт-фактуру/УПД! По нему можно только утвердить платёж, а расходы и вычет НДС отразим после получения УПД (Статус 1).'
+        }
+      ],
+      okMsg: '✅ Счёт по роумингу утверждён к оплате! Вы чётко знаете разницу между счётом и закрывающим УПД.'
+    }
+  ];
+
+  let activeId = 1;
+  let solved = {};
+
+  function parseNum(v) {
+    if (!v) return NaN;
+    return parseFloat(String(v).replace(/\s+/g, '').replace(',', '.'));
+  }
+
+  function renderList() {
+    const wrap = document.getElementById('doc-list');
+    wrap.innerHTML = '';
+    DOCS.forEach(d => {
+      const isDone = !!solved[d.id];
+      const div = document.createElement('div');
+      div.className = 'doc-item' + (activeId === d.id ? ' active' : '') + (isDone ? ' solved' : '');
+      div.onclick = () => selectDoc(d.id);
+      div.innerHTML = `
+        <div class="di-top">
+          <span class="di-sender">${d.listSender}</span>
+          <span class="di-sum">${d.listSum} ₽</span>
+        </div>
+        <div class="di-sub">${d.listSub}</div>
+        <div class="di-foot">
+          <span class="${d.isRoaming ? 'badge-roam' : ''}" style="color:#64748b;">${d.listType}</span>
+          <span class="${isDone ? 'badge-ok' : 'badge-wait'}">${isDone ? '✅ Проверен' : '⏳ Разобрать'}</span>
+        </div>`;
+      wrap.appendChild(div);
+    });
+
+    const cnt = Object.keys(solved).length;
+    document.getElementById('rail-cnt').innerText = DOCS.length - cnt;
+    document.getElementById('prog-chip').innerText = `Аванс на Ozon (п/п № 617): 10 000,00 ₽ • Проверено: ${cnt} из ${DOCS.length}`;
+  }
+
+  function baitPay() {
+    const msg = document.getElementById('doc-msg');
+    msg.className = 'msg err';
+    msg.innerHTML = '🚨 Стоп! Вы чуть не оплатили заказ второй раз! Посмотрите строку УПД «К платёжному документу № 617 от 24.11.2026» — эти деньги уже списаны с вашего корпоративного аванса 10 000 ₽ на маркетплейсе!';
+  }
+
+  function selectDoc(id) {
+    activeId = id;
+    const d = DOCS.find(x => x.id === id);
+    const isDone = !!solved[id];
+
+    let qHtml = '';
+    d.questions.forEach(q => {
+      if (q.type === 'select') {
+        const opts = q.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
+        qHtml += `<div class="q-row"><label>${q.label}</label><select id="in-${q.id}" ${isDone ? 'disabled' : ''}>${opts}</select></div>`;
+      } else {
+        qHtml += `<div class="q-row"><label>${q.label}</label><input type="text" id="in-${q.id}" placeholder="${q.placeholder}" ${isDone ? 'disabled' : ''}></div>`;
+      }
+    });
+
+    document.getElementById('drawer-content').innerHTML = `
+      <div class="drawer-head">
+        <div>
+          <div class="dh-title">${d.headerTitle}</div>
+          <div class="dh-sub">${d.headerSub}</div>
+        </div>
+        <div class="dh-actions">
+          ${d.unpaidBait ? `<span class="unpaid-tag">Не оплачено</span><button class="saby-btn pay-bait" onclick="baitPay()">Оплатить</button>` : `<span class="unpaid-tag" style="background:#eff6ff; color:#1d4ed8;">Роуминг ЭДО</span>`}
+        </div>
+      </div>
+      ${d.paperHtml}
+      <div class="qa-box">
+        <div class="qa-title">⚖️ Решения бухгалтера ООО «тчк баланса» по документу № ${d.id}:</div>
+        ${qHtml}
+        ${isDone
+          ? `<div class="msg ok" style="display:block;">${d.okMsg}</div>`
+          : `<button class="btn-save" onclick="checkDoc(${d.id})">Провести документ в Saby ✔</button><div class="msg" id="doc-msg"></div>`
+        }
+      </div>`;
+
+    if (isDone) {
+      d.questions.forEach(q => {
+        const el = document.getElementById('in-' + q.id);
+        if (el) el.value = q.type === 'select' ? q.correct : q.correctNum;
+      });
+    }
+    renderList();
+  }
+
+  function checkDoc(id) {
+    const d = DOCS.find(x => x.id === id);
+    const msg = document.getElementById('doc-msg');
+
+    for (const q of d.questions) {
+      const el = document.getElementById('in-' + q.id);
+      if (q.type === 'select') {
+        if (!el.value) {
+          msg.className = 'msg err';
+          msg.innerHTML = '❌ Выберите ответы на все вопросы по этому документу!';
+          return;
+        }
+        if (el.value !== q.correct) {
+          msg.className = 'msg err';
+          msg.innerHTML = q.err;
+          return;
+        }
+      } else {
+        const num = parseNum(el.value);
+        if (isNaN(num) || Math.abs(num - q.correctNum) > 0.01) {
+          msg.className = 'msg err';
+          msg.innerHTML = q.err;
+          return;
+        }
+      }
+    }
+
+    solved[id] = true;
+    selectDoc(id);
+
+    if (Object.keys(solved).length === DOCS.length) {
+      const v = document.getElementById('victory');
+      v.classList.add('show');
+      v.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      const next = DOCS.find(x => !solved[x.id]);
+      if (next) setTimeout(() => selectDoc(next.id), 1200);
+    }
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('САБИ-ОЗОН-2027').then(() => {
+      alert('Кодовое слово САБИ-ОЗОН-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+
+  selectDoc(1);
+</script>
+</body>
+</html>
