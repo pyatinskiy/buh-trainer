@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Куда пропали 9 000 ₽? Выписка vs Ограничения в СберБизнесе | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --teal: #0b7a6c;
+      --teal-dark: #086156;
+      --mint: #109684;
+      --bg: #eef3f2;
+      --ink: #111827;
+      --slate: #374151;
+      --muted: #6b7280;
+      --border: #dde4e3;
+      --white: #ffffff;
+      --orange: #f97316;
+      --purple-bg: #f3e8ff;
+      --purple-border: #d8b4fe;
+      --purple-ink: #6b21a8;
+      --green: #16a34a;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #e2e8f0;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      min-height: 770px;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: #f8fafa;
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sber-logo {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 16px;
+      color: #16a34a;
+      padding: 4px 8px 14px;
+    }
+    .sber-logo span { color: var(--ink); font-weight: 600; }
+
+    .sb-item {
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: var(--slate);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+      user-select: none;
+    }
+    .sb-item.active { background: #e4ecea; color: var(--ink); font-weight: 700; }
+
+    .sb-foot {
+      border-top: 1px solid var(--border);
+      padding: 10px 8px 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* MAIN */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: #f8fafa;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .workspace {
+      padding: 18px 22px;
+      flex: 1;
+    }
+
+    .mission-strip {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border-left: 5px solid var(--orange);
+      font-size: 13.3px;
+    }
+    .mission-strip strong { color: #fdba74; }
+
+    .page-title { font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+
+    /* ACCOUNT CARDS ROW (exact screenshot 1 & 3) */
+    .cards-row {
+      display: grid;
+      grid-template-columns: 96px 1.45fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mini-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .acc-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .acc-sum {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 4px 0 2px;
+      letter-spacing: -0.02em;
+    }
+    .acc-sub { color: var(--teal); font-size: 12.5px; font-weight: 600; }
+    .acc-num {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 6px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .warn-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #c2410c;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .warn-dot i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+      display: inline-block;
+    }
+
+    .acc-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-teal:hover { background: var(--teal-dark); }
+
+    .btn-soft {
+      background: #eef4f3;
+      color: var(--teal);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-soft:hover { background: #dce9e7; }
+
+    /* TABS (Выписки | Исполненные операции | Ограничения ●) */
+    .sub-tabs {
+      display: flex;
+      gap: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .sub-tab {
+      background: none;
+      border: none;
+      padding: 8px 2px;
+      font-size: 13.8px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      position: relative;
+    }
+    .sub-tab.active {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--teal);
+    }
+    .tab-orange-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--orange);
+      vertical-align: top;
+      margin-left: 3px;
+    }
+
+    /* TAB PANELS */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .white-box {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    /* STATEMENT SUMMARY (exact screenshot 2!) */
+    .stmt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stmt-title { font-size: 17px; font-weight: 800; }
+
+    .stmt-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .sk-lbl { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .sk-val { font-size: 16px; font-weight: 800; color: var(--ink); }
+    .sk-val.hi { color: var(--teal); }
+
+    /* RESTRICTIONS TABLE (exact screenshot 3!) */
+    .assistant-banner {
+      background: var(--purple-bg);
+      border: 1px solid var(--purple-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--purple-ink);
+    }
+    .assistant-banner strong { display: block; margin-bottom: 2px; font-size: 13.5px; }
+
+    .rest-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .rest-table th {
+      text-align: left;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafa;
+    }
+    .rest-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .rest-sum { text-align: right !important; font-weight: 800; color: #b91c1c; white-space: nowrap; }
+
+    /* DETECTIVE REPORT PANEL */
+    .detective-box {
+      background: #fff;
+      border: 1.5px solid var(--teal);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .det-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 10px 0 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--slate); }
+    input[type="text"], select {
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      width: 100%;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--teal); }
+
+    .step2-wrap {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1.5px dashed #cbd5e1;
+    }
+    .step2-wrap.open { display: block; }
+    .q-row { margin-bottom: 10px; }
+    .q-row label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+
+    .msg {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13.2px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    /* VICTORY */
+    .victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      border: 2px solid #34d399;
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 8px auto;
+      padding: 8px 26px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1.5px dashed #34d399;
+      border-radius: 9px;
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #6ee7b7;
+    }
+
+    .footer {
+      background: #f8fafa;
+      border-top: 1px solid var(--border);
+      padding: 9px 20px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 840px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .cards-row, .stmt-kpis, .det-grid { grid-template-columns: 1fr; }
+      .mini-stack { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="sber-logo">✔ СБЕР <span>Бизнес</span></div>
+      <div class="sb-item">➜ Платежи и переводы</div>
+      <div class="sb-item">📄 Запросы на оплату</div>
+      <div class="sb-item active">📒 Счета и выписки</div>
+      <div class="sb-item">👥 Контрагенты</div>
+      <div class="sb-item">🏛️ Налоги и бухгалтерия</div>
+      <div class="sb-item">💳 Бизнес-карты</div>
+      <div class="sb-item">🌐 ВЭД и расчёты</div>
+    </div>
+    <div class="sb-foot">
+      <strong style="color:#111827;">ИП Смирнов И.П.</strong><br>
+      Счёт 40802 810...<br>
+      УСН «Доходы»
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div><strong>Счета и выписки</strong> • 18.12.2026</div>
+      <div>На рублёвых счетах (доступно): <strong>478 676,74 ₽</strong></div>
+    </div>
+
+    <div class="workspace">
+      <div class="mission-strip">
+        <strong>🕵️‍♂️ Детектив в Банк-клиенте:</strong> ИП Смирнов звонит бухгалтеру в панике: <em>«В сегодняшней выписке остаток <strong>487 676,74 ₽</strong>, а на экране СберБизнеса доступно только <strong>478 676,74 ₽</strong>! Куда пропали деньги?!»</em>. Изучите вкладки <strong>«Выписки»</strong> и <strong>«Ограничения ●»</strong> ниже, найдите причину расхождения и правильно отразите ситуацию в учёте!
+      </div>
+
+      <div class="page-title">Счета и выписки</div>
+
+      <!-- TOP ACCOUNT CARDS (exact screenshot 1!) -->
+      <div class="cards-row">
+        <div class="mini-stack">
+          <div class="mini-card"><span style="font-size:18px; color:#0b7a6c;">＋</span><span>Пополнить</span></div>
+          <div class="mini-card"><span style="font-size:18px; color:#0b7a6c;">➜</span><span>Перевести</span></div>
+        </div>
+
+        <div class="acc-card">
+          <div>
+            <div style="font-size:13.5px; color:#374151; font-weight:600;">Расчётный</div>
+            <div class="acc-sum">478 676,74 ₽</div>
+            <div class="acc-sub">Доступно для платежей</div>
+            <div class="acc-num">
+              <span>40802 810 0 4000 0123451</span>
+              <span class="warn-dot" onclick="switchTab('rest')"><i></i> Требует внимания</span>
+            </div>
+          </div>
+          <div class="acc-btns">
+            <button class="btn-teal" onclick="switchTab('stmt')">Получить выписку ▾</button>
+            <button class="btn-soft" onclick="switchTab('rest')">Проверить ограничения</button>
+          </div>
+        </div>
+
+        <div class="mini-stack">
+          <div class="mini-card" style="text-align:left; align-items:flex-start; padding:12px 14px;">
+            <span style="font-weight:700; color:#111827;">₽ Открыть новый счёт</span>
+            <span style="font-size:11.5px; color:#6b7280;">Расчётный или валютный</span>
+          </div>
+          <div class="mini-card" style="text-align:left; align-items:flex-start; padding:12px 14px;">
+            <span style="font-weight:700; color:#111827;">🐷 Открыть счёт-копилку</span>
+            <span style="font-size:11.5px; color:#6b7280;">Свободные резервы</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 TABS -->
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="tb-stmt" onclick="switchTab('stmt')">Выписки</button>
+        <button class="sub-tab" id="tb-ops" onclick="switchTab('ops')">Исполненные операции (4)</button>
+        <button class="sub-tab" id="tb-rest" onclick="switchTab('rest')">Ограничения<span class="tab-orange-dot"></span></button>
+      </div>
+
+      <!-- TAB 1: STATEMENT (exact screenshot 2!) -->
+      <div class="tab-panel active" id="pan-stmt">
+        <div class="white-box">
+          <div class="stmt-header">
+            <div class="stmt-title">Выписка по счёту 40802 810 0 4000 0123451</div>
+            <div style="font-size:12.5px; color:#6b7280;">Период: <strong>Сегодня (18.12.2026)</strong> • Предыдущая операция: 17.12.2026</div>
+          </div>
+          <div class="stmt-kpis">
+            <div>
+              <div class="sk-lbl">Входящий остаток</div>
+              <div class="sk-val">344 100,68 ₽</div>
+            </div>
+            <div>
+              <div class="sk-lbl">2 поступления</div>
+              <div class="sk-val" style="color:#16a34a;">+ 4 643 968,06 ₽</div>
+            </div>
+            <div>
+              <div class="sk-lbl">2 списания</div>
+              <div class="sk-val" style="color:#dc2626;">− 4 500 392,00 ₽</div>
+            </div>
+            <div>
+              <div class="sk-lbl">Исходящий остаток (выписка)</div>
+              <div class="sk-val hi">487 676,74 ₽</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: EXECUTED OPS -->
+      <div class="tab-panel" id="pan-ops">
+        <div class="white-box" style="font-size:13px;">
+          <div style="font-weight:700; margin-bottom:8px;">Исполненные операции за 18.12.2026 (подтверждают исходящий остаток 487 676,74 ₽):</div>
+          <table class="rest-table">
+            <tbody>
+              <tr><td>18.12.2026</td><td>Поступления от покупателей (2 документа)</td><td style="text-align:right; color:#16a34a; font-weight:700;">+ 4 643 968,06 ₽</td></tr>
+              <tr><td>18.12.2026</td><td>Списания поставщикам и переводы (2 документа)</td><td style="text-align:right; color:#dc2626; font-weight:700;">− 4 500 392,00 ₽</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:8px; font-size:12.5px; color:#6b7280;">💡 Никаких списаний на 9 000 ₽ здесь нет! Загляните во вкладку <strong>«Ограничения ●»</strong>!</div>
+        </div>
+      </div>
+
+      <!-- TAB 3: RESTRICTIONS (exact screenshot 3!) -->
+      <div class="tab-panel" id="pan-rest">
+        <div class="white-box">
+          <div class="assistant-banner">
+            <strong>🟣 Бизнес-помощник</strong>
+            По вашему счёту есть действующие ограничения (аресты ФССП). Деньги зарезервированы и временно недоступны для платежей, но ещё НЕ списаны со счёта!
+          </div>
+
+          <table class="rest-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Дата и номер</th>
+                <th style="width:62%;">Причина и основание</th>
+                <th style="width:20%; text-align:right;">Сумма</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>04.12.2026</strong><br><span style="font-size:11.5px; color:#6b7280;">№ 455238162</span></td>
+                <td><strong>Минимальный остаток на счёте договора</strong><br><span style="font-size:12px; color:#6b7280;">Постановление ФССП о наложении ареста № 455238/26/77012 от 04.12.2026</span></td>
+                <td class="rest-sum">3 000,00 ₽</td>
+              </tr>
+              <tr>
+                <td><strong>04.12.2026</strong><br><span style="font-size:11.5px; color:#6b7280;">№ 455238727</span></td>
+                <td><strong>Минимальный остаток на счёте договора</strong><br><span style="font-size:12px; color:#6b7280;">Постановление ФССП о наложении ареста № 455238/26/77071 от 04.12.2026</span></td>
+                <td class="rest-sum">3 000,00 ₽</td>
+              </tr>
+              <tr>
+                <td><strong>07.12.2026</strong><br><span style="font-size:11.5px; color:#6b7280;">№ 455290448</span></td>
+                <td><strong>Минимальный остаток на счёте договора</strong><br><span style="font-size:12px; color:#6b7280;">Постановление ФССП о наложении ареста № 455290/26/77048 от 07.12.2026</span></td>
+                <td class="rest-sum">3 000,00 ₽</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DETECTIVE FORM -->
+      <div class="detective-box">
+        <div style="font-weight:800; font-size:14.5px; color:#0f172a;">📋 Отчёт бухгалтера-детектива (Шаг 1 — найдите пропавшие деньги!):</div>
+        <div class="det-grid">
+          <div class="field">
+            <label>Исходящий остаток в выписке, ₽</label>
+            <input type="text" id="d-stmt" placeholder="Например: 487676.74">
+          </div>
+          <div class="field">
+            <label>Сумма заблокированной разницы, ₽</label>
+            <input type="text" id="d-diff" placeholder="Выписка − Доступно">
+          </div>
+          <div class="field">
+            <label>Кол-во постановлений об аресте</label>
+            <input type="text" id="d-cnt" placeholder="Посмотрите в «Ограничения»">
+          </div>
+        </div>
+        <button class="btn-teal" id="btn-step1" onclick="checkStep1()">Проверить расследование ➜</button>
+        <div class="msg" id="msg-1"></div>
+
+        <!-- STEP 2: ACCOUNTING VERDICT -->
+        <div class="step2-wrap" id="step2-wrap">
+          <div style="font-weight:800; font-size:14.5px; color:#0f172a; margin-bottom:10px;">⚖️ Шаг 2 — Как правильно отразить арест 9 000 ₽ в бухучёте и отчётности (2027)?</div>
+
+          <div class="q-row">
+            <label>1. Если бы такой счёт был у компании (ООО «тчк баланса»), какой остаток должен стоять на счёте 51 на конец дня 18.12.2026?</label>
+            <select id="q2-1">
+              <option value="">— Выберите ответ —</option>
+              <option value="478">478 676,74 ₽ (сразу списать 9 000 ₽ проводкой Дт 76 Кт 51)</option>
+              <option value="487">487 676,74 ₽ (равен остатку в ВЫПИСКЕ! Арест — это заморозка, деньги ещё не списаны со счёта 51!)</option>
+            </select>
+          </div>
+
+          <div class="q-row">
+            <label>2. Нужно ли перевести замороженные 9 000 ₽ проводкой «Дт 55 Кт 51» на специальный счёт 55?</label>
+            <select id="q2-2">
+              <option value="">— Выберите ответ —</option>
+              <option value="yes">Да, при любом аресте или блокировке деньги переводят на счёт 55</option>
+              <option value="no">Нет! Деньги остаются на счёте 51; а если арест сохраняется на 31 декабря, ограничение раскрывается в обязательных Пояснениях к Балансу по ФСБУ 4/2023!</option>
+            </select>
+          </div>
+
+          <div class="q-row">
+            <label>3. Когда реально появится проводка списания по кредиту счёта 51 (Дт 76 Кт 51 — 9 000 ₽)?</label>
+            <select id="q2-3">
+              <option value="">— Выберите ответ —</option>
+              <option value="now">В день появления постановления во вкладке «Ограничения»</option>
+              <option value="incasso">Только в день фактического списания банком инкассового поручения ФССП по банковской выписке!</option>
+            </select>
+          </div>
+
+          <div class="q-row">
+            <label>4. По ст. 112 Закона № 229-ФЗ (в ред. 2026–2027 гг.), если пропустить 5-дневный срок добровольного погашения у приставов, какой исполнительский сбор взыщут?</label>
+            <select id="q2-4">
+              <option value="">— Выберите ответ —</option>
+              <option value="old">7%, но не менее 1 000 ₽ для ИП и 10 000 ₽ для ООО</option>
+              <option value="new">12% от суммы долга, но не менее 2 000 ₽ для ИП/физлиц и не менее 20 000 ₽ для ООО (в НУ не принимается!)</option>
+            </select>
+          </div>
+
+          <button class="btn-teal" onclick="checkStep2()">Завершить расследование и успокоить руководителя ✔</button>
+          <div class="msg" id="msg-2"></div>
+
+          <div class="victory" id="victory">
+            <div style="font-size:19px; font-weight:800; color:#6ee7b7;">🎉 Дело раскрыто! «Пропавшие» 9 000,00 ₽ найдены!</div>
+            <div style="font-size:13.3px; color:#d1fae5; margin-top:5px;">
+              Формула спокойствия бухгалтера: <strong>487 676,74 ₽ (выписка = счёт 51) − 9 000,00 ₽ (3 ареста в «Ограничениях») = 478 676,74 ₽ (доступно в Банк-клиенте)</strong>! Никаких ложных списаний со счёта 51 и никакого мифа про счёт 55!
+            </div>
+            <div style="margin-top:10px; font-size:12.5px; color:#a7f3d0;">Ваше секретное кодовое слово для Stepik:</div>
+            <div class="code-box">АРЕСТ-СЧЕТ-2027</div>
+            <div>
+              <button class="btn-teal" style="background:#10b981; color:#052e16;" onclick="copyCode()">📋 Скопировать кодовое слово</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function parseNum(v) {
+    if (!v) return NaN;
+    return parseFloat(String(v).replace(/\s+/g, '').replace(',', '.'));
+  }
+
+  function switchTab(name) {
+    ['stmt', 'ops', 'rest'].forEach(t => {
+      document.getElementById('tb-' + t).classList.toggle('active', t === name);
+      document.getElementById('pan-' + t).classList.toggle('active', t === name);
+    });
+  }
+
+  function showMsg(id, ok, html) {
+    const el = document.getElementById(id);
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.innerHTML = html;
+  }
+
+  function checkStep1() {
+    const stmt = parseNum(document.getElementById('d-stmt').value);
+    const diff = parseNum(document.getElementById('d-diff').value);
+    const cnt = parseNum(document.getElementById('d-cnt').value);
+
+    if (isNaN(stmt) || isNaN(diff) || isNaN(cnt)) {
+      return showMsg('msg-1', false, '❌ Заполните все 3 поля! Загляните во вкладку «Выписки» и во вкладку «Ограничения ●»!');
+    }
+    if (Math.abs(stmt - 487676.74) > 0.01) {
+      return showMsg('msg-1', false, '❌ Проверьте «Исходящий остаток» во вкладке «Выписки» — он равен <strong>487 676,74 ₽</strong>!');
+    }
+    if (Math.abs(diff - 9000) > 0.01) {
+      return showMsg('msg-1', false, '❌ Вычтите из выписки доступный остаток: 487 676,74 − 478 676,74 = <strong>9 000 ₽</strong> (и проверьте 3 ареста по 3 000 ₽ во вкладке «Ограничения ●»!)');
+    }
+    if (cnt !== 3) {
+      switchTab('rest');
+      return showMsg('msg-1', false, '❌ Посчитайте строки во вкладке «Ограничения ●» — там ровно <strong>3</strong> постановления о наложении ареста по 3 000 ₽!');
+    }
+
+    showMsg('msg-1', true, '✅ Точно! Пропавшие 9 000,00 ₽ никуда не исчезли — они заблокированы тремя постановлениями приставов по 3 000 ₽ во вкладке «Ограничения»! Теперь ответьте на 4 главных бухгалтерских вопроса ниже.');
+    document.getElementById('step2-wrap').classList.add('open');
+    document.getElementById('step2-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function checkStep2() {
+    const a1 = document.getElementById('q2-1').value;
+    const a2 = document.getElementById('q2-2').value;
+    const a3 = document.getElementById('q2-3').value;
+    const a4 = document.getElementById('q2-4').value;
+
+    if (!a1 || !a2 || !a3 || !a4) {
+      return showMsg('msg-2', false, '❌ Ответьте на все 4 вопроса по учёту арестов и взысканий!');
+    }
+    if (a1 !== '487') {
+      return showMsg('msg-2', false, '❌ Вопрос 1: на счёте 51 всегда должен стоять остаток, равный <strong>банковской выписке (487 676,74 ₽)</strong>! При аресте деньги лишь заморожены, списания ещё не было.');
+    }
+    if (a2 !== 'no') {
+      return showMsg('msg-2', false, '❌ Вопрос 2: переводить арестованные/заблокированные деньги со счёта 51 на счёт 55 — распространённый миф! Они остаются на 51-м, а ограничение на 31 декабря раскрывается в Пояснениях по ФСБУ 4/2023!');
+    }
+    if (a3 !== 'incasso') {
+      return showMsg('msg-2', false, '❌ Вопрос 3: проводка по кредиту счёта 51 (`Дт 76 Кт 51`) делается строго <strong>в день фактического списания инкассового поручения по выписке банка</strong>!');
+    }
+    if (a4 !== 'new') {
+      return showMsg('msg-2', false, '❌ Вопрос 4: с января 2026 года (и в 2027 году) по ст. 112 Закона № 229-ФЗ исполнительский сбор повышен с 7% до <strong>12%</strong>, а минимум вырос до <strong>2 000 ₽ для ИП/физлиц и 20 000 ₽ для ООО</strong>!');
+    }
+
+    showMsg('msg-2', true, '✅ Безупречно! Вы на 100% владеете учётом блокировок, арестов и взысканий в 2027 году!');
+    document.getElementById('victory').classList.add('show');
+    document.getElementById('victory').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('АРЕСТ-СЧЕТ-2027').then(() => {
+      alert('Кодовое слово АРЕСТ-СЧЕТ-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+</script>
+</body>
+</html>
