@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр 1С: Разнеси банковскую выписку Т-Банка (2027) | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --c1-top: #f7e68b;
+      --c1-side: #f6e27f;
+      --c1-yellow-btn: #ffdb29;
+      --tbank-yellow: #ffdd2d;
+      --ink: #1f2937;
+      --slate: #374151;
+      --muted: #6b7280;
+      --border: #cbd5e1;
+      --green: #16a34a;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #e5e7eb;
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.45;
+      padding: 10px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* TOP T-BANK PDF STATEMENT CARD */
+    .tbank-card {
+      background: #fff;
+      border: 1px solid #9ca3af;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .tbank-head {
+      background: #1f2937;
+      color: #fff;
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .t-shield {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 26px;
+      background: var(--tbank-yellow);
+      color: #111827;
+      font-weight: 900;
+      font-size: 15px;
+      border-radius: 4px 4px 12px 12px;
+      margin-right: 8px;
+    }
+
+    .tbank-body {
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+
+    .tb-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--slate);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .tb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+    }
+    .tb-table th {
+      text-align: left;
+      padding: 6px 7px;
+      border-bottom: 1.5px solid #111827;
+      font-size: 11.5px;
+      color: #111827;
+      background: #f9fafb;
+    }
+    .tb-table td {
+      padding: 7px 7px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+    .tb-row.done {
+      background: #f0fdf4;
+      opacity: 0.78;
+    }
+    .tb-num { text-align: right !important; white-space: nowrap; font-weight: 700; }
+    .tb-badge-done {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 3px;
+    }
+    .tb-badge-todo {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 3px;
+    }
+
+    /* 1C WINDOW */
+    .c1-window {
+      background: #fff;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .c1-titlebar {
+      background: var(--c1-top);
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2ce69;
+      font-size: 13px;
+    }
+    .c1-red {
+      color: #dc2626;
+      font-weight: 900;
+      font-size: 15px;
+      border-bottom: 2px solid #dc2626;
+      line-height: 1;
+      margin-right: 6px;
+    }
+
+    .c1-tabs {
+      background: #f3f4f6;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      padding: 4px 8px 0;
+      gap: 3px;
+    }
+    .c1-tab {
+      background: #e5e7eb;
+      border: 1px solid #cbd5e1;
+      border-bottom: none;
+      padding: 5px 12px;
+      font-size: 12.3px;
+      color: #374151;
+      border-radius: 3px 3px 0 0;
+      cursor: pointer;
+    }
+    .c1-tab.active {
+      background: #fff;
+      color: #111827;
+      font-weight: 700;
+      border-top: 2px solid #16a34a;
+      margin-bottom: -1px;
+      padding-bottom: 6px;
+    }
+
+    .c1-body {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      min-height: 410px;
+    }
+
+    .c1-sidebar {
+      background: var(--c1-side);
+      border-right: 1px solid #e0ca62;
+      padding: 6px 0;
+      font-size: 12.5px;
+    }
+    .c1-nav {
+      padding: 6px 12px;
+      color: #292524;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      user-select: none;
+    }
+    .c1-nav.active {
+      background: #fff;
+      font-weight: 700;
+      border-left: 3px solid #16a34a;
+    }
+
+    .c1-work {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* 1C LIST VIEW */
+    .c1-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .btn-1c {
+      background: linear-gradient(180deg, #ffffff 0%, #ededed 100%);
+      border: 1px solid #9ca3af;
+      border-radius: 3px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-1c:hover { background: #e5e7eb; }
+    .btn-1c.plus { border-color: #16a34a; color: #15803d; }
+    .btn-1c.minus { border-color: #dc2626; color: #b91c1c; }
+
+    .btn-1c-yellow {
+      background: linear-gradient(180deg, #ffe45e 0%, #f7cb15 100%);
+      border: 1px solid #b5940c;
+      border-radius: 3px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1c1917;
+      cursor: pointer;
+    }
+    .btn-1c-yellow:hover { filter: brightness(0.96); }
+
+    .c1-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+    .c1-table th, .c1-table td {
+      border: 1px solid #d1d5db;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .c1-table th { background: #f3f4f6; font-weight: 600; color: #374151; }
+
+    .c1-statusbar {
+      margin-top: auto;
+      background: #e5e7eb;
+      border: 1px solid #cbd5e1;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #1f2937;
+    }
+    .c1-statusbar strong { color: #111827; }
+
+    /* 1C DOCUMENT FORM (Screenshots 5 & 6) */
+    .doc-form { display: none; }
+    .doc-form.active { display: block; }
+
+    .df-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin: 12px 0;
+    }
+    .df-row {
+      display: grid;
+      grid-template-columns: 135px 1fr;
+      gap: 8px;
+      align-items: center;
+      font-size: 12.8px;
+    }
+    .df-row.full { grid-column: 1 / -1; }
+    .df-input, .df-select {
+      padding: 6px 8px;
+      border: 1px solid #9ca3af;
+      border-radius: 2px;
+      font-size: 13px;
+      width: 100%;
+      background: #fff;
+    }
+    .df-input:focus, .df-select:focus { outline: 2px solid #f59e0b; border-color: #d97706; }
+
+    .msg {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    /* VICTORY */
+    .victory {
+      display: none;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 2px solid #ffdd2d;
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 8px auto;
+      padding: 8px 24px;
+      background: rgba(255, 221, 45, 0.16);
+      border: 1.5px dashed #fde047;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fde047;
+    }
+
+    .footer {
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      padding: 7px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 820px) {
+      .c1-body { grid-template-columns: 1fr; }
+      .c1-sidebar { display: none; }
+      .df-grid { grid-template-columns: 1fr; }
+      .df-row { grid-template-columns: 1fr; gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ==================== 1. BANK STATEMENT (T-BANK PDF) ==================== -->
+  <div class="tbank-card">
+    <div class="tbank-head">
+      <div style="display:flex; align-items:center; font-weight:700; font-size:13.5px;">
+        <span class="t-shield">T</span>
+        <span>Выписка по счёту № 40702810400001234567 — ООО «тчк баланса» (ОСНО, НДС 22%)</span>
+      </div>
+      <span style="font-size:12px; color:#fde047; font-weight:700;" id="tb-progress">Разнесено в 1С: 0 из 4 строк</span>
+    </div>
+
+    <div class="tbank-body">
+      <div class="tb-meta">
+        <span>Период: <strong>14.01.2027 — 15.01.2027</strong> • Валюта: RUB</span>
+        <span>Входящий остаток: <strong>100 000,00 ₽</strong> &nbsp;|&nbsp; Исходящий остаток: <strong style="color:#15803d;">62 626,22 ₽</strong></span>
+      </div>
+
+      <table class="tb-table">
+        <thead>
+          <tr>
+            <th style="width:9%;">Дата</th>
+            <th style="width:17%;">Корреспондент</th>
+            <th style="width:46%;">Содержание операции (помните про «зеркало» Дебета и Кредита банка!)</th>
+            <th class="tb-num" style="width:14%;">Дебет (банка)</th>
+            <th class="tb-num" style="width:14%;">Кредит (банка)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="tb-row" id="tbr-1">
+            <td>14.01.2027<br><span class="tb-badge-todo" id="tbb-1">Не разнесено</span></td>
+            <td><strong>АО «ТБанк»</strong><br>№ 96308</td>
+            <td>Перевод средств по реестру эквайринга от 13.01.2027. <strong>Сумма комиссии 198 руб. 95 коп.</strong> (в т.ч. НДС 22%). Полная сумма продаж: 7 990,00 ₽.</td>
+            <td class="tb-num">—</td>
+            <td class="tb-num" style="color:#15803d;">7 791,05</td>
+          </tr>
+          <tr class="tb-row" id="tbr-2">
+            <td>14.01.2027<br><span class="tb-badge-todo" id="tbb-2">Не разнесено</span></td>
+            <td><strong>ИП Орлов А.В.</strong><br>№ 4 • 40802...</td>
+            <td>Доплата по счёту № 27 за поставку спецодежды для склада. <strong>Без НДС.</strong></td>
+            <td class="tb-num" style="color:#b91c1c;">41 380,00</td>
+            <td class="tb-num">—</td>
+          </tr>
+          <tr class="tb-row" id="tbr-3">
+            <td>15.01.2027<br><span class="tb-badge-todo" id="tbb-3">Не разнесено</span></td>
+            <td><strong>АО «ТБанк»</strong><br>№ 535847</td>
+            <td>Оплата в <strong>AUCHAN MARJINO MOSCOW RUS</strong>. Номер бизнес-карты: <code>220070******3039</code>. Держатель карты: <strong>Волков С.А.</strong> (хозтовары в офис, закроет АО-1!).</td>
+            <td class="tb-num" style="color:#b91c1c;">1 584,83</td>
+            <td class="tb-num">—</td>
+          </tr>
+          <tr class="tb-row" id="tbr-4">
+            <td>15.01.2027<br><span class="tb-badge-todo" id="tbb-4">Не разнесено</span></td>
+            <td><strong>АО «ТБанк»</strong><br>Ордер № 114</td>
+            <td><strong>Комиссия банка</strong> за ведение расчётного счёта (РКО) за январь 2027. <strong>Без НДС</strong> (пп. 3 п. 3 ст. 149 НК РФ).</td>
+            <td class="tb-num" style="color:#b91c1c;">2 200,00</td>
+            <td class="tb-num">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 1C:ACCOUNTING WINDOW ==================== -->
+  <div class="c1-window">
+    <div class="c1-titlebar">
+      <div><span class="c1-red">1С</span> ☰ <strong>тчк баланса (1С:Предприятие)</strong> — Банк и касса</div>
+      <div style="font-size:12px; color:#57534e;">Счёт учёта: <strong>51</strong> • Нажмите «+ Поступление» или «− Списание» для каждой строки выписки!</div>
+    </div>
+
+    <div class="c1-tabs">
+      <div class="c1-tab active" id="tab-list" onclick="showList()">Банковские выписки</div>
+      <div class="c1-tab" id="tab-doc" style="display:none;"></div>
+    </div>
+
+    <div class="c1-body">
+      <aside class="c1-sidebar">
+        <div class="c1-nav">☰ Главное</div>
+        <div class="c1-nav">📈 Руководителю</div>
+        <div class="c1-nav active">₽ Банк и касса</div>
+        <div class="c1-nav">🛍️ Продажи</div>
+        <div class="c1-nav">🛒 Покупки</div>
+        <div class="c1-nav">📦 Склад</div>
+        <div class="c1-nav">👤 Зарплата и кадры</div>
+        <div class="c1-nav">📊 Отчёты</div>
+      </aside>
+
+      <main class="c1-work">
+        <!-- VIEW A: LIST OF BANK STATEMENTS -->
+        <div id="view-list" style="display:flex; flex-direction:column; flex:1;">
+          <div class="c1-toolbar">
+            <button class="btn-1c plus" onclick="openDocForm('in')">＋ Поступление</button>
+            <button class="btn-1c minus" onclick="openDocForm('out')">－ Списание</button>
+            <span style="font-size:12px; color:#6b7280;">← Выберите нужную кнопку по колонкам Дебет / Кредит выписки Т-Банка выше!</span>
+          </div>
+
+          <table class="c1-table">
+            <thead>
+              <tr>
+                <th style="width:12%;">Дата</th>
+                <th style="width:15%; text-align:right;">Поступление</th>
+                <th style="width:15%; text-align:right;">Списание</th>
+                <th style="width:33%;">Вид операции / Проводка</th>
+                <th style="width:25%;">Контрагент / Лицо</th>
+              </tr>
+            </thead>
+            <tbody id="c1-tbody">
+              <tr id="empty-row"><td colspan="5" style="text-align:center; color:#9ca3af; padding:16px;">Выписка за 14–15.01.2027 ещё не разнесена. Нажмите «＋ Поступление» или «－ Списание»!</td></tr>
+            </tbody>
+          </table>
+
+          <div class="msg" id="list-msg"></div>
+
+          <div class="victory" id="victory">
+            <div style="font-size:18px; font-weight:800; color:#fde047;">🎉 Выписка Т-Банка разнесена в 1С копейка в копейку!</div>
+            <div style="font-size:13px; color:#e2e8f0; margin-top:4px;">
+              Остаток на счёте 51 (<strong>62 626,22 ₽</strong>) полностью совпал с исходящим остатком банка! Вы не перепутали «зеркало» Дебета/Кредита, верно провели эквайринг через 57.03, отправили покупку по бизнес-карте в Ашане на 71.01 (подотчёт!) и списали РКО на 91.02!
+            </div>
+            <div style="margin-top:8px; font-size:12px; color:#cbd5e1;">Ваше секретное кодовое слово для Stepik:</div>
+            <div class="code-box">ВЫПИСКА-1С-2027</div>
+            <div>
+              <button class="btn-1c-yellow" onclick="copyCode()">📋 Скопировать кодовое слово</button>
+            </div>
+          </div>
+
+          <!-- 1C BOTTOM TOTALS BAR (exact screenshot 2!) -->
+          <div class="c1-statusbar" style="margin-top:12px;">
+            <span>14–15.01.2027</span>
+            <span>Начало дня: <strong>100 000,00</strong></span>
+            <span>Поступило: <strong id="st-in" style="color:#15803d;">0,00</strong></span>
+            <span>Списано: <strong id="st-out" style="color:#b91c1c;">0,00</strong></span>
+            <span>Конец дня (сч. 51): <strong id="st-end">100 000,00</strong></span>
+          </div>
+        </div>
+
+        <!-- VIEW B: DOCUMENT CREATION FORM (Screenshots 5 & 6) -->
+        <div class="doc-form" id="view-doc">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div style="font-size:16px; font-weight:700;" id="df-heading">Поступление на расчётный счёт (создание)</div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-1c-yellow" onclick="postDocument()">Провести и закрыть</button>
+              <button class="btn-1c" onclick="showList()">Отмена</button>
+            </div>
+          </div>
+
+          <div class="df-grid">
+            <div class="df-row">
+              <label>Строка выписки:</label>
+              <select class="df-select" id="df-line" onchange="prefillLineHint()"></select>
+            </div>
+            <div class="df-row">
+              <label>Счёт учёта:</label>
+              <input type="text" class="df-input" value="51 (Расчётные счета)" disabled style="background:#f3f4f6;">
+            </div>
+
+            <div class="df-row full">
+              <label>Вид операции:</label>
+              <select class="df-select" id="df-op" onchange="onOpSelect()"></select>
+            </div>
+
+            <div class="df-row">
+              <label>Сумма (по выписке), ₽:</label>
+              <input type="text" class="df-input" id="df-sum" placeholder="0,00">
+            </div>
+
+            <div class="df-row" id="df-comm-row" style="display:none;">
+              <label>Комиссия банка, ₽:</label>
+              <input type="text" class="df-input" id="df-comm" placeholder="198,95">
+            </div>
+
+            <div class="df-row">
+              <label>Контрагент / Лицо:</label>
+              <select class="df-select" id="df-party">
+                <option value="">— Выберите —</option>
+                <option value="tbank">АО «ТБанк»</option>
+                <option value="orlov">ИП Орлов А.В.</option>
+                <option value="volkov">Волков С.А. (сотрудник, подотчётник)</option>
+                <option value="auchan">ООО «АШАН» (супермаркет)</option>
+              </select>
+            </div>
+
+            <div class="df-row">
+              <label>Ставка НДС:</label>
+              <select class="df-select" id="df-vat">
+                <option value="Без НДС">Без НДС</option>
+                <option value="22%">22%</option>
+                <option value="10%">10%</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="msg" id="doc-msg"></div>
+        </div>
+      </main>
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LINES = {
+    1: {
+      dir: 'in',
+      date: '14.01.2027',
+      label: 'Строка 1 (14.01 • Кредит 7 791,05 ₽ — Реестр эквайринга ТБанк)',
+      op: 'cards',
+      sum: 7791.05,
+      comm: 198.95,
+      party: 'tbank',
+      vat: '22%',
+      rowText: 'Поступление по картам • Дт 51 Кт 57.03 (7 791,05) + ком. 198,95',
+      partyText: 'АО «ТБанк» (эквайринг)'
+    },
+    2: {
+      dir: 'out',
+      date: '14.01.2027',
+      label: 'Строка 2 (14.01 • Дебет 41 380,00 ₽ — ИП Орлов А.В., без НДС)',
+      op: 'supplier',
+      sum: 41380.00,
+      comm: 0,
+      party: 'orlov',
+      vat: 'Без НДС',
+      rowText: 'Оплата поставщику • Дт 60.01 Кт 51 (Без НДС)',
+      partyText: 'ИП Орлов А.В.'
+    },
+    3: {
+      dir: 'out',
+      date: '15.01.2027',
+      label: 'Строка 3 (15.01 • Дебет 1 584,83 ₽ — Бизнес-карта в AUCHAN, Волков С.А.)',
+      op: 'podotchet',
+      sum: 1584.83,
+      comm: 0,
+      party: 'volkov',
+      vat: 'Без НДС',
+      rowText: 'Перечисление подотчётному лицу • Дт 71.01 Кт 51',
+      partyText: 'Волков С.А.'
+    },
+    4: {
+      dir: 'out',
+      date: '15.01.2027',
+      label: 'Строка 4 (15.01 • Дебет 2 200,00 ₽ — Комиссия банка за РКО, без НДС)',
+      op: 'commission',
+      sum: 2200.00,
+      comm: 0,
+      party: 'tbank',
+      vat: 'Без НДС',
+      rowText: 'Комиссия банка • Дт 91.02 Кт 51 (Без НДС)',
+      partyText: 'АО «ТБанк»'
+    }
+  };
+
+  const OPS_IN = [
+    ['', '— Выберите вид операции поступления —'],
+    ['buyer', 'Оплата от покупателя (62.01 / 62.02)'],
+    ['cards', 'Поступление по платёжным картам (эквайринг, счёт 57.03)'],
+    ['loan', 'Получение займа от контрагента (66 / 67)'],
+    ['pod_ret', 'Возврат от подотчётного лица (71.01)']
+  ];
+
+  const OPS_OUT = [
+    ['', '— Выберите вид операции списания —'],
+    ['supplier', 'Оплата поставщику (60.01 / 60.02)'],
+    ['podotchet', 'Перечисление подотчётному лицу (71.01)'],
+    ['commission', 'Комиссия банка (91.02)'],
+    ['tax', 'Уплата налога / ЕНП (68.90)'],
+    ['transfer', 'Перевод на другой счёт организации (51 / 53)']
+  ];
+
+  let currentDir = 'in';
+  let doneLines = {};
+  let sumIn = 0;
+  let sumOut = 0;
+
+  function parseNum(v) {
+    if (!v) return NaN;
+    return parseFloat(String(v).replace(/\s+/g, '').replace(',', '.'));
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function showList() {
+    document.getElementById('view-list').style.display = 'flex';
+    document.getElementById('view-doc').classList.remove('active');
+    document.getElementById('tab-list').classList.add('active');
+    document.getElementById('tab-doc').style.display = 'none';
+  }
+
+  function openDocForm(dir) {
+    currentDir = dir;
+    document.getElementById('view-list').style.display = 'none';
+    document.getElementById('view-doc').classList.add('active');
+    document.getElementById('tab-list').classList.remove('active');
+
+    const tabDoc = document.getElementById('tab-doc');
+    tabDoc.style.display = 'block';
+    tabDoc.className = 'c1-tab active';
+    tabDoc.innerText = dir === 'in'
+      ? 'Поступление на расчётный счёт (создание)'
+      : 'Списание с расчётного счёта (создание)';
+    document.getElementById('df-heading').innerText = tabDoc.innerText;
+
+    // Populate remaining lines
+    const selLine = document.getElementById('df-line');
+    selLine.innerHTML = '<option value="">— Выберите строку из выписки Т-Банка —</option>';
+    Object.keys(LINES).forEach(k => {
+      if (!doneLines[k]) {
+        selLine.innerHTML += `<option value="${k}">${LINES[k].label}</option>`;
+      }
+    });
+
+    // Populate operation types
+    const selOp = document.getElementById('df-op');
+    const list = dir === 'in' ? OPS_IN : OPS_OUT;
+    selOp.innerHTML = list.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
+
+    document.getElementById('df-sum').value = '';
+    document.getElementById('df-comm').value = '';
+    document.getElementById('df-party').value = '';
+    document.getElementById('df-vat').value = 'Без НДС';
+    document.getElementById('df-comm-row').style.display = 'none';
+    document.getElementById('doc-msg').className = 'msg';
+  }
+
+  function prefillLineHint() {
+    document.getElementById('doc-msg').className = 'msg';
+  }
+
+  function onOpSelect() {
+    const op = document.getElementById('df-op').value;
+    document.getElementById('df-comm-row').style.display = (op === 'cards') ? 'grid' : 'none';
+  }
+
+  function showDocErr(html) {
+    const m = document.getElementById('doc-msg');
+    m.className = 'msg err';
+    m.innerHTML = html;
+  }
+
+  function postDocument() {
+    const lineId = document.getElementById('df-line').value;
+    const op = document.getElementById('df-op').value;
+    const sum = parseNum(document.getElementById('df-sum').value);
+    const comm = parseNum(document.getElementById('df-comm').value);
+    const party = document.getElementById('df-party').value;
+    const vat = document.getElementById('df-vat').value;
+
+    if (!lineId) return showDocErr('❌ Сначала выберите, какую строку из выписки Т-Банка вы сейчас разносите!');
+    const L = LINES[lineId];
+
+    // Check Mirror Rule (Debit vs Credit of bank statement!)
+    if (L.dir !== currentDir) {
+      if (L.dir === 'in') {
+        return showDocErr('❌ Попались в «зазеркалье» выписки! В выписке банка эта сумма стоит в колонке <strong>КРЕДИТ</strong> — для ООО «тчк баланса» это приход денег на счёт 51! Нажмите «Отмена» и создайте <strong>«＋ Поступление»</strong>!');
+      } else {
+        return showDocErr('❌ Попались в «зазеркалье» выписки! В выписке банка эта сумма стоит в колонке <strong>ДЕБЕТ</strong> — значит, деньги УШЛИ со счёта 51! Нажмите «Отмена» и создайте <strong>«－ Списание»</strong>!');
+      }
+    }
+
+    if (!op) return showDocErr('❌ Выберите правильный «Вид операции» в документе 1С!');
+    if (op !== L.op) {
+      if (lineId === '1') return showDocErr('❌ Для зачисления по реестру эквайринга в 1С выбираем вид операции <strong>«Поступление по платёжным картам (эквайринг, счёт 57.03)»</strong>!');
+      if (lineId === '2') return showDocErr('❌ Это доплата поставщику по счёту № 27 — выберите вид операции <strong>«Оплата поставщику»</strong>!');
+      if (lineId === '3') return showDocErr('❌ Внимание, частая ловушка 1С! Покупка хозтоваров сотрудником в магазине AUCHAN по корпоративной бизнес-карте отражается как <strong>«Перечисление подотчётному лицу (71.01)»</strong> на держателя карты (а потом закроется АО-1 с чеком!), а НЕ как «Оплата поставщику Ашан»!');
+      if (lineId === '4') return showDocErr('❌ Банковский ордер за ведение счёта (РКО) проводится видом операции <strong>«Комиссия банка (91.02)»</strong>!');
+    }
+
+    if (isNaN(sum) || Math.abs(sum - L.sum) > 0.005) {
+      return showDocErr('❌ Проверьте сумму по выписке Т-Банка! Для этой строки сумма равна <strong>' + fmt(L.sum) + ' ₽</strong>!');
+    }
+
+    if (lineId === '1' && (isNaN(comm) || Math.abs(comm - L.comm) > 0.005)) {
+      return showDocErr('❌ Не забудьте указать комиссию банка-эквайера из содержания операции — <strong>198,95 ₽</strong> (чтобы закрылся счёт 57.03 на полные 7 990,00 ₽)!');
+    }
+
+    if (party !== L.party) {
+      if (lineId === '3') return showDocErr('❌ При списании по корпоративной карте в поле «Получатель / Лицо» указываем держателя карты — сотрудника <strong>Волкова С.А.</strong> (счёт 71.01), а не ООО «АШАН»!');
+      return showDocErr('❌ Проверьте контрагента по выписке: нужно выбрать <strong>' + L.partyText + '</strong>!');
+    }
+
+    if (vat !== L.vat) {
+      if (lineId === '1') return showDocErr('❌ С 01.01.2026 карточный эквайринг облагается <strong>НДС 22%</strong> — выберите ставку <strong>22%</strong> (а вычет примем по сводному УПД банка)!');
+      return showDocErr('❌ В содержании операции прямо указано <strong>Без НДС</strong> — выберите «Без НДС»!');
+    }
+
+    // Success! Post into 1C list
+    doneLines[lineId] = true;
+    if (L.dir === 'in') sumIn += L.sum; else sumOut += L.sum;
+
+    document.getElementById('tbr-' + lineId).classList.add('done');
+    const b = document.getElementById('tbb-' + lineId);
+    b.className = 'tb-badge-done';
+    b.innerText = '✅ В 1С';
+
+    const empty = document.getElementById('empty-row');
+    if (empty) empty.remove();
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>✅ ${L.date}</td>
+      <td style="text-align:right; color:#15803d; font-weight:700;">${L.dir==='in' ? fmt(L.sum) : ''}</td>
+      <td style="text-align:right; color:#b91c1c; font-weight:700;">${L.dir==='out' ? fmt(L.sum) : ''}</td>
+      <td>${L.rowText}</td>
+      <td>${L.partyText}</td>`;
+    document.getElementById('c1-tbody').appendChild(tr);
+
+    const endBal = 100000 + sumIn - sumOut;
+    document.getElementById('st-in').innerText = fmt(sumIn);
+    document.getElementById('st-out').innerText = fmt(sumOut);
+    document.getElementById('st-end').innerText = fmt(endBal);
+
+    const cnt = Object.keys(doneLines).length;
+    document.getElementById('tb-progress').innerText = `Разнесено в 1С: ${cnt} из 4 строк`;
+
+    showList();
+
+    const lm = document.getElementById('list-msg');
+    lm.className = 'msg ok';
+    lm.innerHTML = `✅ Строка № ${lineId} успешно проведена в 1С!`;
+
+    if (cnt === 4) {
+      document.getElementById('st-end').style.color = '#15803d';
+      lm.innerHTML = '✅ Все 4 строки выписки проведены! Конец дня на счёте 51 (<strong>62 626,22 ₽</strong>) совпал с выпиской Т-Банка до последней копейки!';
+      document.getElementById('victory').classList.add('show');
+      document.getElementById('victory').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('ВЫПИСКА-1С-2027').then(() => {
+      alert('Кодовое слово ВЫПИСКА-1С-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+</script>
+</body>
+</html>
