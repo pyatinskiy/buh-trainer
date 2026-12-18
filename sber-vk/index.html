@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Валютный контроль (181-И) в СберБизнесе | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --sber-teal: #0b7a6c;
+      --sber-teal-h: #086156;
+      --sber-mint: #109684;
+      --sber-bg: #eef3f2;
+      --ink: #111827;
+      --slate: #374151;
+      --muted: #6b7280;
+      --border: #dde4e3;
+      --white: #ffffff;
+      --green: #16a34a;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #e2e8f0;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--sber-bg);
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      display: grid;
+      grid-template-columns: 195px 1fr;
+      min-height: 760px;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR (SberBusiness style) */
+    .sidebar {
+      background: #f8fafa;
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sber-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      color: #16a34a;
+      padding: 4px 8px 16px;
+    }
+    .sber-logo span { color: var(--ink); font-weight: 600; }
+
+    .sb-item {
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: var(--slate);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+      user-select: none;
+    }
+    .sb-item.active {
+      background: #e4ecea;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .sb-foot {
+      border-top: 1px solid var(--border);
+      padding: 10px 8px 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* MAIN */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: #f8fafa;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .case-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .c-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--slate);
+      padding: 5px 11px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .c-pill.active { border-color: var(--sber-teal); background: #e6f4f1; color: var(--sber-teal); }
+    .c-pill.done { border-color: var(--green); background: var(--green-bg); color: #15803d; }
+
+    .bal-info {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .workspace {
+      padding: 18px 22px;
+      flex: 1;
+      position: relative;
+    }
+
+    .page-title {
+      font-size: 23px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    /* TOP CONTROLS BAR (exact screenshot 1 & 3) */
+    .ved-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .seg-tabs {
+      background: #fff;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      gap: 3px;
+      font-size: 12.5px;
+    }
+    .seg-tab { padding: 5px 11px; border-radius: 7px; color: var(--muted); font-weight: 600; }
+    .seg-tab.active { background: #e5eceb; color: var(--ink); font-weight: 700; }
+
+    /* DROPDOWN "НОВЫЙ ДОКУМЕНТ" (exact screenshot 1!) */
+    .dd-wrap { position: relative; display: inline-block; }
+
+    .btn-teal {
+      background: var(--sber-teal);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s;
+    }
+    .btn-teal:hover { background: var(--sber-teal-h); }
+    .btn-teal.pulse { box-shadow: 0 0 0 4px rgba(11, 122, 108, 0.22); }
+
+    .dd-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 340px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+      border: 1px solid var(--border);
+      padding: 8px 0;
+      z-index: 60;
+    }
+    .dd-menu.open { display: block; }
+
+    .dd-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 16px;
+      background: none;
+      border: none;
+      font-size: 13.5px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .dd-item:hover { background: #eef6f4; color: var(--sber-teal); font-weight: 600; }
+
+    /* TASK BRIEF */
+    .task-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      border-left: 5px solid var(--sber-mint);
+      font-size: 13.5px;
+    }
+    .task-card strong { color: #5eead4; }
+
+    /* TABLE CARD (exact screenshot 3!) */
+    .sub-strip {
+      display: flex;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .sub-strip span { padding-bottom: 7px; }
+    .sub-strip span.active { color: var(--ink); border-bottom: 2.5px solid var(--sber-teal); }
+
+    .list-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .vk-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    .vk-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f5f8f8;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .vk-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .vk-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--sber-teal);
+      white-space: nowrap;
+    }
+    .vk-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sber-mint); display: inline-block; }
+
+    /* FORM MODAL SCREEN (exact screenshot 2: white rounded cards on mint-grey bg!) */
+    .form-overlay {
+      display: none;
+    }
+    .form-overlay.active { display: block; }
+
+    .f-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .f-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .f-card-title { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+
+    .f-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--slate); }
+
+    select, input[type="text"] {
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--ink);
+      width: 100%;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--sber-teal); }
+
+    /* ATTACHMENTS PICKER */
+    .files-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .file-opt {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 9px 11px;
+      background: #f8fafa;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: all 0.15s;
+    }
+    .file-opt:hover { border-color: var(--sber-teal); }
+    .file-opt input { margin-top: 3px; accent-color: var(--sber-teal); width: 15px; height: 15px; }
+    .file-opt.checked { border-color: var(--sber-teal); background: #e6f4f1; }
+
+    .btn-cancel {
+      background: #fff;
+      color: var(--sber-teal);
+      border: 1.5px solid #b8d8d3;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-cancel:hover { background: #f0f9f7; }
+
+    .msg {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    /* VICTORY */
+    .victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 2px solid #34d399;
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 10px auto;
+      padding: 9px 26px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1.5px dashed #34d399;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #6ee7b7;
+    }
+
+    .footer {
+      background: #f8fafa;
+      border-top: 1px solid var(--border);
+      padding: 9px 20px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .f-grid, .files-grid { grid-template-columns: 1fr; }
+      .dd-menu { width: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="sber-logo">✔ СБЕР <span>Бизнес</span></div>
+      <div class="sb-item">💳 Бизнес-карты</div>
+      <div class="sb-item">👥 Зарплатный проект</div>
+      <div class="sb-item">₽ Эквайринг</div>
+      <div class="sb-item">🏦 Депозиты и НСО</div>
+      <div class="sb-item">📄 Документооборот</div>
+      <div class="sb-item active">🌐 ВЭД и расчёты</div>
+      <div class="sb-item">🛡️ Финмониторинг</div>
+    </div>
+    <div class="sb-foot">
+      <strong style="color:#111827;">ООО «тчк баланса»</strong><br>
+      ИНН 7721021031 • ОСНО<br>
+      Инструкция ЦБ № 181-И
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="case-pills">
+        <button class="c-pill active" id="cp-1" onclick="selectCase(1)">1. До 1 млн ₽ (Рубли нерезиденту)</button>
+        <button class="c-pill" id="cp-2" onclick="selectCase(2)">2. 1,85 млн ₽ (СВО + Договор и Акт)</button>
+        <button class="c-pill" id="cp-3" onclick="selectCase(3)">3. 4,2 млн ₽ (Импорт — УНК!)</button>
+      </div>
+      <div class="bal-info">4 850 000,00 ₽ • Счёт 40702...</div>
+    </div>
+
+    <div class="workspace">
+      <!-- ==================== VIEW 1: VED JOURNAL ==================== -->
+      <div id="view-journal">
+        <div class="page-title">Внешнеэкономическая деятельность</div>
+
+        <div class="ved-bar">
+          <div class="seg-tabs">
+            <span class="seg-tab">Мой ВЭД</span>
+            <span class="seg-tab">Международные расчёты</span>
+            <span class="seg-tab active">Валютный контроль</span>
+          </div>
+
+          <div class="dd-wrap">
+            <button class="btn-teal pulse" id="btn-new-doc" onclick="toggleDropdown()">Новый документ ▾</button>
+            <div class="dd-menu" id="dd-menu">
+              <button class="dd-item" onclick="pickMenu('svo')">Отправить сведения о валютной операции</button>
+              <button class="dd-item" onclick="pickMenu('spd')">Отправить справку о подтверждающих документах</button>
+              <button class="dd-item" onclick="pickMenu('unk')">Отправить контракт (кредитный договор)</button>
+              <button class="dd-item" onclick="pickMenu('other')">Перевести из другого банка контракт</button>
+              <button class="dd-item" onclick="pickMenu('other')">Внести изменения в раздел I ВБК</button>
+              <button class="dd-item" onclick="pickMenu('other')">Снять с учёта контракт (кредитный договор)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-card" id="task-card"></div>
+
+        <div class="msg" id="journal-msg" style="margin-top:0; margin-bottom:12px;"></div>
+
+        <div class="sub-strip">
+          <span class="active">СВО и Контракты (УНК)</span>
+          <span>СПД</span>
+          <span>Документы</span>
+          <span>Нарушения (0)</span>
+        </div>
+
+        <div class="list-card">
+          <table class="vk-table">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Дата</th>
+                <th>Документ / Контрагент-нерезидент</th>
+                <th>Код VO</th>
+                <th>Сумма</th>
+                <th>Статус</th>
+              </tr>
+            </thead>
+            <tbody id="vk-tbody">
+              <tr>
+                <td style="color:#9ca3af;">10</td>
+                <td style="color:#9ca3af;">11.12.2026</td>
+                <td style="color:#9ca3af;">СВО (пример) • Контракт № 17 от 12.10.2026</td>
+                <td style="color:#9ca3af;">{VO20200}</td>
+                <td style="color:#9ca3af;">67 200,00 RUB</td>
+                <td><span class="vk-status"><span class="vk-dot"></span> Принят ВК</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- VICTORY -->
+        <div class="victory" id="victory">
+          <div style="font-size:19px; font-weight:800; color:#6ee7b7;">🎉 Валютный контроль 181-И пройден без единого нарушения!</div>
+          <div style="font-size:13.5px; color:#d1fae5; margin-top:6px;">
+            Вы уверенно прошли все три порога Инструкции № 181-И: льготный СВО до 1 млн ₽ без лишних бумаг, СВО от 1 до 3 млн ₽ с подписанным договором и актом, а также постановку импортного контракта от 3 млн ₽ на учёт (УНК)!
+          </div>
+          <div style="margin-top:10px; font-size:12.5px; color:#a7f3d0;">Ваше секретное кодовое слово для Stepik:</div>
+          <div class="code-box">ВК-СБЕР-2027</div>
+          <div>
+            <button class="btn-teal" style="background:#10b981; color:#052e16;" onclick="copyCode()">📋 Скопировать кодовое слово</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 2: DOCUMENT FORM (exact screenshot 2!) ==================== -->
+      <div class="form-overlay" id="view-form">
+        <div class="f-card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:19px; font-weight:800;" id="form-main-title">Сведения о валютной операции</div>
+          <button class="btn-cancel" onclick="closeForm()" style="padding:5px 12px;">✕ Закрыть</button>
+        </div>
+
+        <div class="f-card">
+          <div class="f-card-head"><span class="f-card-title">1. Валютная операция (документ в банке)</span></div>
+          <div style="font-size:13px; color:#374151; background:#f5f8f8; padding:10px 12px; border-radius:8px; border:1px solid #dde4e3;" id="form-op-summary"></div>
+        </div>
+
+        <div class="f-card">
+          <div class="f-card-head"><span class="f-card-title">2. Строка 1 — Код вида операции (Инструкция № 181-И)</span></div>
+          <div class="f-grid">
+            <div class="field full">
+              <label>Код вида валютной операции {VO}</label>
+              <select id="f-vo">
+                <option value="">— Выберите код {VO} по 181-И —</option>
+                <option value="11100">{VO11100} — Аванс (предоплата) нерезиденту за импорт товаров</option>
+                <option value="11200">{VO11200} — Оплата нерезиденту за уже ввезённые товары (постоплата)</option>
+                <option value="20100">{VO20100} — Аванс (предоплата) нерезиденту за услуги / работы</option>
+                <option value="20200">{VO20200} — Оплата нерезиденту за уже оказанные услуги / работы (по акту)</option>
+                <option value="70060">{VO70060} — Выплата зарплаты сотруднику-нерезиденту</option>
+              </select>
+            </div>
+            <div class="field full" id="extra-q-wrap" style="display:none;">
+              <label id="extra-q-label"></label>
+              <select id="f-extra"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="f-card">
+          <div class="f-card-head"><span class="f-card-title">3. Вложения (подтверждающие документы для валютного контроля)</span></div>
+          <div style="font-size:12.3px; color:#6b7280; margin-bottom:6px;">Отметьте галочками те файлы, которые нужно прикрепить к этому документу по правилам Инструкции ЦБ РФ № 181-И:</div>
+          <div class="files-grid" id="files-grid"></div>
+        </div>
+
+        <div class="f-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:12.5px; color:#6b7280;">Проверьте код {VO} и вложения перед отправкой в ВК!</span>
+          <div style="display:flex; gap:10px;">
+            <button class="btn-cancel" onclick="closeForm()">Отмена</button>
+            <button class="btn-teal" onclick="submitForm()">Создать и отправить в ВК</button>
+          </div>
+        </div>
+
+        <div class="msg" id="form-msg"></div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CASES = {
+    1: {
+      brief: '<strong>Кейс 1 (порог ДО 1 млн ₽):</strong> ООО «тчк баланса» оплачивает <strong>73 800,00 RUB</strong> в российских рублях подрядчику-нерезиденту (ИП из Беларуси, счёт 40820...) за дизайн упаковки <strong>по факту уже подписанного акта</strong>. Нажмите <strong>«Новый документ ▾»</strong>, выберите правильный документ для валютного контроля, код <code>{VO}</code> и проверьте, нужны ли вложения при сумме до 1 млн ₽!',
+      expectMenu: 'svo',
+      formTitle: 'Сведения о валютной операции (СВО)',
+      summary: 'Платёж № 11 • Получатель: Нерезидент (Беларусь) • Сумма: <strong>73 800,00 RUB</strong> (менее 1 млн ₽!) • Оплата услуг дизайна <strong>после подписания акта</strong>.',
+      expectVo: '20200',
+      extraQ: null,
+      files: [
+        { id: 'none', name: '📄 Документы НЕ прикладывать (льгота 181-И до 1 млн ₽ — достаточно СВО с кодом VO!)' },
+        { id: 'draft', name: '📝 Черновик_договора_без_подписи.docx' },
+        { id: 'unk_req', name: '🏛️ Заявление о постановке контракта на УНК' },
+        { id: 'gtd', name: '📦 Таможенная декларация на товары (ДТ)' }
+      ],
+      expectFiles: ['none'],
+      rowDesc: 'СВО • Нерезидент (Беларусь), услуги дизайна (льгота до 1 млн ₽)',
+      rowSum: '73 800,00 RUB'
+    },
+    2: {
+      brief: '<strong>Кейс 2 (от 1 млн до 3 млн ₽):</strong> ООО «тчк баланса» оплачивает <strong>1 850 000,00 RUB</strong> IT-подрядчику-нерезиденту (Казахстан) за разработку корпоративного портала <strong>после подписания акта выполненных работ</strong>. УНК ещё не нужен (< 3 млн ₽), но <strong>подтверждающие документы обязательны!</strong> Нажмите <strong>«Новый документ ▾»</strong>, выберите верный пункт, код <code>{VO}</code> и прикрепите правильные файлы!',
+      expectMenu: 'svo',
+      formTitle: 'Сведения о валютной операции (СВО)',
+      summary: 'Платёж № 12 • Получатель: TOO «DigitalKZ» (нерезидент, Казахстан) • Сумма: <strong>1 850 000,00 RUB</strong> (от 1 до 3 млн ₽!) • Оплата IT-услуг <strong>по факту подписанного акта</strong>.',
+      expectVo: '20200',
+      extraQ: null,
+      files: [
+        { id: 'dog_sign', name: '✅ Договор_№15_подписанный_с_печатями.pdf' },
+        { id: 'akt_sign', name: '✅ Акт_выполненных_работ_подписанный.pdf' },
+        { id: 'dog_draft', name: '⚠️ Договор_черновик_без_подписи.docx' },
+        { id: 'none', name: '🚫 Не прикладывать документы (льгота до 1 млн ₽)' }
+      ],
+      expectFiles: ['dog_sign', 'akt_sign'],
+      rowDesc: 'СВО • TOO «DigitalKZ» (услуги IT + договор и акт)',
+      rowSum: '1 850 000,00 RUB'
+    },
+    3: {
+      brief: '<strong>Кейс 3 (свыше 3 млн ₽ — ИМПОРТ!):</strong> ООО «тчк баланса» заключило внешнеторговый контракт с заводом в Китае на поставку строительного оборудования на сумму <strong>4 200 000 ₽ в эквиваленте (юани CNY)</strong> на условиях <strong>100% предоплаты (аванса)</strong>. Сумма импорта ≥ 3 млн ₽! Нажмите <strong>«Новый документ ▾»</strong>, выберите правильное действие для постановки на <strong>УНК</strong>, укажите код будущего аванса и прикрепите верный пакет документов!',
+      expectMenu: 'unk',
+      formTitle: 'Постановка контракта на учёт (присвоение УНК)',
+      summary: 'Внешнеторговый контракт № CN-2027/04 • Поставщик: «Shenzhen Tools Ltd» (Китай) • Импорт оборудования: <strong>4 200 000 ₽ (экв. CNY)</strong> • Предоплата 100%.',
+      expectVo: '11100',
+      extraQ: {
+        label: 'Контрольный вопрос по 181-И: с какого порога ставится на учёт (УНК) ЭКСПОРТНЫЙ контракт, и какой документ подают в банк при закрытии поставки без таможенной декларации (например, из ЕАЭС)?',
+        opts: [
+          ['', '— Выберите верный ответ —'],
+          ['ok', 'Экспорт на УНК — от 10 млн ₽ (импорт — от 3 млн ₽); закрытие без ДТ оформляется через СПД (Справку о подтверждающих документах) в течение 15 рабочих дней!'],
+          ['no1', 'Экспорт на УНК — от 1 млн ₽; вместо СПД отправляют ПКО'],
+          ['no2', 'Для расчётов в юанях УНК и СПД полностью отменены']
+        ],
+        correct: 'ok'
+      },
+      files: [
+        { id: 'contract', name: '✅ Контракт_CN-2027_подписанный_с_переводом.pdf' },
+        { id: 'invoice', name: '✅ Инвойс_на_предоплату_№401.pdf' },
+        { id: 'none', name: '🚫 Документы не нужны (меньше 1 млн ₽)' },
+        { id: 'pko', name: '⚠️ Приходный кассовый ордер КО-1.pdf' }
+      ],
+      expectFiles: ['contract', 'invoice'],
+      rowDesc: 'УНК присвоен • Контракт № CN-2027/04 («Shenzhen Tools Ltd», импорт)',
+      rowSum: '4 200 000,00 ₽ (CNY)'
+    }
+  };
+
+  let activeCase = 1;
+  let solved = { 1: false, 2: false, 3: false };
+  let docNum = 11;
+
+  function showMsg(id, ok, html) {
+    const el = document.getElementById(id);
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.innerHTML = html;
+  }
+
+  function toggleDropdown() {
+    document.getElementById('dd-menu').classList.toggle('open');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.dd-wrap')) {
+      document.getElementById('dd-menu').classList.remove('open');
+    }
+  });
+
+  function selectCase(n) {
+    activeCase = n;
+    [1, 2, 3].forEach(i => document.getElementById('cp-' + i).classList.toggle('active', i === n));
+    document.getElementById('task-card').innerHTML = CASES[n].brief;
+    document.getElementById('journal-msg').className = 'msg';
+    closeForm();
+  }
+
+  function pickMenu(type) {
+    document.getElementById('dd-menu').classList.remove('open');
+    const c = CASES[activeCase];
+    if (type !== c.expectMenu) {
+      if (c.expectMenu === 'svo') {
+        return showMsg('journal-msg', false, '❌ Для разовой оплаты без постановки на УНК (сумма меньше 3 млн ₽!) в меню «Новый документ» нужно выбрать <strong>«Отправить сведения о валютной операции» (СВО)</strong>!');
+      } else {
+        return showMsg('journal-msg', false, '❌ Сумма импортного контракта 4 200 000 ₽ превышает порог <strong>3 млн ₽</strong> по Инструкции № 181-И! Сначала контракт нужно поставить на учёт (получить УНК) — выберите в меню <strong>«Отправить контракт (кредитный договор)»</strong>!');
+      }
+    }
+
+    // Open Form Screen (exact screenshot 2!)
+    document.getElementById('journal-msg').className = 'msg';
+    document.getElementById('view-journal').style.display = 'none';
+    document.getElementById('view-form').classList.add('active');
+    document.getElementById('form-main-title').innerText = c.formTitle;
+    document.getElementById('form-op-summary').innerHTML = c.summary;
+    document.getElementById('f-vo').value = '';
+    document.getElementById('form-msg').className = 'msg';
+
+    const exWrap = document.getElementById('extra-q-wrap');
+    if (c.extraQ) {
+      exWrap.style.display = 'flex';
+      document.getElementById('extra-q-label').innerText = c.extraQ.label;
+      document.getElementById('f-extra').innerHTML = c.extraQ.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
+    } else {
+      exWrap.style.display = 'none';
+    }
+
+    const fGrid = document.getElementById('files-grid');
+    fGrid.innerHTML = '';
+    c.files.forEach(f => {
+      const lbl = document.createElement('label');
+      lbl.className = 'file-opt';
+      lbl.innerHTML = `<input type="checkbox" value="${f.id}" onchange="this.parentElement.classList.toggle('checked', this.checked)"><span>${f.name}</span>`;
+      fGrid.appendChild(lbl);
+    });
+  }
+
+  function closeForm() {
+    document.getElementById('view-form').classList.remove('active');
+    document.getElementById('view-journal').style.display = 'block';
+  }
+
+  function submitForm() {
+    const c = CASES[activeCase];
+    const vo = document.getElementById('f-vo').value;
+    const checked = Array.from(document.querySelectorAll('#files-grid input:checked')).map(i => i.value);
+
+    if (!vo) return showMsg('form-msg', false, '❌ Выберите код вида валютной операции <code>{VO}</code>!');
+    if (vo !== c.expectVo) {
+      if (c.expectVo === '20200') {
+        return showMsg('form-msg', false, '❌ Оплата за <strong>уже оказанные услуги</strong> (после подписания акта!) всегда имеет код <strong>{VO20200}</strong> (а 20100 — это предоплата/аванс за услуги, 11100 — аванс за товары)!');
+      } else {
+        return showMsg('form-msg', false, '❌ Для <strong>предоплаты (аванса) за ввозимые товары (импорт)</strong> в Инструкции № 181-И используется код <strong>{VO11100}</strong>!');
+      }
+    }
+
+    if (c.extraQ) {
+      const ex = document.getElementById('f-extra').value;
+      if (!ex) return showMsg('form-msg', false, '❌ Ответьте на контрольный вопрос по порогу экспорта и СПД!');
+      if (ex !== c.extraQ.correct) {
+        return showMsg('form-msg', false, '❌ По Инструкции № 181-И экспортный контракт ставится на УНК от <strong>10 млн ₽</strong> (импорт — от 3 млн ₽), а закрытие поставки без ДТ (например, ЕАЭС или услуги) оформляется через <strong>СПД</strong> в течение 15 рабочих дней!');
+      }
+    }
+
+    const expSorted = [...c.expectFiles].sort().join(',');
+    const gotSorted = [...checked].sort().join(',');
+    if (expSorted !== gotSorted) {
+      if (activeCase === 1) {
+        return showMsg('form-msg', false, '❌ Помните льготу Инструкции № 181-И! При разовом платеже <strong>до 1 000 000 ₽</strong> (здесь всего 73 800 ₽) достаточно отправить СВО с кодом <code>{VO20200}</code> — выберите <strong>«Документы НЕ прикладывать (льгота до 1 млн ₽)»</strong>!');
+      }
+      if (activeCase === 2) {
+        return showMsg('form-msg', false, '❌ При сумме 1 850 000 ₽ (свыше 1 млн ₽!) обязательно прикрепить <strong>оба подписанных документа</strong>: <code>Договор_№15_подписанный_с_печатями.pdf</code> и <code>Акт_выполненных_работ_подписанный.pdf</code> (черновик без подписи прикладывать нельзя!)!');
+      }
+      return showMsg('form-msg', false, '❌ Для постановки импортного контракта на УНК обязательно прикрепите <strong>Подписанный контракт с переводом</strong> и <strong>Инвойс на предоплату</strong> (лишние файлы вроде ПКО снимите)!');
+    }
+
+    // Success!
+    closeForm();
+    if (!solved[activeCase]) {
+      solved[activeCase] = true;
+      const p = document.getElementById('cp-' + activeCase);
+      p.classList.add('done');
+      p.innerText = '✅ ' + p.innerText.replace(/^✅\s*/, '');
+
+      const tr = document.createElement('tr');
+      tr.style.background = '#f0fdf4';
+      tr.innerHTML = `
+        <td><strong>${docNum++}</strong></td>
+        <td>18.12.2026</td>
+        <td><strong>${c.rowDesc}</strong></td>
+        <td><strong>{VO${c.expectVo}}</strong></td>
+        <td><strong>${c.rowSum}</strong></td>
+        <td><span class="vk-status"><span class="vk-dot"></span> Принят ВК</span></td>`;
+      document.getElementById('vk-tbody').prepend(tr);
+    }
+
+    if (solved[1] && solved[2] && solved[3]) {
+      showMsg('journal-msg', true, '✅ Все 3 операции успешно прошли валютный контроль СберБизнеса со статусом «Принят ВК»!');
+      const v = document.getElementById('victory');
+      v.classList.add('show');
+      v.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      const next = !solved[1] ? 1 : (!solved[2] ? 2 : 3);
+      showMsg('journal-msg', true, `✅ Документ по Кейсу ${activeCase} получил статус «● Принят ВК»! Переходим к Кейсу ${next}...`);
+      setTimeout(() => selectCase(next), 1300);
+    }
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('ВК-СБЕР-2027').then(() => {
+      alert('Кодовое слово ВК-СБЕР-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+
+  selectCase(1);
+</script>
+</body>
+</html>
