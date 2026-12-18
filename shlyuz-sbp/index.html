@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Платёжный шлюз — СБП, Эквайринг и частичный возврат (2027) | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --alfa-red: #ef3124;
+      --alfa-red-dark: #cc2217;
+      --sidebar: #1b1d22;
+      --ink: #111827;
+      --slate: #374151;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --bg: #eef1f5;
+      --white: #ffffff;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red-bg: #fee2e2;
+      --amber-bg: #ffedd5;
+      --amber-ink: #c2410c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 12px 32px rgba(17, 24, 39, 0.12);
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      min-height: 760px;
+      overflow: hidden;
+    }
+
+    /* DARK LEFT SIDEBAR */
+    .sidebar {
+      background: var(--sidebar);
+      color: #9ca3af;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand-a {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--alfa-red);
+      text-align: center;
+      letter-spacing: -0.05em;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 12px;
+      line-height: 1;
+    }
+    .brand-a span {
+      display: block;
+      font-size: 10px;
+      color: #cbd5e1;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
+
+    .sb-cat {
+      font-size: 10.5px;
+      color: #6b7280;
+      text-transform: uppercase;
+      padding: 8px 10px 4px;
+      font-weight: 700;
+    }
+
+    .sb-item {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      cursor: pointer;
+      color: #d1d5db;
+      margin-bottom: 2px;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+    .sb-item:hover:not(:disabled) { background: rgba(255,255,255,0.07); }
+    .sb-item.active { background: #111317; color: #fff; font-weight: 700; border-left: 3px solid var(--alfa-red); }
+    .sb-item:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .sb-new {
+      background: var(--alfa-red);
+      color: #fff;
+      font-size: 9.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .sb-foot {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 10px;
+      font-size: 11.5px;
+      color: #9ca3af;
+      padding-left: 6px;
+    }
+
+    /* MAIN */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #fff;
+    }
+
+    .topbar {
+      padding: 11px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-red-pill {
+      background: var(--alfa-red);
+      color: #fff;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .env-badge {
+      background: var(--green-bg);
+      color: #15803d;
+      padding: 4px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-chip {
+      padding: 5px 11px;
+      border-radius: 16px;
+      border: 1.5px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .step-chip.active { border-color: var(--alfa-red); background: #fef2f2; color: var(--alfa-red); }
+    .step-chip.done { border-color: var(--green); background: var(--green-bg); color: #15803d; }
+    .step-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .workspace {
+      padding: 18px 22px;
+      flex: 1;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .brief {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--alfa-red);
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: var(--slate);
+    }
+
+    /* FILTERS BAR */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-pill {
+      padding: 5px 12px;
+      border-radius: 18px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .f-pill.active { background: #111827; color: #fff; border-color: #111827; }
+
+    /* TRANSACTIONS TABLE (mirror of screenshot 1) */
+    .tx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    .tx-table th {
+      text-align: left;
+      padding: 8px 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .tx-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: middle;
+    }
+    .tx-row:hover { background: #f9fafb; }
+    .tx-row.clickable { cursor: pointer; }
+
+    .st-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-ok { background: var(--green-bg); color: #15803d; }
+    .st-err { background: var(--red-bg); color: #b91c1c; }
+    .st-ref { background: var(--amber-bg); color: var(--amber-ink); }
+
+    .order-link {
+      color: #2563eb;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .order-link:hover { text-decoration: underline; }
+
+    .pay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #f3f4f6;
+      color: #1f2937;
+    }
+
+    /* STEP 1 RECONCILIATION FORM */
+    .recon-box {
+      margin-top: 16px;
+      background: #f9fafb;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .recon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 10px 0 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--slate); }
+    input[type="text"], select {
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13.5px;
+      width: 100%;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--alfa-red); }
+
+    /* SCREEN 2: TRANSACTION DETAILS & ACTIVITY (mirror of screenshots 2 & 3) */
+    .tx-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tx-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .btn-back-sq {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .btn-refund {
+      background: #fff;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-refund:hover { border-color: var(--alfa-red); color: var(--alfa-red); background: #fef2f2; }
+    .btn-refund.pulse {
+      border-color: var(--alfa-red);
+      color: var(--alfa-red);
+      background: #fff5f5;
+      box-shadow: 0 0 0 3px rgba(239, 49, 36, 0.14);
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sub-tab {
+      background: none;
+      border: none;
+      padding: 8px 2px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+    }
+    .sub-tab.active { color: var(--ink); border-bottom-color: var(--alfa-red); }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 15.5px; font-weight: 800; }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 12.8px;
+    }
+    .kv-row span:first-child { color: var(--muted); }
+    .kv-row strong { color: var(--ink); font-weight: 600; word-break: break-all; }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .meta-table th, .meta-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #f3f4f6;
+      text-align: left;
+    }
+    .meta-table th { color: var(--muted); font-weight: 700; }
+    .meta-table td:first-child { font-family: monospace; color: var(--slate); font-weight: 600; }
+
+    /* ACTIVITY TIMELINE */
+    .act-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .act-top {
+      display: grid;
+      grid-template-columns: 1.2fr 0.7fr 0.9fr 1fr;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .act-sub {
+      font-size: 12.2px;
+      color: var(--muted);
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 4px;
+    }
+
+    /* REFUND MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+
+    /* STEP 3 CHECKLIST */
+    .q-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--alfa-red);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+      background: #fafafa;
+    }
+    .q-item label {
+      display: block;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    /* BUTTONS & FEEDBACK */
+    .btn {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-red { background: var(--alfa-red); color: #fff; }
+    .btn-red:hover { background: var(--alfa-red-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: var(--slate); }
+
+    .msg {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--alfa-red); color: #991b1b; }
+
+    .victory {
+      display: none;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #181a1f 0%, #2b1417 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      border: 2px solid #22c55e;
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 10px auto;
+      padding: 10px 26px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1.5px dashed #4ade80;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #4ade80;
+    }
+
+    .footer {
+      background: #f9fafb;
+      border-top: 1px solid var(--border);
+      padding: 9px 20px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 840px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .recon-grid, .detail-grid, .kpi-strip { grid-template-columns: 1fr; }
+      .act-top { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-a">А<span>PAY • ШЛЮЗ</span></div>
+      <div class="sb-cat">Обзор</div>
+      <button class="sb-item" disabled><span>📊 Аналитика</span></button>
+      <button class="sb-item active" id="sb-1" onclick="goStep(1)"><span>💳 Транзакции</span></button>
+      <button class="sb-item" id="sb-2" onclick="goStep(2)" disabled><span>🔍 Детали / Возврат</span></button>
+      <button class="sb-item" id="sb-3" onclick="goStep(3)" disabled><span>📒 Сверка КУДиР</span></button>
+      <div class="sb-cat">Инструменты оплаты</div>
+      <button class="sb-item" disabled><span>📄 Счета на оплату</span></button>
+      <button class="sb-item" disabled><span>📱 СБП QR на оплату</span></button>
+      <div class="sb-cat">Администрирование</div>
+      <button class="sb-item" disabled><span>API</span><span class="sb-new">Новое</span></button>
+    </div>
+    <div class="sb-foot">
+      <div style="color:#fff; font-weight:700;">«ООО тчк баланса — Розница»</div>
+      <div>УСН «Доходы» 6%</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="top-left">
+        <button class="btn-red-pill">+ Создать</button>
+        <span class="env-badge">Продуктивная среда</span>
+      </div>
+      <div class="step-nav">
+        <button class="step-chip active" id="sc-1" onclick="goStep(1)">1. Журнал транзакций</button>
+        <button class="step-chip" id="sc-2" onclick="goStep(2)" disabled>2. Частичный возврат СБП</button>
+        <button class="step-chip" id="sc-3" onclick="goStep(3)" disabled>3. Сверка с банком и УСН</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+
+      <!-- ==================== STEP 1: TRANSACTIONS TABLE ==================== -->
+      <div class="screen active" id="scr-1">
+        <div class="brief">
+          <strong>Шаг 1 из 3 — Ревизия дня (17.12.2026):</strong> Директор «ООО тчк баланса — Розница» сложил все 7 строк из таблицы платёжного шлюза (73 500 ₽) и спрашивает: <em>«Почему выручка меньше?!»</em>. Отфильтруйте <strong>отклонённые</strong> операции (коды <code>-2007</code> и <code>-2014</code>) и посчитайте отдельно реальную выручку за день по <strong>СБП</strong>, по <strong>Картам МИР</strong> и сумму <strong>отклонённых</strong> операций!
+        </div>
+
+        <div class="filter-bar">
+          <h2 style="font-size:21px; font-weight:800;">Транзакции</h2>
+          <div class="filter-pills">
+            <button class="f-pill active" onclick="filterTx('all', this)">Все (7)</button>
+            <button class="f-pill" onclick="filterTx('ok', this)">✓ Завершён (5)</button>
+            <button class="f-pill" onclick="filterTx('err', this)">✕ Отклонён (2)</button>
+          </div>
+        </div>
+
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Сумма</th>
+              <th>Статус</th>
+              <th>Код ответа</th>
+              <th>Номер заказа</th>
+              <th>Платёжное средство</th>
+              <th>Дата создания</th>
+              <th>Описание заказа</th>
+            </tr>
+          </thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+
+        <div class="recon-box">
+          <div style="font-weight:800; font-size:14px;">🧮 Сводка бухгалтера за 17.12.2026 (до оформления возврата):</div>
+          <div class="recon-grid">
+            <div class="field">
+              <label>Успешные оплаты по СБП, ₽</label>
+              <input type="text" id="r-sbp" placeholder="Сумма «Завершён» по СБП">
+            </div>
+            <div class="field">
+              <label>Успешные оплаты по Картам МИР, ₽</label>
+              <input type="text" id="r-card" placeholder="Сумма «Завершён» по картам">
+            </div>
+            <div class="field">
+              <label>Отклонённые операции (НЕ выручка!), ₽</label>
+              <input type="text" id="r-rej" placeholder="Сумма «Отклонён»">
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="btn btn-red" onclick="checkStep1()">Проверить сводку и перейти к возврату ➜</button>
+          </div>
+          <div class="msg" id="msg-1"></div>
+        </div>
+      </div>
+
+      <!-- ==================== STEP 2: TRANSACTION DETAIL & REFUND ==================== -->
+      <div class="screen" id="scr-2">
+        <div class="brief">
+          <strong>Шаг 2 из 3 — Частичный возврат по СБП:</strong> Клиент по заказу <strong>lk-24768-104</strong> (оплатил <strong>10 000,00 ₽</strong> через СБП) вернул часть плитки на сумму <strong>4 000,00 ₽</strong> и просит отдать ему деньги <em>наличными из кассы</em>! Оформите правильный возврат через кнопку <strong>«↩ Возврат»</strong> в правом верхнем углу карточки и проверьте обновление вкладок <strong>«Детали»</strong> и <strong>«Активность»</strong>!
+        </div>
+
+        <div class="tx-head-row">
+          <div class="tx-title">
+            <button class="btn-back-sq" onclick="goStep(1)" title="Назад к списку">‹</button>
+            <span>Транзакция</span>
+          </div>
+          <button class="btn-refund pulse" id="btn-open-refund" onclick="openRefundModal()">↩ Возврат</button>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="st-det" onclick="switchSubTab('det')">Детали</button>
+          <button class="sub-tab" id="st-act" onclick="switchSubTab('act')">Активность <span id="act-cnt">(1)</span></button>
+        </div>
+
+        <!-- SUBTAB: DETAILS -->
+        <div id="sub-det">
+          <div class="detail-grid">
+            <div class="card-box">
+              <div class="kpi-strip">
+                <div>
+                  <div class="kpi-lbl">Дата создания</div>
+                  <div class="kpi-val">17.12.2026, 17:29</div>
+                </div>
+                <div>
+                  <div class="kpi-lbl">Статус</div>
+                  <div id="det-status"><span class="st-pill st-ok">✓ Завершён</span></div>
+                </div>
+                <div>
+                  <div class="kpi-lbl">Итоговая сумма списания</div>
+                  <div class="kpi-val" id="det-final-sum">10 000,00 RUB</div>
+                </div>
+              </div>
+
+              <div style="font-weight:800; font-size:15px; margin-bottom:8px;">Платёжные данные</div>
+              <div class="kv-row"><span>Номер заказа</span><strong>lk-24768-104</strong></div>
+              <div class="kv-row"><span>Интернет-ресурс</span><strong>tchk-balansa-shop.ru</strong></div>
+              <div class="kv-row"><span>ID транзакции</span><strong style="color:#2563eb;">00d28e91-7c8f-b287-2ea0-766b</strong></div>
+              <div class="kv-row"><span>Описание заказа</span><strong>Соколов А.В. Оплата плитки керамической (счёт № 104)</strong></div>
+              <div class="kv-row"><span>Код ответа</span><strong>(0) Запрос успешно обработан</strong></div>
+              <div class="kv-row"><span>Платёжное средство</span><strong>СБП | SBP C2B</strong></div>
+              <div class="kv-row"><span>Сумма регистрации</span><strong>10 000,00 RUB</strong></div>
+              <div class="kv-row"><span>Подтверждённая сумма</span><strong>10 000,00 RUB</strong></div>
+              <div class="kv-row"><span>Сумма списания</span><strong id="det-charged">10 000,00 RUB</strong></div>
+              <div class="kv-row"><span>Сумма возврата</span><strong id="det-refunded" style="color:#c2410c;">0,00 RUB</strong></div>
+              <div class="kv-row"><span>Клиент (Email)</span><strong>sokolov.av@mail.ru</strong></div>
+            </div>
+
+            <div class="card-box">
+              <div style="font-weight:800; font-size:15px; margin-bottom:10px;">Метаданные</div>
+              <table class="meta-table">
+                <thead><tr><th>Имя</th><th>Значение</th></tr></thead>
+                <tbody>
+                  <tr><td>SBP_PAYER_ID</td><td>**********27</td></tr>
+                  <tr><td>PAYMENT_SERVICE_ID</td><td>PS0000000001</td></tr>
+                  <tr><td>QR_FORMAT</td><td>IMAGE (Dynamic)</td></tr>
+                  <tr><td>QR_ID</td><td>AD10104P26...CAVU5FI64</td></tr>
+                  <tr><td>QR_PAYLOAD</td><td>https://qr.nspk.ru/AD10104...</td></tr>
+                  <tr><td>SBP_TERMINAL</td><td>80285129</td></tr>
+                  <tr><td>TRX_DATE</td><td>20261217172940</td></tr>
+                  <tr><td>TRX_ID</td><td>B63211722...390701</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB: ACTIVITY -->
+        <div id="sub-act" style="display:none;">
+          <div class="act-card">
+            <div class="act-top">
+              <span>Оплата с помощью СБП</span>
+              <span><span class="st-pill st-ok">Успешно</span></span>
+              <span style="color:#6b7280; font-weight:500;">17.12.2026, 17:29</span>
+              <span>Сумма: 10 000.00 RUB</span>
+            </div>
+            <div class="act-sub">
+              <span>Терминал</span><strong>80285129</strong>
+              <span>Интернет-ресурс</span><strong>tchk-balansa-shop.ru</strong>
+            </div>
+          </div>
+          <div id="act-refund-slot"></div>
+        </div>
+
+        <div class="msg" id="msg-2"></div>
+        <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+          <button class="btn btn-green" id="btn-to-step3" style="display:none;" onclick="goStep(3)">Перейти к сверке с банком и УСН ➜</button>
+        </div>
+      </div>
+
+      <!-- ==================== STEP 3: ACCOUNTING & TAX CHECK ==================== -->
+      <div class="screen" id="scr-3">
+        <div class="brief">
+          <strong>Шаг 3 из 3 — Бухгалтерская и налоговая сверка (2027):</strong> Подводим итог дня 17.12.2026 в учёте <strong>«ООО тчк баланса — Розница» (УСН «Доходы» 6%)</strong>. По СБП (30 000 ₽) банк списал комиссию 0,7% = <strong>210 ₽</strong>; по Картам МИР (20 000 ₽) банк-эквайер удержал комиссию 2% = <strong>400 ₽</strong> и перечислил на счёт 51 «чистыми» <strong>19 600 ₽</strong>; плюс мы сделали частичный возврат СБП на <strong>4 000 ₽</strong>!
+        </div>
+
+        <div class="q-item">
+          <label>1. По карточным продажам (20 000 ₽) банк перечислил на счёт 51 сумму 19 600 ₽ (удержав 400 ₽ комиссии). Какую сумму дохода бухгалтер обязан записать в КУДиР на УСН «Доходы» (6%)?</label>
+          <select id="q3-1">
+            <option value="">— Выберите ответ —</option>
+            <option value="19600">19 600 ₽ (только то, что пришло на расчётный счёт)</option>
+            <option value="20000">20 000 ₽ (ПОЛНУЮ сумму оплаты клиентов до удержания комиссии банка!)</option>
+            <option value="0">0 ₽, пока не пройдёт месяц</option>
+          </select>
+        </div>
+
+        <div class="q-item">
+          <label>2. Какая из двух комиссий банка облагается НДС 22% в 2026–2027 годах (Закон № 425-ФЗ и Письмо Минфина от 09.12.2025 № 03-07-05/119130)?</label>
+          <select id="q3-2">
+            <option value="">— Выберите ответ —</option>
+            <option value="both">Обе комиссии (и карты 400 ₽, и СБП 210 ₽) облагаются НДС 22%</option>
+            <option value="none">Ни одна — банки вообще не платят НДС</option>
+            <option value="card">Только комиссия за карточный эквайринг (400 ₽) облагается НДС 22%, а комиссия СБП (210 ₽) остаётся БЕЗ НДС!</option>
+          </select>
+        </div>
+
+        <div class="q-item">
+          <label>3. Как наш частичный возврат по СБП (4 000 ₽) отражается в КУДиР на УСН «Доходы»?</label>
+          <select id="q3-3">
+            <option value="">— Выберите ответ —</option>
+            <option value="minus">Уменьшает доходы в КУДиР (запись «− 4 000 ₽» в графе «Доходы») в день возврата денег покупателю (п. 1 ст. 346.17 НК РФ)!</option>
+            <option value="no">На УСН «Доходы» возвраты покупателям не уменьшают налог</option>
+            <option value="exp">Записывается в графу «Расходы»</option>
+          </select>
+        </div>
+
+        <div class="q-item">
+          <label>4. Через какой счёт бухучёта проходят карточные платежи (20 000 ₽), пока 1–3 дня летят от банка-эквайера на расчётный счёт 51?</label>
+          <select id="q3-4">
+            <option value="">— Выберите счёт —</option>
+            <option value="50">Счёт 50 «Касса»</option>
+            <option value="57">Счёт 57.03 «Переводы в пути»</option>
+            <option value="53">Счёт 53 «Счёт цифрового рубля»</option>
+          </select>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px;">
+          <button class="btn btn-outline" onclick="goStep(2)">← Назад к транзакции</button>
+          <button class="btn btn-red" onclick="checkStep3()">Завершить ревизию платёжного шлюза</button>
+        </div>
+
+        <div class="msg" id="msg-3"></div>
+
+        <!-- VICTORY -->
+        <div class="victory" id="victory">
+          <div style="font-size:19px; font-weight:800; color:#4ade80;">🎉 Ревизия платёжного шлюза пройдена на 100%!</div>
+          <div style="font-size:13.5px; color:#e5e7eb; margin-top:6px;">
+            Итог дня для КУДиР «ООО тчк баланса — Розница»: СБП <strong>30 000 ₽</strong> + Карты <strong>20 000 ₽</strong> − частичный возврат СБП <strong>4 000 ₽</strong> = <strong>46 000,00 ₽</strong> чистой выручки! Ни одна отклонённая строка (23 500 ₽) не попала в налоги, и ни рубля не выдали из кассы наличными!
+          </div>
+          <div style="margin-top:12px; font-size:12.5px; color:#d1d5db;">Ваше секретное кодовое слово для Stepik:</div>
+          <div class="code-box">ШЛЮЗ-СБП-2027</div>
+          <div>
+            <button class="btn btn-green" onclick="copyCode()" style="padding:7px 18px; font-size:13px;">📋 Скопировать кодовое слово</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- REFUND MODAL -->
+<div class="modal-bg" id="refund-modal" onclick="if(event.target===this) closeRefundModal()">
+  <div class="modal-card">
+    <div style="font-size:17px; font-weight:800; margin-bottom:10px;">↩ Оформление частичного возврата (заказ lk-24768-104)</div>
+    <div style="font-size:12.8px; color:#4b5563; margin-bottom:12px;">Исходная оплата: <strong>10 000,00 ₽ (СБП)</strong>. Клиент возвращает часть товара на <strong>4 000,00 ₽</strong> и просит «отдать наличными из кассы».</div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label>Способ возврата покупателю</label>
+      <select id="rf-method">
+        <option value="">— Выберите способ —</option>
+        <option value="cash">Выдать 4 000 ₽ наличными из кассы (по РКО)</option>
+        <option value="sbp">Безналичный возврат через СБП на счёт плательщика (0 ₽ комиссии)</option>
+      </select>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label>Сумма частичного возврата, ₽</label>
+      <input type="text" id="rf-sum" placeholder="Например: 4000">
+    </div>
+
+    <div class="field" style="margin-bottom:12px;">
+      <label>Действие на онлайн-кассе (54-ФЗ)</label>
+      <select id="rf-kkt">
+        <option value="">— Выберите действие по ККТ —</option>
+        <option value="none">Чек не нужен — всё и так видно в личном кабинете шлюза</option>
+        <option value="ret">Пробить фискальный чек «Возврат прихода» (Безналичными) на 4 000 ₽!</option>
+      </select>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeRefundModal()">Отмена</button>
+      <button class="btn btn-red" onclick="submitRefund()">Оформить возврат</button>
+    </div>
+    <div class="msg" id="msg-modal"></div>
+  </div>
+</div>
+
+<script>
+  const TXS = [
+    { sum: 12000, status: 'ok', code: '(0) Запрос успешно обработан', order: 'lk-26296-101', pay: 'СБП', date: '17.12.2026, 19:15:19', desc: 'Волков Р. Оплата стройматериалов' },
+    { sum: 14000, status: 'ok', code: '(0) Запрос успешно обработан', order: 'lk-25204-102', pay: 'Карта МИР', date: '17.12.2026, 18:46:02', desc: 'Орлова Е. Набор электроинструмента' },
+    { sum: 8500,  status: 'err', code: '(-2007) Срок оплаты истек', order: 'lk-24544-103', pay: 'СБП', date: '17.12.2026, 17:45:05', desc: 'Петрова А. Краска фасадная (не оплачен)' },
+    { sum: 10000, status: 'ok', code: '(0) Запрос успешно обработан', order: 'lk-24768-104', pay: 'СБП', date: '17.12.2026, 17:29:40', desc: 'Соколов А. Плитка керамическая (частичный возврат)' },
+    { sum: 15000, status: 'err', code: '(-2014) Клиент не вернулся с Платёжной страницы', order: 'lk-24706-105', pay: '—', date: '17.12.2026, 15:14:06', desc: 'Сидоров М. Ламинат (не оплачен)' },
+    { sum: 6000,  status: 'ok', code: '(0) Запрос успешно обработан', order: 'lk-25759-106', pay: 'Карта МИР', date: '17.12.2026, 14:05:48', desc: 'Морозов Я. Грунтовка и валики' },
+    { sum: 8000,  status: 'ok', code: '(0) Запрос успешно обработан', order: 'lk-26283-107', pay: 'СБП', date: '17.12.2026, 11:30:36', desc: 'Смирнова Л. Плиточный клей (20 меш.)' }
+  ];
+
+  let unlocked = 1;
+  let refundDone = false;
+
+  function parseNum(v) {
+    if (!v) return NaN;
+    return parseFloat(String(v).replace(/\s+/g, '').replace(',', '.'));
+  }
+
+  function showMsg(id, ok, html) {
+    const el = document.getElementById(id);
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.innerHTML = html;
+  }
+
+  function renderTx(filter = 'all') {
+    const tbody = document.getElementById('tx-body');
+    tbody.innerHTML = '';
+    TXS.filter(t => filter === 'all' || t.status === filter).forEach(t => {
+      const tr = document.createElement('tr');
+      tr.className = 'tx-row';
+      const stHtml = t.status === 'ok'
+        ? '<span class="st-pill st-ok">✓ Завершён</span>'
+        : '<span class="st-pill st-err">✕ Отклонён</span>';
+      tr.innerHTML = `
+        <td><strong>${t.sum.toLocaleString('ru-RU', {minimumFractionDigits:2})} RUB</strong></td>
+        <td>${stHtml}</td>
+        <td style="color:#4b5563;">${t.code}</td>
+        <td><span class="order-link">${t.order}</span></td>
+        <td>${t.pay === '—' ? '—' : `<span class="pay-badge">${t.pay === 'СБП' ? '⚡ СБП' : '💳 ' + t.pay}</span>`}</td>
+        <td style="color:#6b7280;">${t.date}</td>
+        <td style="color:#374151;">${t.desc}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterTx(mode, btn) {
+    document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTx(mode);
+  }
+
+  function goStep(n) {
+    if (n > unlocked) return;
+    [1, 2, 3].forEach(i => {
+      document.getElementById('scr-' + i).classList.toggle('active', i === n);
+      const sc = document.getElementById('sc-' + i);
+      const sb = document.getElementById('sb-' + i);
+      sc.classList.toggle('active', i === n);
+      sb.classList.toggle('active', i === n);
+      sc.disabled = i > unlocked;
+      sb.disabled = i > unlocked;
+    });
+  }
+
+  function unlock(n) {
+    if (n > unlocked) unlocked = n;
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById('sc-' + i).disabled = i > unlocked;
+      document.getElementById('sb-' + i).disabled = i > unlocked;
+    }
+  }
+
+  function checkStep1() {
+    const sbp = parseNum(document.getElementById('r-sbp').value);
+    const card = parseNum(document.getElementById('r-card').value);
+    const rej = parseNum(document.getElementById('r-rej').value);
+
+    if (isNaN(sbp) || isNaN(card) || isNaN(rej)) {
+      return showMsg('msg-1', false, '❌ Заполните все три поля сводки! Воспользуйтесь фильтром «✓ Завершён» и «✕ Отклонён» над таблицей.');
+    }
+    if (Math.abs(sbp - 30000) > 0.01) {
+      return showMsg('msg-1', false, '❌ Проверьте успешные СБП: 12 000 + 10 000 + 8 000 = <strong>30 000 ₽</strong> (отклонённую строку на 8 500 ₽ с кодом -2007 не включаем!).');
+    }
+    if (Math.abs(card - 20000) > 0.01) {
+      return showMsg('msg-1', false, '❌ Проверьте успешные Карты МИР: 14 000 + 6 000 = <strong>20 000 ₽</strong>!');
+    }
+    if (Math.abs(rej - 23500) > 0.01) {
+      return showMsg('msg-1', false, '❌ Проверьте отклонённые транзакции: 8 500 (-2007) + 15 000 (-2014) = <strong>23 500 ₽</strong>!');
+    }
+
+    document.getElementById('sc-1').classList.add('done');
+    unlock(2);
+    showMsg('msg-1', true, '✅ Точно в цель! Реальная выручка до возврата — 50 000 ₽ (СБП 30 000 + Карты 20 000), а 23 500 ₽ — отклонённые попытки! Открываем карточку заказа lk-24768-104 для частичного возврата...');
+    setTimeout(() => goStep(2), 1100);
+  }
+
+  function switchSubTab(tab) {
+    document.getElementById('sub-det').style.display = tab === 'det' ? 'block' : 'none';
+    document.getElementById('sub-act').style.display = tab === 'act' ? 'block' : 'none';
+    document.getElementById('st-det').classList.toggle('active', tab === 'det');
+    document.getElementById('st-act').classList.toggle('active', tab === 'act');
+  }
+
+  function openRefundModal() {
+    if (refundDone) return;
+    document.getElementById('msg-modal').className = 'msg';
+    document.getElementById('refund-modal').classList.add('open');
+  }
+
+  function closeRefundModal() {
+    document.getElementById('refund-modal').classList.remove('open');
+  }
+
+  function submitRefund() {
+    const method = document.getElementById('rf-method').value;
+    const sum = parseNum(document.getElementById('rf-sum').value);
+    const kkt = document.getElementById('rf-kkt').value;
+
+    if (!method || isNaN(sum) || !kkt) {
+      return showMsg('msg-modal', false, '❌ Заполните все три поля формы возврата!');
+    }
+    if (method !== 'sbp') {
+      return showMsg('msg-modal', false, '❌ Выдавать наличные из кассы при возврате безналичной оплаты через СБП КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО (Указание ЦБ № 5348-У)! Возврат — только безналично через СБП!');
+    }
+    if (Math.abs(sum - 4000) > 0.01) {
+      return showMsg('msg-modal', false, '❌ По условию это частичный возврат на сумму <strong>4 000 ₽</strong> (а не все 10 000 ₽)!');
+    }
+    if (kkt !== 'ret') {
+      return showMsg('msg-modal', false, '❌ По Закону № 54-ФЗ при возврате обязательно пробить фискальный чек <strong>«Возврат прихода» (Безналичными)</strong> на 4 000 ₽!');
+    }
+
+    refundDone = true;
+    closeRefundModal();
+
+    // Update Details & Activity dynamically (just like screenshots 2 & 3!)
+    document.getElementById('det-status').innerHTML = '<span class="st-pill st-ref">↩ Возврат</span>';
+    document.getElementById('det-final-sum').innerText = '6 000,00 RUB';
+    document.getElementById('det-charged').innerText = '6 000,00 RUB';
+    document.getElementById('det-refunded').innerText = '4 000,00 RUB';
+    document.getElementById('btn-open-refund').classList.remove('pulse');
+    document.getElementById('btn-open-refund').innerText = '✅ Возврат оформлен';
+    document.getElementById('btn-open-refund').disabled = true;
+
+    document.getElementById('act-cnt').innerText = '(2)';
+    document.getElementById('act-refund-slot').innerHTML = `
+      <div class="act-card" style="border-color:#fdba74; background:#fff7ed;">
+        <div class="act-top">
+          <span>Возврат СБП (частичный)</span>
+          <span><span class="st-pill st-ok">Успешно</span></span>
+          <span style="color:#6b7280; font-weight:500;">17.12.2026, 18:10</span>
+          <span>Сумма: 4 000.00 RUB</span>
+        </div>
+        <div class="act-sub">
+          <span>Терминал</span><strong>80285129</strong>
+          <span>Чек ККТ (54-ФЗ)</span><strong>Возврат прихода (Безналичными) — 4 000,00 ₽</strong>
+          <span>Логин пользователя</span><strong>tchk-balansa-buh</strong>
+        </div>
+      </div>`;
+
+    document.getElementById('sc-2').classList.add('done');
+    unlock(3);
+    document.getElementById('btn-to-step3').style.display = 'inline-block';
+    showMsg('msg-2', true, '✅ Частичный возврат 4 000,00 ₽ по СБП успешно проведён! Статус обновился на «↩ Возврат», сумма списания стала 6 000,00 RUB — загляните во вкладку «Активность» (там появилась 2-я строка!) и переходите к Шагу 3!');
+  }
+
+  function checkStep3() {
+    const a1 = document.getElementById('q3-1').value;
+    const a2 = document.getElementById('q3-2').value;
+    const a3 = document.getElementById('q3-3').value;
+    const a4 = document.getElementById('q3-4').value;
+
+    if (!a1 || !a2 || !a3 || !a4) {
+      return showMsg('msg-3', false, '❌ Ответьте на все 4 вопроса сверки!');
+    }
+    if (a1 !== '20000') {
+      return showMsg('msg-3', false, '❌ Вопрос 1 (ловушка УСН!): в КУДиР включается ПОЛНАЯ сумма оплаты клиентов — <strong>20 000 ₽</strong>, а не 19 600 ₽ за вычетом комиссии банка!');
+    }
+    if (a2 !== 'card') {
+      return showMsg('msg-3', false, '❌ Вопрос 2: с 01.01.2026 по Закону № 425-ФЗ НДС 22% облагается только <strong>карточный эквайринг (400 ₽)</strong>, а переводы через <strong>СБП (210 ₽) остались БЕЗ НДС</strong> (Письмо Минфина от 09.12.2025 № 03-07-05/119130)!');
+    }
+    if (a3 !== 'minus') {
+      return showMsg('msg-3', false, '❌ Вопрос 3: по п. 1 ст. 346.17 НК РФ возврат ранее полученной оплаты покупателю <strong>уменьшает доходы в КУДиР</strong> (строка с минусом «− 4 000 ₽») в день возврата!');
+    }
+    if (a4 !== '57') {
+      return showMsg('msg-3', false, '❌ Вопрос 4: карточные платежи в пути (1–3 дня до зачисления на 51 счёт) учитываются на транзитном счёте <strong>57.03 «Переводы в пути»</strong>!');
+    }
+
+    document.getElementById('sc-3').classList.add('done');
+    showMsg('msg-3', true, '✅ Все 4 ответа безупречны! Забирайте кодовое слово ниже!');
+    const v = document.getElementById('victory');
+    v.classList.add('show');
+    v.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('ШЛЮЗ-СБП-2027').then(() => {
+      alert('Кодовое слово ШЛЮЗ-СБП-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+
+  renderTx('all');
+</script>
+</body>
+</html>
