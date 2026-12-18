@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Командировка из почты — ФНС, АО-1 и 1С | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+      --white: #ffffff;
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --amber: #f59e0b;
+      --amber-bg: #fffbeb;
+      --red: #ef4444;
+      --red-bg: #fef2f2;
+      --c1s-yellow: #f9e27d;
+      --c1s-gold: #e5c137;
+      --c1s-bg: #fcfbf7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+      padding: 14px;
+      font-size: 14.5px;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    /* HEADER */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid var(--green);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-pill {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    .topbar-sub {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    /* STEPPER */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-btn {
+      padding: 12px 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .step-btn:hover:not(:disabled) { background: #f1f5f9; color: var(--navy); }
+    .step-btn.active { color: var(--blue); border-bottom-color: var(--blue); background: #fff; }
+    .step-btn.done { color: #047857; }
+    .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--slate);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .step-btn.active .step-num { background: var(--blue); color: #fff; }
+    .step-btn.done .step-num { background: var(--green); color: #fff; }
+
+    /* SECTIONS */
+    .stage { display: none; padding: 20px 22px; }
+    .stage.active { display: block; }
+
+    .stage-intro {
+      background: var(--blue-bg);
+      border-left: 4px solid var(--blue);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    /* ==================== STAGE 1: EMAIL CLIENT ==================== */
+    .mail-window {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      background: #fff;
+      min-height: 440px;
+    }
+
+    .mail-sidebar {
+      background: #f8fafc;
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+    }
+
+    .mail-compose {
+      background: var(--blue);
+      color: #fff;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .mail-folder {
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--slate);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .mail-folder.active {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .mail-badge {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 10px;
+      padding: 0 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mail-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mail-header {
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+
+    .mail-subject {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .mail-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .avatar-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #0f172a;
+      color: #34d399;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .mail-text {
+      font-size: 14px;
+      color: var(--slate);
+      line-height: 1.6;
+      background: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .attach-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .attach-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .attach-card {
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .attach-card:hover {
+      border-color: var(--blue);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .attach-card.viewed { border-color: var(--green); background: #f0fdf4; }
+
+    .attach-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .attach-name { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+    .attach-sum { font-size: 13px; font-weight: 700; color: var(--blue); }
+
+    .verdict-box {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .verdict-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.2fr;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 13.5px;
+    }
+    .verdict-row:last-child { border-bottom: none; }
+
+    /* ==================== RECEIPT MODAL ==================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 470px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      position: relative;
+    }
+
+    .modal-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .modal-close {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: var(--red); }
+
+    .receipt-paper {
+      padding: 18px 20px;
+      font-size: 12.8px;
+      color: #1e293b;
+      background: #fff;
+    }
+
+    .receipt-mono {
+      font-family: 'Courier New', Courier, monospace;
+      background: #fdfdfd;
+      line-height: 1.45;
+    }
+
+    .alpina-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-weight: 900;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      font-family: Georgia, serif;
+    }
+
+    .r-line { border-top: 1px dashed #94a3b8; margin: 10px 0; }
+    .r-line-blue { border-top: 2px solid #3b82f6; margin: 10px 0; }
+    .r-flex { display: flex; justify-content: space-between; gap: 10px; margin: 3px 0; }
+    .r-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .qr-svg {
+      display: block;
+      margin: 10px auto 4px;
+    }
+
+    /* ==================== STAGE 2: FNS CHECKER ==================== */
+    .fns-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .fns-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .fns-head {
+      background: #1e3a8a;
+      color: #fff;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fns-body { padding: 16px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--slate); }
+
+    input[type="text"], input[type="number"], select {
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--navy);
+      background: #fff;
+      width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--blue); }
+
+    .fns-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fns-tab {
+      flex: 1;
+      padding: 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .fns-tab.active { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); }
+    .fns-tab.verified { border-color: var(--green); background: var(--green-bg); color: #047857; }
+
+    /* ==================== STAGE 3: AO-1 FORM ==================== */
+    .ao-paper {
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .ao-head {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ao-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 12px 0;
+    }
+
+    .ao-table th, .ao-table td {
+      border: 1px solid #94a3b8;
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .ao-table th { background: #f1f5f9; font-weight: 700; font-size: 12px; }
+
+    .ao-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    /* ==================== STAGE 4: 1C:ACCOUNTING ==================== */
+    .c1s-window {
+      border: 2px solid #d4b029;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--c1s-bg);
+    }
+
+    .c1s-titlebar {
+      background: linear-gradient(90deg, #f9e27d 0%, #f3d24f 100%);
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #422006;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #d4b029;
+    }
+
+    .c1s-toolbar {
+      background: #f5f2e6;
+      padding: 8px 14px;
+      border-bottom: 1px solid #e2dcc5;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-1c-main {
+      background: linear-gradient(180deg, #ffe56b 0%, #f5c82e 100%);
+      border: 1px solid #b48a0c;
+      color: #271502;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-1c-main:hover { filter: brightness(0.96); }
+
+    .btn-1c-sec {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 6px 11px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      cursor: default;
+    }
+
+    .c1s-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 10px 14px 0;
+      border-bottom: 1px solid #d6cfb6;
+      background: #f5f2e6;
+    }
+
+    .c1s-tab {
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid #d6cfb6;
+      border-bottom: none;
+      border-radius: 5px 5px 0 0;
+      background: #eae4cf;
+      color: #57534e;
+    }
+    .c1s-tab.active {
+      background: #fff;
+      color: #0f172a;
+      border-top: 2px solid #d4b029;
+    }
+
+    .c1s-body {
+      background: #fff;
+      padding: 16px;
+    }
+
+    .c1s-q {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #eab308;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #fffdf5;
+    }
+
+    .c1s-q label {
+      display: block;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    /* BUTTONS & FEEDBACK */
+    .btn {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-green:hover { background: #34d399; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--slate); }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #065f46; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    /* VICTORY & ENTRIES */
+    .victory-box {
+      display: none;
+      margin-top: 18px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      border: 2px solid var(--green);
+    }
+    .victory-box.show { display: block; }
+
+    .entries-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .entries-table th, .entries-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      text-align: left;
+    }
+    .entries-table th { color: #6ee7b7; font-size: 12px; }
+
+    .code-word-box {
+      margin-top: 14px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1.5px dashed #34d399;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .code-word {
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #34d399;
+      margin: 6px 0;
+    }
+
+    .footer {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 10px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .mail-window { grid-template-columns: 1fr; }
+      .mail-sidebar { display: none; }
+      .attach-grid { grid-template-columns: 1fr; }
+      .verdict-row { grid-template-columns: 1fr; }
+      .fns-layout { grid-template-columns: 1fr; }
+      .ao-summary { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="brand-title">
+        <span>📧 Командировочный квест: Почта → ФНС → АО-1 → 1С</span>
+        <span class="brand-pill">2027 • Постановление № 501</span>
+      </div>
+      <div class="topbar-sub">ООО «тчк баланса» (ОСНО, НДС 22%) • Работа с реальными электронными чеками ОФД</div>
+    </div>
+  </div>
+
+  <!-- STEPPER -->
+  <div class="stepper">
+    <button class="step-btn active" id="tab-1" onclick="goStage(1)"><span class="step-num">1</span> Почта и досмотр</button>
+    <button class="step-btn" id="tab-2" onclick="goStage(2)" disabled><span class="step-num">2</span> Проверка в ФНС</button>
+    <button class="step-btn" id="tab-3" onclick="goStage(3)" disabled><span class="step-num">3</span> Форма АО-1</button>
+    <button class="step-btn" id="tab-4" onclick="goStage(4)" disabled><span class="step-num">4</span> Проведение в 1С</button>
+  </div>
+
+  <!-- ==================== STAGE 1: EMAIL ==================== -->
+  <section class="stage active" id="stage-1">
+    <div class="stage-intro">
+      <strong>Задача 1 из 4:</strong> Менеджер Сергей Волков вернулся из командировки в Москву (<strong>14–16 декабря 2026 года</strong>, 3 дня; аванс на карту — <strong>5 000,00 ₽</strong>, суточные по Положению ООО «тчк баланса» — <strong>700 ₽/день</strong>) и прислал на почту <strong>3 электронных чека</strong>. Откройте каждый чек, внимательно изучите даты, товары и реквизиты — и вынесите первичный вердикт бухгалтера!
+    </div>
+
+    <div class="mail-window">
+      <div class="mail-sidebar">
+        <div class="mail-compose">✉️ Написать</div>
+        <div class="mail-folder active"><span>📥 Входящие</span><span class="mail-badge">1</span></div>
+        <div class="mail-folder"><span>📤 Отправленные</span></div>
+        <div class="mail-folder"><span>📝 Черновики</span></div>
+        <div class="mail-folder"><span>📎 Чеки и ЭДО</span></div>
+        <div class="mail-folder"><span>🗑️ Спам</span></div>
+      </div>
+
+      <div class="mail-body">
+        <div class="mail-header">
+          <div class="mail-subject">Командировка в Москву (14–16.12.2026) — присылаю чеки для АО-1!</div>
+          <div class="mail-meta">
+            <div class="avatar-circle">СВ</div>
+            <div>
+              <strong>Сергей Волков</strong> &lt;s.volkov@tchk-balansa.ru&gt; → <strong>Бухгалтерия ООО «тчк баланса»</strong><br>
+              <span>17 декабря 2026, 09:42 • 3 вложения (электронные чеки ОФД)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mail-text">
+          Привет! Я вернулся из командировки в Москве (был 3 дня: с 14 по 16 декабря 2026, аванс <strong>5 000 ₽</strong> на карту получил).<br><br>
+          Отправляю все электронные чеки, которые нашёл у себя на почте:<br>
+          1) <strong>Альпина Паблишер (941 ₽)</strong> — по поручению директора заранее заказывал книгу «Цель» для нашего отдела логистики (приказ директора в папке есть!);<br>
+          2) <strong>Самокат (72 ₽)</strong> — завалялся чек с доставки завтрака, на всякий случай тоже кидаю, вдруг оплатите 😉;<br>
+          3) <strong>Яндекс Пэй / Тройка (200 ₽)</strong> — пополнял карту «Тройка», чтобы ездить в Москве на метро к клиентам на переговоры.<br><br>
+          Посмотри, пожалуйста, что пойдёт в авансовый отчёт, и скажи, сколько остатка мне вернуть в кассу! Спасибо!
+        </div>
+
+        <div>
+          <div class="attach-title">📎 Вложения письма (кликните на каждый чек, чтобы открыть и изучить):</div>
+          <div class="attach-grid">
+            <div class="attach-card" id="att-1" onclick="openReceipt(1)">
+              <div class="attach-top"><span>🧾 Чек ОФД #1</span><span id="seen-1" style="color:#64748b;">Открыть 👁️</span></div>
+              <div class="attach-name">ООО «Альпина Паблишер»</div>
+              <div class="attach-sum">941,00 ₽ • 06.12.2026</div>
+            </div>
+            <div class="attach-card" id="att-2" onclick="openReceipt(2)">
+              <div class="attach-top"><span>🧾 Чек ОФД #2</span><span id="seen-2" style="color:#64748b;">Открыть 👁️</span></div>
+              <div class="attach-name">ООО «Умный Ритейл» (Самокат)</div>
+              <div class="attach-sum">72,00 ₽ • 21.11.2026</div>
+            </div>
+            <div class="attach-card" id="att-3" onclick="openReceipt(3)">
+              <div class="attach-top"><span>🧾 Чек ОФД #3</span><span id="seen-3" style="color:#64748b;">Открыть 👁️</span></div>
+              <div class="attach-name">Яндекс Пэй / «Тройка»</div>
+              <div class="attach-sum">200,00 ₽ • 15.12.2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Первичный вердикт -->
+    <div class="verdict-box">
+      <div style="font-weight:800; margin-bottom:10px; color:#0f172a;">⚖️ Первичный фильтр бухгалтера: какие чеки допускаем в Авансовый отчёт (АО-1)?</div>
+
+      <div class="verdict-row">
+        <div><strong>1. Альпина Паблишер (941,00 ₽)</strong><br><span style="font-size:12px; color:#64748b;">Книга «Цель» + доставка (06.12.2026)</span></div>
+        <select id="v-1">
+          <option value="">— Выберите решение —</option>
+          <option value="ok">✅ Принять в АО-1 (с условием дослать 2-й чек / накладную)</option>
+          <option value="no">❌ Отклонить полностью</option>
+        </select>
+        <div style="font-size:12px; color:#475569;">Подсказка: посмотрите в чеке строку «Предоплата 100%» и назначение покупки!</div>
+      </div>
+
+      <div class="verdict-row">
+        <div><strong>2. Самокат / Умный Ритейл (72,00 ₽)</strong><br><span style="font-size:12px; color:#64748b;">Сырники, блины, омлет (21.11.2026)</span></div>
+        <select id="v-2">
+          <option value="">— Выберите решение —</option>
+          <option value="ok">✅ Принять в АО-1 сверх суточных</option>
+          <option value="no">❌ Отклонить (питание = суточные + дата вне командировки!)</option>
+        </select>
+        <div style="font-size:12px; color:#475569;">Сверьте и содержание покупок, и дату чека с датами командировки 14–16.12!</div>
+      </div>
+
+      <div class="verdict-row">
+        <div><strong>3. Яндекс Пэй / Тройка (200,00 ₽)</strong><br><span style="font-size:12px; color:#64748b;">Метро по Москве (15.12.2026)</span></div>
+        <select id="v-3">
+          <option value="">— Выберите решение —</option>
+          <option value="ok">✅ Принять в АО-1 (проезд в командировке, Без НДС)</option>
+          <option value="no">❌ Отклонить</option>
+        </select>
+        <div style="font-size:12px; color:#475569;">Дата попадает в командировку, цель — служебный проезд на переговоры.</div>
+      </div>
+
+      <div class="actions-bar">
+        <span style="font-size:12.5px; color:#64748b;">Откройте все 3 чека из письма, затем проверьте вердикт!</span>
+        <button class="btn btn-primary" onclick="checkStage1()">Проверить вердикт и перейти в ФНС ➜</button>
+      </div>
+      <div class="msg" id="msg-1"></div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 2: FNS CHECKER ==================== -->
+  <section class="stage" id="stage-2">
+    <div class="stage-intro">
+      <strong>Задача 2 из 4:</strong> Прежде чем принимать чеки к учёту, проверяем их подлинность через сервис проверки чеков ФНС России! Выберите по очереди <strong>Чек #1 (Альпина)</strong> и <strong>Чек #3 (Тройка)</strong> (а при желании и отклонённый Чек #2 — чтобы убедиться, что подлинный чек в ФНС ещё не гарантирует права принять его в расходы!). Введите реальные реквизиты <strong>ФН, ФД, ФПД и Сумму</strong>.<br>
+      <a href="https://kkt-online.nalog.gov.ru/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; font-weight:700;">🔗 Официальный портал проверки чеков ФНС России (kkt-online.nalog.gov.ru)</a>
+    </div>
+
+    <div class="fns-tabs">
+      <button class="fns-tab active" id="ftab-1" onclick="selectFnsCheck(1)">🧾 Чек #1: Альпина (941 ₽) <span id="fstat-1">⏳</span></button>
+      <button class="fns-tab" id="ftab-3" onclick="selectFnsCheck(3)">🧾 Чек #3: Тройка (200 ₽) <span id="fstat-3">⏳</span></button>
+      <button class="fns-tab" id="ftab-2" onclick="selectFnsCheck(2)">🧾 Чек #2: Самокат (72 ₽, бонус) <span id="fstat-2">⚪</span></button>
+    </div>
+
+    <div class="fns-layout">
+      <!-- Левая колонка: открытый чек-подсказка -->
+      <div class="fns-card">
+        <div class="fns-head">
+          <span>👁️ Образец чека для сверки</span>
+          <button class="btn btn-outline" style="padding:3px 9px; font-size:11.5px;" onclick="autoFillCurrentFns()">Вставить из чека ⚡</button>
+        </div>
+        <div id="fns-receipt-preview" style="max-height:380px; overflow-y:auto;"></div>
+      </div>
+
+      <!-- Правая колонка: форма ФНС -->
+      <div class="fns-card">
+        <div class="fns-head">
+          <span>🏛️ Сервис ФНС: Проверка кассового чека</span>
+          <span style="font-size:11.5px; opacity:0.85;">ФФД 1.2</span>
+        </div>
+        <div class="fns-body">
+          <div class="form-grid">
+            <div class="field full">
+              <label>ФН (Номер фискального накопителя — 16 цифр)</label>
+              <input type="text" id="fns-fn" placeholder="Например: 7384440901559576">
+            </div>
+            <div class="field">
+              <label>ФД (Номер фискального документа)</label>
+              <input type="text" id="fns-fd" placeholder="Например: 15164">
+            </div>
+            <div class="field">
+              <label>ФП / ФПД (Фискальный признак)</label>
+              <input type="text" id="fns-fpd" placeholder="Например: 2337839931">
+            </div>
+            <div class="field">
+              <label>Сумма чека, ₽</label>
+              <input type="text" id="fns-sum" placeholder="Например: 941.00">
+            </div>
+            <div class="field">
+              <label>Тип операции (Признак расчёта)</label>
+              <select id="fns-type">
+                <option value="Приход">Приход</option>
+                <option value="Возврат прихода">Возврат прихода</option>
+                <option value="Расход">Расход</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions-bar" style="margin-top:14px;">
+            <button class="btn btn-primary" onclick="verifyFns()">🔍 Проверить чек в ФНС</button>
+            <button class="btn btn-green" id="btn-to-stage3" onclick="goStage(3)" style="display:none;">Перейти к бланку АО-1 ➜</button>
+          </div>
+          <div class="msg" id="msg-2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 3: AO-1 FORM ==================== -->
+  <section class="stage" id="stage-3">
+    <div class="stage-intro">
+      <strong>Задача 3 из 4:</strong> Заполняем <strong>оборотную сторону Авансового отчёта (форма № АО-1)</strong> для Сергея Волкова! Не забудьте включить <strong>суточные за 3 дня командировки (14–16.12.2026)</strong> по 700 ₽/день, принятые чеки (Альпина и Тройка), проигнорировать отклонённый «Самокат» (72 ₽) и свести итоговый <strong>остаток аванса к возврату</strong>!
+    </div>
+
+    <div class="ao-paper">
+      <div class="ao-head">
+        <div>
+          <div style="font-size:12px; color:#64748b;">Унифицированная форма № АО-1</div>
+          <div style="font-size:16px; font-weight:800;">АВАНСОВЫЙ ОТЧЁТ № 12 от 17.12.2026</div>
+          <div style="font-size:13px;">Организация: <strong>ООО «тчк баланса»</strong> • Подотчётное лицо: <strong>Волков С.А.</strong> (менеджер)</div>
+        </div>
+        <div style="text-align:right; font-size:13px;">
+          <div>Назначение аванса: <strong>Командировка (Москва, 14–16.12.2026)</strong></div>
+          <div>Получен аванс на карту: <strong style="color:#1d4ed8; font-size:15px;">5 000,00 ₽</strong></div>
+        </div>
+      </div>
+
+      <table class="ao-table">
+        <thead>
+          <tr>
+            <th style="width:6%;">№</th>
+            <th style="width:15%;">Дата и № док.</th>
+            <th style="width:36%;">Наименование документа (расхода)</th>
+            <th style="width:20%;">Сумма принята, ₽</th>
+            <th style="width:23%;">Корресп. счёт затрат</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>14–16.12.2026<br>Приказ № 48</td>
+            <td><strong>Суточные</strong> за 3 дня командировки (3 × 700 ₽/день, без НДФЛ)</td>
+            <td><input type="text" id="ao-s1" placeholder="0.00"></td>
+            <td>
+              <select id="ao-c1">
+                <option value="">— Счёт —</option>
+                <option value="44">44 (Расходы на продажу)</option>
+                <option value="26">26 (Общехоз. расходы)</option>
+                <option value="91">91.02 (Прочие расходы)</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>15.12.2026<br>Чек ФД 33208</td>
+            <td><strong>Проезд в командировке</strong> (карта «Тройка», метро, Без НДС)</td>
+            <td><input type="text" id="ao-s2" placeholder="0.00"></td>
+            <td>
+              <select id="ao-c2">
+                <option value="">— Счёт —</option>
+                <option value="44">44 (Расходы на продажу)</option>
+                <option value="26">26 (Общехоз. расходы)</option>
+                <option value="50">50 (Касса)</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>06.12.2026<br>Чек ФД 15164</td>
+            <td><strong>Деловая книга «Цель» + доставка</strong> (ООО «Альпина Паблишер»)<br><span style="font-size:11.5px; color:#b45309;">*При наличии закрывающего чека / накладной; в т.ч. НДС 88,85 ₽ без СФ</span></td>
+            <td><input type="text" id="ao-s3" placeholder="0.00"></td>
+            <td>
+              <select id="ao-c3">
+                <option value="">— Счёт —</option>
+                <option value="26">26 (Общехоз. расходы)</option>
+                <option value="44">44 (Расходы на продажу)</option>
+                <option value="68">68.90 (ЕНС)</option>
+              </select>
+            </td>
+          </tr>
+          <tr style="background:#fef2f2; color:#991b1b;">
+            <td>—</td>
+            <td>21.11.2026<br>Чек ФД 236388</td>
+            <td><em>Самокат (сырники, блины, омлет — 72,00 ₽)</em> — <strong>НЕ ПРИНЯТО К УЧЁТУ!</strong></td>
+            <td><strong>0,00 ₽</strong></td>
+            <td><em>Отклонён (суточные + чужая дата)</em></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ao-summary">
+        <div class="field">
+          <label>Итого утверждено по АО-1, ₽</label>
+          <input type="text" id="ao-total" placeholder="Сумма строк 1 + 2 + 3">
+        </div>
+        <div class="field">
+          <label>Итог расчёта с подотчётником</label>
+          <select id="ao-res-type">
+            <option value="">— Остаток или перерасход? —</option>
+            <option value="ost">Остаток (сотрудник возвращает в кассу)</option>
+            <option value="per">Перерасход (компания доплачивает)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Сумма остатка / перерасхода, ₽</label>
+          <input type="text" id="ao-diff" placeholder="5000 − Итого">
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <button class="btn btn-outline" onclick="goStage(2)">← Назад к ФНС</button>
+        <button class="btn btn-primary" onclick="checkStage3()">Проверить форму АО-1 и открыть 1С ➜</button>
+      </div>
+      <div class="msg" id="msg-3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 4: 1C:ACCOUNTING ==================== -->
+  <section class="stage" id="stage-4">
+    <div class="stage-intro">
+      <strong>Финальная задача 4 из 4:</strong> Мы в <strong>1С:Бухгалтерия 8.3</strong>! Примите 4 главных практических решения бухгалтера по занесению этого авансового отчёта в программу — и нажмите жёлтую кнопку <strong>«Провести и закрыть»</strong>, чтобы увидеть проводки и получить кодовое слово!
+    </div>
+
+    <div class="c1s-window">
+      <div class="c1s-titlebar">
+        <span>🟡 Авансовый отчёт № 0000-000012 от 17.12.2026 — 1С:Бухгалтерия 8.3 (ООО «тчк баланса»)</span>
+        <span style="font-size:12px;">Счёт 71.01 • Волков С.А.</span>
+      </div>
+      <div class="c1s-toolbar">
+        <button class="btn-1c-main" onclick="checkStage4()">✔ Провести и закрыть</button>
+        <button class="btn-1c-sec">Записать</button>
+        <button class="btn-1c-sec">Дт/Кт</button>
+        <button class="btn-1c-sec">Печать: АО-1</button>
+      </div>
+      <div class="c1s-tabs">
+        <div class="c1s-tab">Авансы (5 000,00)</div>
+        <div class="c1s-tab">Товары</div>
+        <div class="c1s-tab active">Прочее (3 241,00)</div>
+        <div class="c1s-tab">Оплата</div>
+      </div>
+
+      <div class="c1s-body">
+        <div class="c1s-q">
+          <label>1. На какую вкладку документа «Авансовый отчёт» в 1С мы заносим суточные, проезд по «Тройке» и деловую книгу, списываемую сразу в расходы (по п. 2 ФСБУ 5/2019)?</label>
+          <select id="q1c-1">
+            <option value="">— Выберите вкладку 1С —</option>
+            <option value="av">Вкладка «Авансы»</option>
+            <option value="prochee">Вкладка «Прочее»</option>
+            <option value="oplata">Вкладка «Оплата»</option>
+          </select>
+        </div>
+
+        <div class="c1s-q">
+          <label>2. В чеке № 3 («Тройка», 200 ₽) указан признак «АГЕНТ» (ООО «Финансовые и платёжные технологии», ИНН 9705212635) и ИНН поставщика 7702038150 (ГУП «Московский метрополитен»). Кого правильно указать Поставщиком услуги в 1С?</label>
+          <select id="q1c-2">
+            <option value="">— Выберите поставщика —</option>
+            <option value="agent">Платёжного агента (ООО «Финансовые и платёжные технологии»)</option>
+            <option value="metro">Фактического поставщика услуги — ГУП «Московский метрополитен» (ИНН 7702038150)</option>
+            <option value="volkov">Самого сотрудника Волкова С.А.</option>
+          </select>
+        </div>
+
+        <div class="c1s-q">
+          <label>3. В чеке № 1 («Альпина Паблишер», 941 ₽) выделен НДС 10% (82,18 ₽) и НДС 22% (6,67 ₽), итого 88,85 ₽. Но сотрудник НЕ привёз отдельный счёт-фактуру / УПД на имя ООО «тчк баланса». Ставим ли галочку «СФ» в 1С для вычета НДС?</label>
+          <select id="q1c-3">
+            <option value="">— Выберите действие с НДС —</option>
+            <option value="yes">Да, ставим галочку «СФ» — по обычному кассовому чеку из магазина всегда берём вычет НДС!</option>
+            <option value="no">Нет! Галочку «СФ» НЕ ставим: без счёта-фактуры вычет НДС по обычному чеку запрещён (исключение ст. 171 НК — только билеты/гостиницы-БСО). НДС 88,85 ₽ списываем на 91.02 как непринимаемый в НУ!</option>
+          </select>
+        </div>
+
+        <div class="c1s-q">
+          <label>4. Сергей принёс неиспользованный остаток аванса 1 759,00 ₽ в главную кассу ООО «тчк баланса». Какой документ и проводку оформляем в 1С?</label>
+          <select id="q1c-4">
+            <option value="">— Выберите документ —</option>
+            <option value="pko">Поступление наличных (ПКО): Дт 50.01 Кт 71.01 — 1 759,00 ₽</option>
+            <option value="rko">Выдача наличных (РКО): Дт 71.01 Кт 50.01 — 1 759,00 ₽</option>
+            <option value="kkt">Пробить чек ККТ «Приход» на 1 759,00 ₽</option>
+          </select>
+        </div>
+
+        <div class="actions-bar">
+          <button class="btn btn-outline" onclick="goStage(3)">← Назад к АО-1</button>
+          <button class="btn-1c-main" onclick="checkStage4()" style="padding:10px 22px; font-size:14px;">✔ Провести и закрыть документ в 1С</button>
+        </div>
+        <div class="msg" id="msg-4"></div>
+
+        <!-- ПОБЕДА И ПРОВОДКИ 1С -->
+        <div class="victory-box" id="victory-box">
+          <div style="font-size:18px; font-weight:800; color:#34d399; margin-bottom:6px;">🎉 Документ «Авансовый отчёт № 12» успешно проведён в 1С!</div>
+          <div style="font-size:13.5px; color:#cbd5e1; margin-bottom:10px;">Вот идеальные проводки до последней копейки (счёт 71 закрыт в 0,00 ₽!):</div>
+
+          <table class="entries-table">
+            <thead>
+              <tr><th>Операция</th><th>Дебет</th><th>Кредит</th><th style="text-align:right;">Сумма, ₽</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Ранее выдан аванс на карту (14.12)</td><td>71.01</td><td>51</td><td style="text-align:right;">5 000,00</td></tr>
+              <tr><td>Суточные (3 дня × 700 ₽, без НДФЛ)</td><td>44.01</td><td>71.01</td><td style="text-align:right;">2 100,00</td></tr>
+              <tr><td>Проезд метро «Тройка» (ГУП Моск. метрополитен, Без НДС)</td><td>44.01</td><td>71.01</td><td style="text-align:right;">200,00</td></tr>
+              <tr><td>Книга «Цель» + доставка без НДС (после получения 2-го чека/накладной)</td><td>26</td><td>71.01</td><td style="text-align:right;">852,15</td></tr>
+              <tr><td>Выделен входной НДС (10% — 82,18 + 22% — 6,67)</td><td>19.04</td><td>71.01</td><td style="text-align:right;">88,85</td></tr>
+              <tr><td>НДС списан без вычета (нет СФ! Не принимается в НУ)</td><td>91.02</td><td>19.04</td><td style="text-align:right;">88,85</td></tr>
+              <tr style="color:#6ee7b7; font-weight:700;"><td>Возврат остатка аванса в кассу (ПКО)</td><td>50.01</td><td>71.01</td><td style="text-align:right;">1 759,00</td></tr>
+            </tbody>
+          </table>
+
+          <div class="code-word-box">
+            <div style="font-size:13px; color:#e2e8f0;">Ваше кодовое слово для шага «Текстовая задача» на Stepik:</div>
+            <div class="code-word">ЧЕК-ПОЧТА-2027</div>
+            <button class="btn btn-green" onclick="copyCode()" style="padding:6px 14px; font-size:12.5px;">📋 Скопировать кодовое слово</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>© ООО «тчк баланса» • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+    <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+  </div>
+</div>
+
+<!-- MODAL FOR VIEWING REAL RECEIPTS -->
+<div class="modal-backdrop" id="receipt-modal" onclick="if(event.target===this) closeReceipt()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="modal-title" style="font-weight:700; font-size:14px;">Электронный чек ОФД</span>
+      <button class="modal-close" onclick="closeReceipt()">×</button>
+    </div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+  const QR_SVG = `<svg class="qr-svg" width="84" height="84" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+    <rect width="21" height="21" fill="#fff"/>
+    <path fill="#0f172a" d="M1,1h7v7h-7zM2,2v5h5v-5zM3,3h3v3h-3z M13,1h7v7h-7zM14,2v5h5v-5zM15,3h3v3h-3z M1,13h7v7h-7zM2,14v5h5v-5zM3,15h3v3h-3z M9,2h2v2h-2z M10,5h2v3h-2z M9,9h3v2h-3z M2,9h3v2h-3z M6,10h2v2h-2z M13,10h2v2h-2z M16,9h4v2h-4z M10,13h2v3h-2z M13,13h3v2h-3z M17,13h3v3h-3z M11,17h3v3h-3z M15,16h2v4h-2z M18,18h2v2h-2z"/>
+  </svg>`;
+
+  const RECEIPTS = {
+    1: {
+      title: 'Чек ОФД #1 — ООО «АЛЬПИНА ПАБЛИШЕР»',
+      fn: '7384440901559576',
+      fd: '15164',
+      fpd: '2337839931',
+      sum: 941.00,
+      type: 'Приход',
+      hint: '✅ Чек #1 найден в базе ФНС (подлинный, ФФД 1.2)! Но обратите внимание на 2 важные детали: 1) Признак «Предоплата 100%» — обязательно запросите у Сергея 2-й чек «Полный расчёт» или накладную! 2) В чеке две ставки НДС: 10% (82,18 ₽) и 22% (6,67 ₽), всего 88,85 ₽ — без счёта-фактуры вычет взять нельзя!',
+      html: `
+        <div class="receipt-paper">
+          <div class="alpina-logo">a</div>
+          <div style="text-align:center; font-weight:800; font-size:15px; margin-bottom:4px;">Кассовый чек</div>
+          <div style="font-size:12px; color:#64748b;">06.12.2026 21:14:00</div>
+          <div class="r-flex" style="font-size:18px; font-weight:800; margin:4px 0 8px;"><span>Итого</span><span>941,00 ₽</span></div>
+          <div class="r-line-blue"></div>
+          <div class="r-flex" style="font-weight:700; margin-top:6px;"><span>Цель: Процесс непрерывного улучшения</span><span>904,00</span></div>
+          <div class="r-flex" style="font-size:11.5px; color:#64748b;"><span>Товар • <span class="r-tag">Предоплата 100%</span></span><span>в т.ч. НДС 10% — 82,18 ₽</span></div>
+          <div class="r-flex" style="font-weight:700; margin-top:8px;"><span>Доставка</span><span>37,00</span></div>
+          <div class="r-flex" style="font-size:11.5px; color:#64748b;"><span>Услуга • <span class="r-tag">Предоплата 100%</span></span><span>в т.ч. НДС 22% — 6,67 ₽</span></div>
+          <div class="r-line"></div>
+          <div class="r-flex" style="font-weight:700;"><span>Безналичными</span><span>941,00</span></div>
+          <div style="text-align:right; font-size:11.5px; color:#475569;">в т.ч. НДС 10% 82,18 ₽, в т.ч. НДС 22% 6,67 ₽</div>
+          <div class="r-line-blue"></div>
+          <div style="font-weight:800; margin-bottom:4px;">Реквизиты чека</div>
+          <div style="font-size:11.8px; color:#475569; line-height:1.5;">
+            Приход • Смена № 97 • Кассовый чек № 88 • ОСН<br>
+            <strong>ФД:</strong> 15164 &nbsp;|&nbsp; <strong>ФПД:</strong> 2337839931<br>
+            <strong>Версия ФФД:</strong> ФФД 1.2<br>
+            <strong>ФН:</strong> 7384440901559576<br>
+            РН ККТ: 0010519069000907<br>
+            <strong>ООО «АЛЬПИНА ПАБЛИШЕР»</strong> • ИНН 7705396957<br>
+            117342, Москва, ул. Бутлерова, 17Б<br>
+            Email покупателя: s.volkov@tchk-balansa.ru
+          </div>
+          ${QR_SVG}
+        </div>`
+    },
+    2: {
+      title: 'Чек ОФД #2 — ООО «УМНЫЙ РИТЕЙЛ» (Самокат)',
+      fn: '7382440900403997',
+      fd: '236388',
+      fpd: '3463744508',
+      sum: 72.00,
+      type: 'Приход',
+      hint: '✅ Чек #2 в базе ФНС подлинный (ФФД 1.2), НО принять его в АО-1 всё равно НЕЛЬЗЯ! 1) Это еда из доставки (сырники, блины, омлет) — питание в командировке покрывается суточными! 2) Дата 21.11.2026 вообще не относится к декабрьской командировке 14–16.12.2026!',
+      html: `
+        <div class="receipt-paper">
+          <div style="text-align:center; font-weight:800; font-size:13px;">ООО «УМНЫЙ РИТЕЙЛ»</div>
+          <div style="text-align:center; font-size:11.5px; color:#64748b;">ИНН 7811657720 • www.samokat.ru</div>
+          <div style="text-align:center; font-weight:800; margin:8px 0 4px;">КАССОВЫЙ ЧЕК № 900</div>
+          <div class="r-flex"><span>Приход • ОСН • Интернет: Да</span><strong>21.11.2026 12:16</strong></div>
+          <div class="r-flex" style="font-size:11.5px; color:#64748b;"><span>Покупатель: s.volkov@tchk-balansa.ru</span><span>Смена 149</span></div>
+          <div class="r-line"></div>
+          <div class="r-flex"><span>1. Сырники Creative Kitchen (чернич.-малин.)</span><span>3,14</span></div>
+          <div class="r-flex"><span>2. Блины Шоколадница с мясом (3 шт. × 3,39)</span><span>10,17</span></div>
+          <div class="r-flex"><span>3. Омлет с картофелем, сыром и ветчиной</span><span>3,19</span></div>
+          <div class="r-flex"><span>4. Сырники с вишнёвой начинкой (НДС 22/122)</span><span>2,00</span></div>
+          <div class="r-flex"><span>5. Омлет с творожным сыром и сёмгой (22/122)</span><span>4,50</span></div>
+          <div class="r-flex"><span>6. Сборка и упаковка (НДС 22/122)</span><span>49,00</span></div>
+          <div style="font-size:11px; color:#92400e; margin-top:4px;">Способ расчёта по всем позициям: <span class="r-tag">ПРЕДОПЛАТА 100%</span></div>
+          <div class="r-line"></div>
+          <div class="r-flex" style="font-size:16px; font-weight:800;"><span>ИТОГ (Безналичными)</span><span>72,00 ₽</span></div>
+          <div class="r-flex" style="font-size:11.5px; color:#64748b;"><span>НДС 10/110: 1,51 ₽</span><span>НДС 22/122: 10,01 ₽</span></div>
+          <div class="r-line"></div>
+          <div style="font-size:11.8px; color:#475569; line-height:1.5;">
+            <strong>№ ФН:</strong> 7382440900403997<br>
+            РН ККТ: 0008160110042997<br>
+            <strong>№ ФД:</strong> 236388 &nbsp;|&nbsp; <strong>ФПД:</strong> 3463744508<br>
+            <strong>Версия ФФД:</strong> 1.2 (Платформа ОФД)
+          </div>
+          ${QR_SVG}
+        </div>`
+    },
+    3: {
+      title: 'Чек ОФД #3 — Яндекс Пэй / Карта «Тройка»',
+      fn: '7380440902914124',
+      fd: '33208',
+      fpd: '510112691',
+      sum: 200.00,
+      type: 'Приход',
+      hint: '✅ Чек #3 найден в базе ФНС (подлинный)! Обратите внимание на слово «АГЕНТ» и «ИНН Поставщика: 7702038150» (ГУП «Московский метрополитен») — именно его укажем поставщиком в 1С! НДС нет (Без НДС).',
+      html: `
+        <div class="receipt-paper receipt-mono">
+          <div style="text-align:center; font-weight:700;">ООО «ФИНАНСОВЫЕ И ПЛАТЕЖНЫЕ ТЕХНОЛОГИИ»</div>
+          <div style="text-align:center; font-size:11.5px;">ИНН: 9705212635 • pay.yandex.ru<br>119034, г. Москва, ул. Льва Толстого, д. 16</div>
+          <div style="text-align:center; font-weight:800; font-size:14px; margin:8px 0;">Кассовый чек. Приход</div>
+          <div class="r-flex"><span>№ 249 • Смена № 258</span><strong>15.12.26 13:17</strong></div>
+          <div class="r-line"></div>
+          <div style="font-weight:700;">1. Проездной билет «Кошелёк» (карта Тройка № 3986201213), ГУП Московский метрополитен</div>
+          <div class="r-flex"><span>1.000 × 200.00</span><strong>200.00</strong></div>
+          <div style="font-size:11.5px; margin-top:4px;">
+            <span class="r-tag">АГЕНТ</span> &nbsp;<strong>ИНН Поставщика: 7702038150</strong><br>
+            Признак способа расчёта: ПРЕДОПЛАТА 100%
+          </div>
+          <div class="r-line"></div>
+          <div class="r-flex"><span>ИТОГО без НДС</span><span>200.00</span></div>
+          <div class="r-flex" style="font-size:15px; font-weight:800;"><span>Итого (БЕЗНАЛИЧНЫМИ)</span><span>200.00</span></div>
+          <div class="r-line"></div>
+          <div style="font-size:11.8px; line-height:1.5;">
+            № ККТ: 0009943266001009<br>
+            <strong>№ ФН:</strong> 7380440902914124<br>
+            <strong>№ ФД:</strong> 33208 &nbsp;|&nbsp; <strong>ФП:</strong> 510112691<br>
+            СНО: ОСН • Сайт ФНС: www.nalog.gov.ru
+          </div>
+          ${QR_SVG}
+        </div>`
+    }
+  };
+
+  let viewedReceipts = { 1: false, 2: false, 3: false };
+  let fnsVerified = { 1: false, 2: false, 3: false };
+  let currentFnsId = 1;
+  let unlockedStage = 1;
+
+  function parseNum(str) {
+    if (!str) return NaN;
+    const cleaned = String(str).replace(/\s+/g, '').replace(',', '.');
+    return parseFloat(cleaned);
+  }
+
+  function showMsg(id, ok, text) {
+    const el = document.getElementById(id);
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.innerHTML = text;
+  }
+
+  function openReceipt(id) {
+    viewedReceipts[id] = true;
+    document.getElementById('att-' + id).classList.add('viewed');
+    document.getElementById('seen-' + id).innerText = 'Просмотрен ✅';
+    document.getElementById('seen-' + id).style.color = '#047857';
+    document.getElementById('modal-title').innerText = RECEIPTS[id].title;
+    document.getElementById('modal-content').innerHTML = RECEIPTS[id].html;
+    document.getElementById('receipt-modal').classList.add('open');
+  }
+
+  function closeReceipt() {
+    document.getElementById('receipt-modal').classList.remove('open');
+  }
+
+  function goStage(n) {
+    if (n > unlockedStage) return;
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.getElementById('stage-' + n).classList.add('active');
+    for (let i = 1; i <= 4; i++) {
+      const btn = document.getElementById('tab-' + i);
+      btn.classList.remove('active');
+      if (i === n) btn.classList.add('active');
+      btn.disabled = i > unlockedStage;
+    }
+    if (n === 2) selectFnsCheck(currentFnsId);
+  }
+
+  function markDone(n) {
+    document.getElementById('tab-' + n).classList.add('done');
+    if (n + 1 > unlockedStage && n < 4) {
+      unlockedStage = n + 1;
+      document.getElementById('tab-' + (n + 1)).disabled = false;
+    }
+  }
+
+  function checkStage1() {
+    const v1 = document.getElementById('v-1').value;
+    const v2 = document.getElementById('v-2').value;
+    const v3 = document.getElementById('v-3').value;
+
+    if (!v1 || !v2 || !v3) {
+      showMsg('msg-1', false, '❌ Выберите решение по всем трём чекам из письма!');
+      return;
+    }
+    if (v1 !== 'ok') {
+      showMsg('msg-1', false, '❌ Проверьте Чек #1 (Альпина Паблишер): деловая книга «Цель» куплена по приказу директора для отдела логистики — принять можно (но обязательно запросим у сотрудника закрывающий 2-й чек «Полный расчёт» или накладную, так как чек пробит на «Предоплата 100%»!).');
+      return;
+    }
+    if (v2 !== 'no') {
+      showMsg('msg-1', false, '❌ Осторожно с Чеком #2 (Самокат, 72 ₽)! Сырники, блины и омлет — это личное питание сотрудника (покрывается суточными по Постановлению № 501!), да ещё и дата 21.11.2026 вообще не попадает в декабрьскую командировку 14–16.12.2026! Такой чек нужно ОТКЛОНИТЬ!');
+      return;
+    }
+    if (v3 !== 'ok') {
+      showMsg('msg-1', false, '❌ Проверьте Чек #3 (Тройка, 200 ₽): поездка на метро 15.12.2026 в Москве прямо во время командировки на переговоры с клиентами — законный командировочный расход!');
+      return;
+    }
+
+    showMsg('msg-1', true, '✅ Браво! Вы идеально отфильтровали почту: Альпину и Тройку берём в работу, а ноябрьские сырники из Самоката смело отклоняем! Переходим к проверке чеков в сервисе ФНС...');
+    markDone(1);
+    setTimeout(() => goStage(2), 950);
+  }
+
+  function selectFnsCheck(id) {
+    currentFnsId = id;
+    [1, 2, 3].forEach(i => {
+      const t = document.getElementById('ftab-' + i);
+      t.classList.remove('active');
+      if (i === id) t.classList.add('active');
+    });
+    document.getElementById('fns-receipt-preview').innerHTML = RECEIPTS[id].html;
+    document.getElementById('fns-fn').value = fnsVerified[id] ? RECEIPTS[id].fn : '';
+    document.getElementById('fns-fd').value = fnsVerified[id] ? RECEIPTS[id].fd : '';
+    document.getElementById('fns-fpd').value = fnsVerified[id] ? RECEIPTS[id].fpd : '';
+    document.getElementById('fns-sum').value = fnsVerified[id] ? RECEIPTS[id].sum.toFixed(2) : '';
+    document.getElementById('fns-type').value = 'Приход';
+    document.getElementById('msg-2').className = 'msg';
+  }
+
+  function autoFillCurrentFns() {
+    const r = RECEIPTS[currentFnsId];
+    document.getElementById('fns-fn').value = r.fn;
+    document.getElementById('fns-fd').value = r.fd;
+    document.getElementById('fns-fpd').value = r.fpd;
+    document.getElementById('fns-sum').value = r.sum.toFixed(2);
+    document.getElementById('fns-type').value = r.type;
+  }
+
+  function verifyFns() {
+    const r = RECEIPTS[currentFnsId];
+    const fn = document.getElementById('fns-fn').value.replace(/\s+/g, '');
+    const fd = document.getElementById('fns-fd').value.replace(/\s+/g, '');
+    const fpd = document.getElementById('fns-fpd').value.replace(/\s+/g, '');
+    const sum = parseNum(document.getElementById('fns-sum').value);
+    const type = document.getElementById('fns-type').value;
+
+    if (fn !== r.fn) {
+      showMsg('msg-2', false, '❌ Неверный номер ФН (16 цифр)! Сверьтесь с образцом чека слева (или нажмите «Вставить из чека ⚡»).');
+      return;
+    }
+    if (fd !== r.fd) {
+      showMsg('msg-2', false, '❌ Неверный номер ФД! Посмотрите поле «ФД» в нижней части чека.');
+      return;
+    }
+    if (fpd !== r.fpd) {
+      showMsg('msg-2', false, '❌ Неверный ФПД (фискальный признак документа)! Проверьте цифры в чеке слева.');
+      return;
+    }
+    if (isNaN(sum) || Math.abs(sum - r.sum) > 0.005) {
+      showMsg('msg-2', false, '❌ Сумма чека не совпадает с итогом в чеке (' + r.sum.toFixed(2) + ' ₽)!');
+      return;
+    }
+    if (type !== r.type) {
+      showMsg('msg-2', false, '❌ Признак расчёта в этом чеке — «Приход»!');
+      return;
+    }
+
+    fnsVerified[currentFnsId] = true;
+    document.getElementById('ftab-' + currentFnsId).classList.add('verified');
+    document.getElementById('fstat-' + currentFnsId).innerText = '✅';
+    showMsg('msg-2', true, r.hint);
+
+    if (fnsVerified[1] && fnsVerified[3]) {
+      markDone(2);
+      document.getElementById('btn-to-stage3').style.display = 'inline-block';
+    }
+  }
+
+  function checkStage3() {
+    const s1 = parseNum(document.getElementById('ao-s1').value);
+    const s2 = parseNum(document.getElementById('ao-s2').value);
+    const s3 = parseNum(document.getElementById('ao-s3').value);
+    const c1 = document.getElementById('ao-c1').value;
+    const c2 = document.getElementById('ao-c2').value;
+    const c3 = document.getElementById('ao-c3').value;
+    const total = parseNum(document.getElementById('ao-total').value);
+    const rType = document.getElementById('ao-res-type').value;
+    const diff = parseNum(document.getElementById('ao-diff').value);
+
+    if (Math.abs(s1 - 2100) > 0.01) {
+      showMsg('msg-3', false, '❌ Строка 1 (Суточные): 3 дня командировки (14, 15, 16 декабря) × 700 ₽ = <strong>2 100 ₽</strong>!');
+      return;
+    }
+    if (c1 !== '44' && c1 !== '26') {
+      showMsg('msg-3', false, '❌ Для суточных менеджера выберите счёт затрат 44 (или 26), а не 91.02!');
+      return;
+    }
+    if (Math.abs(s2 - 200) > 0.01) {
+      showMsg('msg-3', false, '❌ Строка 2 (Тройка): сумма по чеку ФД 33208 равна <strong>200 ₽</strong>!');
+      return;
+    }
+    if (c2 !== '44' && c2 !== '26') {
+      showMsg('msg-3', false, '❌ Расходы на проезд в командировке списываются на счёт затрат 44 (или 26), а не на 50!');
+      return;
+    }
+    if (Math.abs(s3 - 941) > 0.01) {
+      showMsg('msg-3', false, '❌ Строка 3 (Альпина Паблишер): общая сумма по чеку ФД 15164 равна <strong>941 ₽</strong> (904 + 37)!');
+      return;
+    }
+    if (c3 !== '26' && c3 !== '44') {
+      showMsg('msg-3', false, '❌ Профессиональная литература списывается на счёт 26 (или 44), а не на счёт 68.90 (ЕНС)!');
+      return;
+    }
+    if (Math.abs(total - 3241) > 0.01) {
+      showMsg('msg-3', false, '❌ Пересчитайте «Итого утверждено»: 2 100 + 200 + 941 = <strong>3 241 ₽</strong> (чек Самоката 72 ₽ сюда НЕ входит!).');
+      return;
+    }
+    if (rType !== 'ost') {
+      showMsg('msg-3', false, '❌ Выдали аванс 5 000 ₽, а израсходовано 3 241 ₽ — значит, у Сергея образовался <strong>Остаток к возврату</strong>!');
+      return;
+    }
+    if (Math.abs(diff - 1759) > 0.01) {
+      showMsg('msg-3', false, '❌ Пересчитайте остаток к возврату: 5 000 − 3 241 = <strong>1 759 ₽</strong>!');
+      return;
+    }
+
+    showMsg('msg-3', true, '✅ Безупречно! Форма АО-1 сошлась до копейки: утверждено 3 241,00 ₽, остаток к возврату 1 759,00 ₽. Открываем 1С:Бухгалтерию!');
+    markDone(3);
+    setTimeout(() => goStage(4), 950);
+  }
+
+  function checkStage4() {
+    const q1 = document.getElementById('q1c-1').value;
+    const q2 = document.getElementById('q1c-2').value;
+    const q3 = document.getElementById('q1c-3').value;
+    const q4 = document.getElementById('q1c-4').value;
+
+    if (!q1 || !q2 || !q3 || !q4) {
+      showMsg('msg-4', false, '❌ Ответьте на все 4 вопроса перед проведением документа в 1С!');
+      return;
+    }
+    if (q1 !== 'prochee') {
+      showMsg('msg-4', false, '❌ Вопрос 1: суточные, командировочный проезд и расходы, списываемые сразу на счета затрат (26/44), заносятся в 1С на вкладку <strong>«Прочее»</strong> (а «Авансы» — это только таблица выданных денег, «Оплата» — погашение долга поставщику по счёту 60)!');
+      return;
+    }
+    if (q2 !== 'metro') {
+      showMsg('msg-4', false, '❌ Вопрос 2: в чеке прямо указано «АГЕНТ» и «ИНН Поставщика: 7702038150» — поставщиком услуги является именно <strong>ГУП «Московский метрополитен»</strong>, а Яндекс Пэй лишь принял платёж как агент!');
+      return;
+    }
+    if (q3 !== 'no') {
+      showMsg('msg-4', false, '❌ Вопрос 3 (главная ловушка НДС!): принять к вычету НДС без счёта-фактуры по п. 7 ст. 171 НК РФ можно только по билетам и гостиницам-БСО. По обычному кассовому чеку из книжного магазина без счёта-фактуры <strong>галочку «СФ» в 1С ставить НЕЛЬЗЯ</strong> — НДС 88,85 ₽ списывается на 91.02 без уменьшения налога на прибыль!');
+      return;
+    }
+    if (q4 !== 'pko') {
+      showMsg('msg-4', false, '❌ Вопрос 4: возврат неиспользованного подотчёта в кассу оформляется документом <strong>Поступление наличных (ПКО): Дт 50.01 Кт 71.01</strong> (и чек ККТ на возврат подотчёта пробивать НЕ нужно!).');
+      return;
+    }
+
+    showMsg('msg-4', true, '✅ Все 4 решения в 1С — на 10 из 10! Документ проведён, проводки сформированы ниже!');
+    markDone(4);
+    document.getElementById('victory-box').classList.add('show');
+    document.getElementById('victory-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('ЧЕК-ПОЧТА-2027').then(() => {
+      alert('Кодовое слово ЧЕК-ПОЧТА-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+</script>
+</body>
+</html>
