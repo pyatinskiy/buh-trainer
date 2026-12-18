@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Как пробить чек (ФФД 1.2 — 2027) | ООО «тчк баланса»</title>
+  <style>
+    :root {
+      --crimson: #e11d48;
+      --crimson-dark: #be123c;
+      --sidebar: #161822;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #d8dee6;
+      --bg: #eef2f6;
+      --white: #ffffff;
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+      --red-bg: #fef2f2;
+      --amber-bg: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      background: #f6f7f9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      min-height: 760px;
+    }
+
+    /* LEFT DARK SIDEBAR (like screenshot) */
+    .sidebar {
+      background: var(--sidebar);
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 6px;
+      gap: 16px;
+      font-size: 10.5px;
+      text-align: center;
+    }
+
+    .sb-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: 8px;
+      width: 100%;
+      user-select: none;
+    }
+    .sb-item.active {
+      background: rgba(225, 29, 72, 0.18);
+      color: #fb7185;
+      font-weight: 700;
+    }
+    .sb-icon { font-size: 18px; }
+
+    /* MAIN AREA */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .top-strip {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--navy);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--crimson);
+      display: inline-block;
+    }
+
+    .case-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .case-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--slate);
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .case-pill.active {
+      border-color: var(--crimson);
+      background: #fff1f2;
+      color: var(--crimson);
+    }
+    .case-pill.done {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: #047857;
+    }
+
+    /* TASK BANNER */
+    .task-banner {
+      margin: 14px 18px 0;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 13px 16px;
+      border-left: 5px solid var(--crimson);
+      font-size: 13.5px;
+    }
+    .task-banner strong { color: #fda4af; }
+    .task-badge {
+      display: inline-block;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+
+    /* CHECK FORM CARD ("Новый чек") */
+    .modal-card {
+      margin: 14px 18px;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #d8dee6;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      padding: 18px 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .modal-links {
+      display: flex;
+      gap: 14px;
+      font-size: 12.5px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--crimson);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12.5px;
+      padding: 0;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* TOP 2-COLUMN GRID (exact mirror of screenshot) */
+    .form-top-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .left-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .f-group {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .f-group.span2 { grid-column: 1 / -1; }
+
+    .f-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    select, input[type="text"], input[type="number"], input[type="date"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: #111827;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--crimson);
+    }
+
+    /* RIGHT ACCORDIONS (like screenshot) */
+    .right-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .acc-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .acc-head {
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .acc-head:hover { background: #f1f5f9; }
+    .acc-title { font-size: 13px; font-weight: 700; color: #1e293b; }
+    .acc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .acc-arrow { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+    .acc-box.open .acc-arrow { transform: rotate(180deg); }
+
+    .acc-body {
+      display: none;
+      padding: 10px 12px 12px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+    }
+    .acc-box.open .acc-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .acc-box.open .acc-body.single { grid-template-columns: 1fr; }
+
+    .internet-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .internet-box input { margin-top: 3px; accent-color: var(--crimson); width: 15px; height: 15px; cursor: pointer; }
+
+    /* ITEMS TABLE */
+    .section-bar {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: grid;
+      grid-template-columns: 2.1fr 0.7fr 0.9fr 0.9fr 1.15fr 1fr 0.75fr 32px;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 2.1fr 0.7fr 0.9fr 0.9fr 1.15fr 1fr 0.75fr 32px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .item-row input, .item-row select {
+      padding: 6px 7px;
+      font-size: 12.5px;
+    }
+
+    .item-cost {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--navy);
+    }
+
+    .del-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .del-btn:hover { background: #fee2e2; color: var(--crimson); border-color: #fca5a5; }
+
+    .add-link {
+      display: inline-block;
+      color: var(--crimson);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      margin: 4px 0 14px;
+      padding: 2px 0;
+    }
+    .add-link:hover { text-decoration: underline; }
+
+    /* PAYMENTS */
+    .pay-wrap {
+      max-width: 520px;
+    }
+    .pay-head {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 34px;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .pay-row {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 34px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    /* TOTAL & SUBMIT */
+    .total-block {
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .total-label { font-size: 12px; color: var(--muted); }
+    .total-val { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .total-sub { font-size: 12px; color: var(--muted); }
+
+    .btn-row { display: flex; gap: 10px; align-items: center; }
+
+    .btn-provesti {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      padding: 10px 30px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-provesti:hover { background: var(--crimson-dark); }
+
+    .btn-cancel {
+      background: #fff;
+      color: var(--crimson);
+      border: 1px solid #fda4af;
+      padding: 9px 20px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-cancel:hover { background: #fff1f2; }
+
+    /* FEEDBACK */
+    .msg {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #065f46; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--crimson); color: #991b1b; }
+
+    /* HISTORY LOG (like background table on screenshot) */
+    .history-card {
+      margin: 0 18px 14px;
+      background: #fff;
+      border: 1px solid #d8dee6;
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .history-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .hist-table th, .hist-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+    }
+    .hist-table th { color: var(--muted); font-weight: 700; font-size: 11.5px; }
+    .status-done {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 2px 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    /* VICTORY */
+    .victory {
+      display: none;
+      margin: 0 18px 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 2px solid var(--green);
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 10px auto;
+      padding: 10px 24px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1.5px dashed #34d399;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #34d399;
+    }
+
+    .footer {
+      margin-top: auto;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+      padding: 9px 18px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .form-top-grid { grid-template-columns: 1fr; }
+      .section-bar { display: none; }
+      .item-row {
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid #e2e8f0;
+        padding: 8px;
+        border-radius: 8px;
+        background: #f8fafc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-item"><span class="sb-icon">☰</span></div>
+    <div class="sb-item"><span class="sb-icon">💼</span><span>Услуги</span></div>
+    <div class="sb-item active"><span class="sb-icon">🧾</span><span>Фискализация</span></div>
+    <div class="sb-item"><span class="sb-icon">🏪</span><span>Кассы</span></div>
+    <div class="sb-item"><span class="sb-icon">🕒</span><span>История</span></div>
+    <div class="sb-item"><span class="sb-icon">🚚</span><span>Доставка</span></div>
+    <div class="sb-item"><span class="sb-icon">👥</span><span>Сотрудники</span></div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="main">
+    <div class="top-strip">
+      <div class="top-brand">
+        <span class="brand-dot"></span>
+        <span>Личный кабинет ККТ — ООО «тчк баланса» (ОСНО, ФФД 1.2)</span>
+      </div>
+      <div class="case-pills">
+        <button class="case-pill active" id="pill-1" onclick="loadCase(1)">1. Продажа (Интернет + Бонусы)</button>
+        <button class="case-pill" id="pill-2" onclick="loadCase(2)">2. Возврат (ИП Смирнов)</button>
+        <button class="case-pill" id="pill-3" onclick="loadCase(3)">3. Чек коррекции (ФФД 1.2)</button>
+      </div>
+    </div>
+
+    <!-- SCENARIO BRIEF -->
+    <div class="task-banner" id="task-banner"></div>
+
+    <!-- MODAL FORM "НОВЫЙ ЧЕК" -->
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Новый чек</div>
+        <div class="modal-links">
+          <button class="link-btn" onclick="resetForm()">Сбросить поля</button>
+          <button class="link-btn" onclick="showQuickTip()">💡 Подсказка по 54-ФЗ</button>
+        </div>
+      </div>
+
+      <div class="form-top-grid">
+        <!-- LEFT 6 SELECTS + CONTACT -->
+        <div class="left-fields">
+          <div class="f-group">
+            <span class="f-label">Магазин</span>
+            <select id="f-shop">
+              <option value="main">ООО «тчк баланса» — Магазин</option>
+              <option value="site">ООО «тчк баланса» — Интернет-сайт</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <span class="f-label">Система налогообложения</span>
+            <select id="f-sno">
+              <option value="ОСН">ОСН</option>
+              <option value="УСН Доход">УСН Доход</option>
+              <option value="УСН Доход-Расход">УСН Доход-Расход</option>
+              <option value="ПСН">ПСН</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <span class="f-label">Очередь</span>
+            <select id="f-ffd">
+              <option value="1.2">Очередь (ФФД 1.2)</option>
+              <option value="1.05">Старая очередь (ФФД 1.05 — отменён с 01.09.2027!)</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <span class="f-label">Печать бумажного чека</span>
+            <select id="f-print">
+              <option value="Не печатать">Не печатать</option>
+              <option value="Печатать">Печатать</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <span class="f-label">Тип операции</span>
+            <select id="f-op" onchange="onOpChange()">
+              <option value="Приход">Приход</option>
+              <option value="Возврат прихода">Возврат прихода</option>
+              <option value="Коррекция прихода">Коррекция прихода</option>
+              <option value="Коррекция возврата прихода">Коррекция возврата прихода</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <span class="f-label">Признак способа расчёта</span>
+            <select id="f-method">
+              <option value="Полный расчёт">Полный расчёт</option>
+              <option value="Предоплата 100%">Предоплата 100%</option>
+              <option value="Аванс">Аванс</option>
+            </select>
+          </div>
+          <div class="f-group span2">
+            <span class="f-label">Email или телефон покупателя</span>
+            <input type="text" id="f-contact" placeholder="Например: ivanov@mail.ru">
+          </div>
+        </div>
+
+        <!-- RIGHT ACCORDIONS + INTERNET CHECKBOX -->
+        <div class="right-fields">
+          <div class="acc-box" id="acc-buyer">
+            <div class="acc-head" onclick="toggleAcc('acc-buyer')">
+              <div>
+                <div class="acc-title">Реквизиты покупателя (теги 1227, 1228)</div>
+                <div class="acc-sub">Указывается при расчёте наличными/картой с ИП или ЮЛ</div>
+              </div>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="f-group">
+                <span class="f-label">Наименование / ФИО ИП</span>
+                <input type="text" id="f-buyer-name" placeholder="ИП Смирнов Иван Петрович">
+              </div>
+              <div class="f-group">
+                <span class="f-label">ИНН покупателя</span>
+                <input type="text" id="f-buyer-inn" placeholder="12 цифр (ИП) или 10 (ООО)">
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-box" id="acc-1192">
+            <div class="acc-head" onclick="toggleAcc('acc-1192')">
+              <div>
+                <div class="acc-title">Дополнительный реквизит чека (тег 1192)</div>
+                <div class="acc-sub">Указывается ФПД ошибочного чека при коррекции (ФФД 1.2)</div>
+              </div>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body single">
+              <div class="f-group">
+                <span class="f-label">ФПД ошибочного чека (тег 1192)</span>
+                <input type="text" id="f-tag1192" placeholder="Например: 3489120554">
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-box" id="acc-corr">
+            <div class="acc-head" onclick="toggleAcc('acc-corr')">
+              <div>
+                <div class="acc-title">Основание коррекции (теги 1173, 1178)</div>
+                <div class="acc-sub">Заполняется строго при формировании чека коррекции</div>
+              </div>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="f-group">
+                <span class="f-label">Тип коррекции</span>
+                <select id="f-corr-type">
+                  <option value="">— Не выбрано —</option>
+                  <option value="Самостоятельная">Самостоятельная операция</option>
+                  <option value="Предписание">По предписанию ФНС</option>
+                </select>
+              </div>
+              <div class="f-group">
+                <span class="f-label">Дата совершения расчёта</span>
+                <input type="text" id="f-corr-date" placeholder="17.03.2027">
+              </div>
+            </div>
+          </div>
+
+          <label class="internet-box">
+            <input type="checkbox" id="f-internet">
+            <div>
+              <div class="acc-title">Признак расчёта в сети «Интернет»</div>
+              <div class="acc-sub">При расчёте в сети «Интернет» обязательно указать email или телефон покупателя</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- POSITIONS TABLE -->
+      <div class="section-bar">
+        <span>Наименование</span>
+        <span>Кол-во</span>
+        <span>Цена ₽</span>
+        <span style="text-align:right;">Стоимость ₽</span>
+        <span>Налог (2027)</span>
+        <span>Предмет расчёта</span>
+        <span>Ед. изм.</span>
+        <span></span>
+      </div>
+      <div id="items-container"></div>
+      <button class="add-link" onclick="addItemRow()">+ Добавить позицию</button>
+
+      <!-- PAYMENTS -->
+      <div class="pay-wrap">
+        <div class="pay-head">
+          <span>Способ оплаты</span>
+          <span>Сумма ₽</span>
+          <span></span>
+        </div>
+        <div id="pays-container"></div>
+        <button class="add-link" onclick="addPayRow()">+ Добавить вид оплаты</button>
+      </div>
+
+      <!-- TOTAL & ACTIONS -->
+      <div class="total-block">
+        <div>
+          <div class="total-label">Итого по позициям:</div>
+          <div class="total-val" id="total-items">0,00 ₽</div>
+          <div class="total-sub" id="total-pays">Оплата: 0,00 ₽</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-provesti" onclick="submitCheque()">Провести</button>
+          <button class="btn-cancel" onclick="resetForm()">Отмена</button>
+        </div>
+      </div>
+
+      <div class="msg" id="form-msg"></div>
+    </div>
+
+    <!-- VICTORY BOX -->
+    <div class="victory" id="victory-box">
+      <div style="font-size:19px; font-weight:800; color:#34d399;">🎉 Все 3 чека успешно фискализированы в ФФД 1.2!</div>
+      <div style="font-size:13.5px; color:#cbd5e1; margin-top:4px;">Вы уверенно пробили интернет-продажу со смешанной оплатой бонусами (тег 1217), B2B-возврат ИП Смирнову с ИНН покупателя и чек коррекции с тегом 1192 и НДС 22%!</div>
+      <div style="margin-top:10px; font-size:12.5px; color:#e2e8f0;">Ваше секретное кодовое слово для Stepik:</div>
+      <div class="code-box">ЧЕК-ПРОБИТ-2027</div>
+      <div>
+        <button class="btn-provesti" style="background:#10b981; color:#052e16; padding:7px 18px; font-size:13px;" onclick="copyCode()">📋 Скопировать кодовое слово</button>
+      </div>
+    </div>
+
+    <!-- HISTORY LOG -->
+    <div class="history-card">
+      <div class="history-title">Задачи на печать • История пробитых чеков (ФФД 1.2)</div>
+      <table class="hist-table">
+        <thead>
+          <tr>
+            <th>№ операции</th>
+            <th>Тип операции</th>
+            <th>Детали</th>
+            <th>Сумма</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="history-body">
+          <tr>
+            <td style="color:#94a3b8;">431937262</td>
+            <td style="color:#94a3b8;">Приход (пример)</td>
+            <td style="color:#94a3b8;">Предыдущая смена — стройматериалы (НДС 22%)</td>
+            <td style="color:#94a3b8;">6 500,00 ₽</td>
+            <td><span class="status-done">Выполнена</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса • Бухгалтерская энциклопедия в 10 томах (Том 3 «Деньги»)</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CASES = {
+    1: {
+      badge: 'Ситуация 1 из 3 • ПРОДАЖА',
+      text: 'Покупатель-физлицо (<strong>ivanov@mail.ru</strong>) купил на сайте <strong>ООО «тчк баланса»</strong> (ОСНО, ставка <strong>НДС 22%</strong>, ФФД 1.2) <strong>2 банки краски по 2 000 ₽</strong> и заказал <strong>доставку за 500 ₽</strong> (сразу <em>Полный расчёт</em>, бумажный чек <em>не печатать</em>, покупка в сети «Интернет»!). Оплата смешанная: <strong>4 000 ₽</strong> картой (<strong>Безналичными</strong>) и <strong>500 ₽</strong> списано бонусными баллами (<strong>Встречным предоставлением, тег 1217</strong>). Сформируйте и проведите чек!',
+      tip: '💡 Подсказка по Кейсу 1: включите галочку «Признак расчёта в сети Интернет», введите email ivanov@mail.ru, добавьте 2 позиции (Товар «Краска» 2 × 2000 с НДС 22% и Услуга «Доставка» 1 × 500 с НДС 22%) и 2 вида оплаты («Безналичными» 4000 и «Встречным предоставлением» 500)!'
+    },
+    2: {
+      badge: 'Ситуация 2 из 3 • ВОЗВРАТ (B2B)',
+      text: 'Вчера <strong>ИП Смирнов Иван Петрович</strong> (ИНН <strong>772155443322</strong>) лично купил в офисе <strong>ООО «тчк баланса»</strong> (ОСНО, <strong>НДС 22%</strong>) за наличные <strong>1 перфоратор за 12 200 ₽</strong>. Сегодня он лично вернул перфоратор и получил <strong>12 200 ₽ наличными</strong> (нужен <em>бумажный чек</em>, НЕ интернет!). Не забудьте указать реквизиты покупателя-ИП!',
+      tip: '💡 Подсказка по Кейсу 2: выберите «Возврат прихода», «Печатать», снимите галочку «Интернет», откройте блок «Реквизиты покупателя» и впишите «ИП Смирнов Иван Петрович» + ИНН 772155443322. Позиция: Товар 1 × 12200 (НДС 22%), оплата: Наличные 12200 ₽!'
+    },
+    3: {
+      badge: 'Ситуация 3 из 3 • ЧЕК КОРРЕКЦИИ (ФФД 1.2)',
+      text: 'Вчера, <strong>17.03.2027</strong>, кассир <strong>ООО «тчк баланса»</strong> (ОСНО) продал физлицу за <strong>наличные</strong> <strong>5 мешков штукатурки по 1 220 ₽</strong> (итого <strong>6 100 ₽</strong>, <em>Полный расчёт</em>), но по ошибке пробил старую ставку НДС 20% (ФПД ошибочного чека: <strong>3489120554</strong>). Аннулирующий возврат уже сделан — теперь самостоятельно (до проверки ФНС!) пробейте правильный чек <strong>Коррекция прихода</strong> на ФФД 1.2 с верным <strong>НДС 22%</strong>, тегом <strong>1192</strong> и датой расчёта <strong>17.03.2027</strong>!',
+      tip: '💡 Подсказка по Кейсу 3: выберите «Коррекция прихода», ФФД 1.2, откройте «Дополнительный реквизит (тег 1192)» → впишите 3489120554, откройте «Основание коррекции» → «Самостоятельная операция» и дата 17.03.2027. В ФФД 1.2 обязательно укажите позицию (Товар 5 × 1220, НДС 22%) и оплату Наличные 6100 ₽!'
+    }
+  };
+
+  let activeCase = 1;
+  let solved = { 1: false, 2: false, 3: false };
+  let opCounter = 431937263;
+
+  function parseNum(v) {
+    if (v === null || v === undefined) return 0;
+    const n = parseFloat(String(v).replace(/\s+/g, '').replace(',', '.'));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function formatRub(n) {
+    return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+  }
+
+  function toggleAcc(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function onOpChange() {
+    const op = document.getElementById('f-op').value;
+    if (op.includes('Коррекция')) {
+      document.getElementById('acc-1192').classList.add('open');
+      document.getElementById('acc-corr').classList.add('open');
+    }
+  }
+
+  function addItemRow(name = '', qty = 1, price = 0, vat = '22', subj = 'Товар', unit = 'шт') {
+    const wrap = document.getElementById('items-container');
+    const div = document.createElement('div');
+    div.className = 'item-row';
+    div.innerHTML = `
+      <input type="text" class="i-name" placeholder="Наименование товара/услуги" value="${name}">
+      <input type="text" class="i-qty" placeholder="1" value="${qty}" oninput="recalcTotals()">
+      <input type="text" class="i-price" placeholder="0" value="${price || ''}" oninput="recalcTotals()">
+      <div class="item-cost">0,00</div>
+      <select class="i-vat">
+        <option value="22" ${vat==='22'?'selected':''}>НДС 22%</option>
+        <option value="20" ${vat==='20'?'selected':''}>НДС 20% (устарел!)</option>
+        <option value="10" ${vat==='10'?'selected':''}>НДС 10%</option>
+        <option value="5" ${vat==='5'?'selected':''}>НДС 5% (УСН)</option>
+        <option value="0" ${vat==='0'?'selected':''}>Без НДС</option>
+      </select>
+      <select class="i-subj">
+        <option value="Товар" ${subj==='Товар'?'selected':''}>Товар</option>
+        <option value="Услуга" ${subj==='Услуга'?'selected':''}>Услуга</option>
+        <option value="Работа" ${subj==='Работа'?'selected':''}>Работа</option>
+        <option value="Платёж" ${subj==='Платёж'?'selected':''}>Платёж</option>
+      </select>
+      <select class="i-unit">
+        <option value="шт" ${unit==='шт'?'selected':''}>шт</option>
+        <option value="усл" ${unit==='усл'?'selected':''}>усл</option>
+        <option value="кг" ${unit==='кг'?'selected':''}>кг</option>
+      </select>
+      <button class="del-btn" title="Удалить" onclick="this.parentElement.remove(); recalcTotals();">🗑</button>
+    `;
+    wrap.appendChild(div);
+    recalcTotals();
+  }
+
+  function addPayRow(type = 'Безналичными', sum = '') {
+    const wrap = document.getElementById('pays-container');
+    const div = document.createElement('div');
+    div.className = 'pay-row';
+    div.innerHTML = `
+      <select class="p-type">
+        <option value="Безналичными" ${type==='Безналичными'?'selected':''}>Безналичными</option>
+        <option value="Наличные" ${type==='Наличные'?'selected':''}>Наличные</option>
+        <option value="Встречным предоставлением" ${type==='Встречным предоставлением'?'selected':''}>Встречным предоставлением (бонусы, тег 1217)</option>
+        <option value="Предоплата" ${type==='Предоплата'?'selected':''}>Зачёт предоплаты (аванса)</option>
+      </select>
+      <input type="text" class="p-sum" placeholder="0" value="${sum}" oninput="recalcTotals()">
+      <button class="del-btn" title="Удалить" onclick="this.parentElement.remove(); recalcTotals();">🗑</button>
+    `;
+    wrap.appendChild(div);
+    recalcTotals();
+  }
+
+  function recalcTotals() {
+    let itemsTotal = 0;
+    document.querySelectorAll('.item-row').forEach(row => {
+      const q = parseNum(row.querySelector('.i-qty').value);
+      const p = parseNum(row.querySelector('.i-price').value);
+      const cost = q * p;
+      row.querySelector('.item-cost').innerText = cost.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      itemsTotal += cost;
+    });
+    let paysTotal = 0;
+    document.querySelectorAll('.pay-row').forEach(row => {
+      paysTotal += parseNum(row.querySelector('.p-sum').value);
+    });
+    document.getElementById('total-items').innerText = formatRub(itemsTotal);
+    const payEl = document.getElementById('total-pays');
+    payEl.innerText = 'Оплата: ' + formatRub(paysTotal);
+    payEl.style.color = (itemsTotal > 0 && Math.abs(itemsTotal - paysTotal) < 0.01) ? '#047857' : '#64748b';
+  }
+
+  function resetForm() {
+    document.getElementById('f-shop').value = activeCase === 1 ? 'site' : 'main';
+    document.getElementById('f-sno').value = 'ОСН';
+    document.getElementById('f-ffd').value = '1.2';
+    document.getElementById('f-print').value = 'Не печатать';
+    document.getElementById('f-op').value = 'Приход';
+    document.getElementById('f-method').value = 'Полный расчёт';
+    document.getElementById('f-contact').value = '';
+    document.getElementById('f-buyer-name').value = '';
+    document.getElementById('f-buyer-inn').value = '';
+    document.getElementById('f-tag1192').value = '';
+    document.getElementById('f-corr-type').value = '';
+    document.getElementById('f-corr-date').value = '';
+    document.getElementById('f-internet').checked = false;
+    ['acc-buyer', 'acc-1192', 'acc-corr'].forEach(id => document.getElementById(id).classList.remove('open'));
+    document.getElementById('items-container').innerHTML = '';
+    document.getElementById('pays-container').innerHTML = '';
+    addItemRow();
+    addPayRow();
+    document.getElementById('form-msg').className = 'msg';
+  }
+
+  function loadCase(n) {
+    activeCase = n;
+    [1, 2, 3].forEach(i => {
+      const p = document.getElementById('pill-' + i);
+      p.classList.remove('active');
+      if (i === n) p.classList.add('active');
+    });
+    const c = CASES[n];
+    document.getElementById('task-banner').innerHTML = `<span class="task-badge">${c.badge}</span> ${c.text}`;
+    resetForm();
+  }
+
+  function showQuickTip() {
+    showMsg(true, CASES[activeCase].tip);
+  }
+
+  function showMsg(ok, text) {
+    const el = document.getElementById('form-msg');
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.innerHTML = text;
+  }
+
+  function getItems() {
+    const res = [];
+    document.querySelectorAll('.item-row').forEach(row => {
+      const name = row.querySelector('.i-name').value.trim();
+      const qty = parseNum(row.querySelector('.i-qty').value);
+      const price = parseNum(row.querySelector('.i-price').value);
+      const vat = row.querySelector('.i-vat').value;
+      const subj = row.querySelector('.i-subj').value;
+      res.push({ name, qty, price, cost: qty * price, vat, subj });
+    });
+    return res;
+  }
+
+  function getPays() {
+    const res = [];
+    document.querySelectorAll('.pay-row').forEach(row => {
+      res.push({
+        type: row.querySelector('.p-type').value,
+        sum: parseNum(row.querySelector('.p-sum').value)
+      });
+    });
+    return res;
+  }
+
+  function submitCheque() {
+    const sno = document.getElementById('f-sno').value;
+    const ffd = document.getElementById('f-ffd').value;
+    const prn = document.getElementById('f-print').value;
+    const op = document.getElementById('f-op').value;
+    const method = document.getElementById('f-method').value;
+    const contact = document.getElementById('f-contact').value.trim().toLowerCase();
+    const bName = document.getElementById('f-buyer-name').value.trim().toLowerCase();
+    const bInn = document.getElementById('f-buyer-inn').value.replace(/\s+/g, '');
+    const tag1192 = document.getElementById('f-tag1192').value.replace(/\s+/g, '');
+    const cType = document.getElementById('f-corr-type').value;
+    const cDate = document.getElementById('f-corr-date').value.trim();
+    const internet = document.getElementById('f-internet').checked;
+    const items = getItems();
+    const pays = getPays();
+
+    // Базовые общие проверки 2027 года
+    if (sno !== 'ОСН') {
+      return showMsg(false, '❌ ООО «тчк баланса» работает на общей системе налогообложения — выберите СНО <strong>«ОСН»</strong>!');
+    }
+    if (ffd !== '1.2') {
+      return showMsg(false, '❌ С 1 сентября 2027 года форматы ФФД 1.05 и 1.1 отменены (Приказ ФНС № ЕД-1-20/658@) — выбираем строго <strong>«Очередь (ФФД 1.2)»</strong>!');
+    }
+    if (items.length === 0 || items.some(i => !i.name || i.cost <= 0)) {
+      return showMsg(false, '❌ Заполните наименование, количество и цену во всех позициях чека!');
+    }
+    if (items.some(i => i.vat === '20')) {
+      return showMsg(false, '❌ Ставка НДС 20% устарела! С 01.01.2026 (и весь 2027 год без поблажек) основная ставка — <strong>НДС 22%</strong>!');
+    }
+
+    const totalItems = items.reduce((s, i) => s + i.cost, 0);
+    const totalPays = pays.reduce((s, p) => s + p.sum, 0);
+    if (Math.abs(totalItems - totalPays) > 0.01) {
+      return showMsg(false, '❌ Сумма позиций (' + formatRub(totalItems) + ') не совпадает с суммой оплаты (' + formatRub(totalPays) + ')!');
+    }
+
+    // ==================== CASE 1 ====================
+    if (activeCase === 1) {
+      if (op !== 'Приход') return showMsg(false, '❌ Для продажи покупателю выберите тип операции <strong>«Приход»</strong>!');
+      if (method !== 'Полный расчёт') return showMsg(false, '❌ В условии указана одновременная передача товара — выберите способ расчёта <strong>«Полный расчёт»</strong>!');
+      if (prn !== 'Не печатать') return showMsg(false, '❌ При расчёте в сети Интернет бумажный чек печатать не нужно — выберите <strong>«Не печатать»</strong>!');
+      if (!internet) return showMsg(false, '❌ Покупка совершена на сайте! Обязательно поставьте галочку <strong>«Признак расчёта в сети Интернет»</strong>!');
+      if (contact !== 'ivanov@mail.ru') return showMsg(false, '❌ Укажите email покупателя для отправки электронного чека: <strong>ivanov@mail.ru</strong>!');
+      if (items.length !== 2) return showMsg(false, '❌ В заказе должно быть <strong>2 отдельные позиции</strong>: «Краска» (2 × 2 000 ₽) и «Доставка» (1 × 500 ₽) — нажмите «+ Добавить позицию»!');
+
+      const paint = items.find(i => Math.abs(i.qty - 2) < 0.01 && Math.abs(i.price - 2000) < 0.01);
+      const deliv = items.find(i => Math.abs(i.qty - 1) < 0.01 && Math.abs(i.price - 500) < 0.01);
+      if (!paint) return showMsg(false, '❌ Проверьте позицию «Краска»: количество <strong>2</strong>, цена <strong>2 000 ₽</strong> (стоимость 4 000 ₽)!');
+      if (paint.vat !== '22' || paint.subj !== 'Товар') return showMsg(false, '❌ Для краски выберите налог <strong>НДС 22%</strong> и предмет расчёта <strong>«Товар»</strong>!');
+      if (!deliv) return showMsg(false, '❌ Проверьте позицию «Доставка»: количество <strong>1</strong>, цена <strong>500 ₽</strong>!');
+      if (deliv.vat !== '22' || deliv.subj !== 'Услуга') return showMsg(false, '❌ Для доставки выберите налог <strong>НДС 22%</strong> и предмет расчёта <strong>«Услуга»</strong>!');
+
+      const payCard = pays.find(p => p.type === 'Безналичными' && Math.abs(p.sum - 4000) < 0.01);
+      const payBonus = pays.find(p => p.type === 'Встречным предоставлением' && Math.abs(p.sum - 500) < 0.01);
+      if (!payCard || !payBonus) {
+        return showMsg(false, '❌ Проверьте смешанную оплату! Нажмите «+ Добавить вид оплаты»: <strong>Безналичными — 4 000 ₽</strong> и бонусы строго как <strong>Встречным предоставлением (тег 1217) — 500 ₽</strong>!');
+      }
+
+      markCaseSolved(1, 'Приход', 'Интернет-продажа (краска + доставка, НДС 22%, бонусы тег 1217)', 4500);
+      showMsg(true, '✅ Чек #1 успешно пробит! Интернет-продажа с НДС 22% и бонусами по тегу 1217 улетела в ОФД и на ivanov@mail.ru. Переходим к Ситуации 2 (Возврат ИП Смирнову)!');
+      return;
+    }
+
+    // ==================== CASE 2 ====================
+    if (activeCase === 2) {
+      if (op !== 'Возврат прихода') return showMsg(false, '❌ Покупатель вернул товар, а мы отдали деньги — выберите тип операции <strong>«Возврат прихода»</strong>!');
+      if (method !== 'Полный расчёт') return showMsg(false, '❌ Выберите способ расчёта <strong>«Полный расчёт»</strong>!');
+      if (prn !== 'Печатать') return showMsg(false, '❌ ИП Смирнов приехал лично в офис и email не давал — выберите <strong>«Печатать»</strong> бумажный чек!');
+      if (internet) return showMsg(false, '❌ Возврат происходит при личном визите в офисе — снимите галочку <strong>«Признак расчёта в сети Интернет»</strong>!');
+      if (!bName.includes('смирнов') || bInn !== '772155443322') {
+        document.getElementById('acc-buyer').classList.add('open');
+        return showMsg(false, '❌ Это B2B-расчёт наличными с ИП! Раскройте блок <strong>«Реквизиты покупателя»</strong> и укажите <strong>ИП Смирнов Иван Петрович</strong> и ИНН <strong>772155443322</strong>!');
+      }
+      if (items.length !== 1 || Math.abs(items[0].qty - 1) > 0.01 || Math.abs(items[0].price - 12200) > 0.01) {
+        return showMsg(false, '❌ Проверьте позицию: 1 перфоратор по цене <strong>12 200 ₽</strong>!');
+      }
+      if (items[0].vat !== '22' || items[0].subj !== 'Товар') {
+        return showMsg(false, '❌ Для перфоратора укажите налог <strong>НДС 22%</strong> и предмет расчёта <strong>«Товар»</strong>!');
+      }
+      if (pays.length !== 1 || pays[0].type !== 'Наличные' || Math.abs(pays[0].sum - 12200) > 0.01) {
+        return showMsg(false, '❌ ИП Смирнову вернули деньги из кассы — выберите способ оплаты <strong>«Наличные»</strong> на сумму <strong>12 200 ₽</strong>!');
+      }
+
+      markCaseSolved(2, 'Возврат прихода', 'B2B-возврат ИП Смирнов (ИНН 772155443322), наличные, НДС 22%', 12200);
+      showMsg(true, '✅ Чек #2 успешно пробит! B2B-возврат ИП Смирнову с тегами 1227/1228 оформлен безупречно. Переходим к финальной Ситуации 3 (Чек коррекции ФФД 1.2)!');
+      return;
+    }
+
+    // ==================== CASE 3 ====================
+    if (activeCase === 3) {
+      if (op !== 'Коррекция прихода') return showMsg(false, '❌ Для пробития верного чека взамен ошибочного выберите тип операции <strong>«Коррекция прихода»</strong>!');
+      if (method !== 'Полный расчёт') return showMsg(false, '❌ Товар был передан полностью — выберите <strong>«Полный расчёт»</strong>!');
+      if (internet) return showMsg(false, '❌ Продажа была на кассе в магазине — галочку «Интернет» ставить не нужно!');
+      if (tag1192 !== '3489120554') {
+        document.getElementById('acc-1192').classList.add('open');
+        return showMsg(false, '❌ В ФФД 1.2 при исправлении ошибки обязательно заполните блок <strong>«Дополнительный реквизит чека (тег 1192)»</strong> — впишите ФПД ошибочного чека <strong>3489120554</strong>!');
+      }
+      if (cType !== 'Самостоятельная') {
+        document.getElementById('acc-corr').classList.add('open');
+        return showMsg(false, '❌ Мы нашли ошибку сами ДО проверки ФНС — выберите в «Основании коррекции» тип <strong>«Самостоятельная операция»</strong> (это освобождает от штрафа по примечанию к ст. 14.5 КоАП РФ!)!');
+      }
+      if (cDate !== '17.03.2027' && cDate !== '2027-03-17') {
+        document.getElementById('acc-corr').classList.add('open');
+        return showMsg(false, '❌ В блоке «Основание коррекции» укажите точную дату ошибочного расчёта: <strong>17.03.2027</strong>!');
+      }
+      if (items.length !== 1 || Math.abs(items[0].qty - 5) > 0.01 || Math.abs(items[0].price - 1220) > 0.01) {
+        return showMsg(false, '❌ В ФФД 1.2 чек коррекции обязан содержать полную номенклатуру: <strong>5 мешков штукатурки по 1 220 ₽</strong> (итого 6 100 ₽)!');
+      }
+      if (items[0].vat !== '22' || items[0].subj !== 'Товар') {
+        return showMsg(false, '❌ Исправляем старую ставку на верную — укажите <strong>НДС 22%</strong> и предмет расчёта <strong>«Товар»</strong>!');
+      }
+      if (pays.length !== 1 || pays[0].type !== 'Наличные' || Math.abs(pays[0].sum - 6100) > 0.01) {
+        return showMsg(false, '❌ Расчёт был наличными — выберите способ оплаты <strong>«Наличные»</strong> на сумму <strong>6 100 ₽</strong>!');
+      }
+
+      markCaseSolved(3, 'Коррекция прихода', 'ФФД 1.2 • тег 1192: 3489120554 • Самостоятельная • НДС 22%', 6100);
+      showMsg(true, '✅ Чек #3 (Коррекция прихода) успешно пробит! Компания спасена от штрафа по ст. 14.5 КоАП РФ!');
+      return;
+    }
+  }
+
+  function markCaseSolved(n, type, details, sum) {
+    if (!solved[n]) {
+      solved[n] = true;
+      const pill = document.getElementById('pill-' + n);
+      pill.classList.add('done');
+      pill.innerText = '✅ ' + pill.innerText.replace(/^✅\s*/, '');
+
+      const tbody = document.getElementById('history-body');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${opCounter++}</strong></td>
+        <td><strong>${type}</strong></td>
+        <td>${details}</td>
+        <td><strong>${formatRub(sum)}</strong></td>
+        <td><span class="status-done">Выполнена</span></td>
+      `;
+      tbody.prepend(tr);
+    }
+
+    if (solved[1] && solved[2] && solved[3]) {
+      const v = document.getElementById('victory-box');
+      v.classList.add('show');
+      v.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      const next = !solved[1] ? 1 : (!solved[2] ? 2 : 3);
+      setTimeout(() => loadCase(next), 1500);
+    }
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText('ЧЕК-ПРОБИТ-2027').then(() => {
+      alert('Кодовое слово ЧЕК-ПРОБИТ-2027 скопировано! Вставьте его в поле ответа на Stepik.');
+    });
+  }
+
+  // Init Case 1
+  loadCase(1);
+</script>
+</body>
+</html>
