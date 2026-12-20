@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Этический компас: 8 нестандартных ситуаций — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --violet: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Шапка */
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      border-bottom: 4px solid var(--amber);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+      margin-bottom: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .badge {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #34d399;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      line-height: 1.25;
+    }
+
+    .header-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .stats-row strong {
+      color: #fbbf24;
+    }
+
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.12);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber) 0%, var(--green) 100%);
+      transition: width 0.35s ease;
+    }
+
+    /* Навигация по 8 карточкам */
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .nav-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--navy);
+    }
+
+    .nav-pill.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .nav-pill.done {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .nav-pill.done.active {
+      background: var(--green-dark);
+      color: #ffffff;
+    }
+
+    /* Карточка сцены */
+    .scene-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .scene-top {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 700px) {
+      .scene-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scene-art {
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      min-height: 210px;
+    }
+
+    .scene-art svg {
+      width: 100%;
+      max-width: 228px;
+      height: auto;
+      display: block;
+    }
+
+    .scene-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .scene-tag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .scene-num {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .scene-place {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .scene-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 9px;
+      line-height: 1.3;
+    }
+
+    .scene-story {
+      font-size: 14.8px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .scene-question {
+      font-size: 14px;
+      font-weight: 700;
+      color: #92400e;
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    /* Сетка из 6 равных вариантов */
+    .choices-area {
+      padding: 18px 22px 22px;
+    }
+
+    .choices-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--navy);
+      margin-bottom: 11px;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .choices-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .choices-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 12px 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: 82px;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .choice-btn.is-correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+      opacity: 1;
+    }
+
+    .choice-btn.is-wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      opacity: 1;
+    }
+
+    .choice-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .choice-sub {
+      font-size: 12.3px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Обратная связь */
+    .feedback {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 15px;
+      font-size: 14.3px;
+    }
+
+    .feedback.ok {
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid var(--green);
+      color: #064e3b;
+    }
+
+    .feedback.err {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--red);
+      color: #7f1d1d;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: #334155; }
+
+    .btn-retry {
+      background: var(--amber);
+      color: #451a03;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .btn-retry:hover { background: #fbbf24; }
+
+    /* Экран победы */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 26px 22px;
+      text-align: center;
+      border: 2px solid var(--green);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+      margin-bottom: 16px;
+    }
+
+    .victory.show { display: block; }
+
+    .victory h2 {
+      font-size: 23px;
+      color: #34d399;
+      margin-bottom: 8px;
+    }
+
+    .victory p {
+      color: #cbd5e1;
+      font-size: 14.8px;
+      max-width: 640px;
+      margin: 0 auto 16px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 2px dashed var(--green);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin: 6px 0 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #34d399;
+    }
+
+    .btn-copy {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover { background: #34d399; }
+
+    .btn-reset {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid #475569;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover { color: #ffffff; border-color: #94a3b8; }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 8px 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="header-top">
+        <div class="brand"><span class="brand-dot"></span> тчк баланса</div>
+        <div class="badge">Том 10 • Раздел 1 • Принципы этики 2027</div>
+      </div>
+      <h1>🧭 Этический компас: 8 нестандартных ситуаций</h1>
+      <div class="header-sub">
+        Этика бухгалтера проверяется не только в 1С, но и в кофейне, на парковке, в чате и на хобби.
+        Определите, какой принцип задет — и поймайте <strong>2 подвоха</strong>, где нарушения на самом деле нет!
+      </div>
+      <div class="stats-row">
+        <span>Разобрано ситуаций: <strong id="mSolved">0 / 8</strong></span>
+        <span>Взято с 1-й попытки: <strong id="mFirst">8 из 8</strong></span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="victory" id="victoryPanel">
+      <h2 id="vTitle">🏆 Этический компас откалиброван!</h2>
+      <p id="vDesc">Вы прошли все 8 нестандартных ситуаций, не попались на бытовые мифы и точно знаете, где проходит граница 5 принципов Кодекса этики!</p>
+      <div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 4px;">Ваше кодовое слово для Stepik:</div>
+        <div class="code-box">
+          <span class="code-word" id="codeWord">КОМПАС-2027</span>
+          <button class="btn-copy" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+        </div>
+      </div>
+      <div>
+        <button class="btn-reset" onclick="resetAll()">↺ Пройти тренажёр заново</button>
+      </div>
+    </div>
+
+    <div class="nav-strip" id="navStrip"></div>
+
+    <div class="scene-card" id="sceneCard"></div>
+
+    <div class="footer">
+      © тчк баланса
+    </div>
+  </div>
+
+  <script>
+    const OPTIONS = [
+      {
+        key: `integrity`,
+        title: `1. Честность`,
+        sub: `Личная правдивость, прямота и отказ от нечестной выгоды`
+      },
+      {
+        key: `objectivity`,
+        title: `2. Объективность`,
+        sub: `Независимость суждения от личных связей и интересов`
+      },
+      {
+        key: `competence`,
+        title: `3. Компетентность`,
+        sub: `Актуальные знания 2027 года и должная тщательность`
+      },
+      {
+        key: `confidentiality`,
+        title: `4. Конфиденциальность`,
+        sub: `Бережное хранение тайны и запрет на личную наживу`
+      },
+      {
+        key: `behavior`,
+        title: `5. Профповедение`,
+        sub: `Уважение к законам, коллегам и репутации профессии`
+      },
+      {
+        key: `none`,
+        title: `6. Нарушения нет`,
+        sub: `Ситуация абсолютно допустима по нормам этики`
+      }
+    ];
+
+    const SCENARIOS = [
+      {
+        id: 1,
+        place: `☕ Кофейня у офиса`,
+        title: `Громкий созвон и открытая ОСВ в кофейне`,
+        story: `В обед вы сидите с ноутбуком в людной кофейне рядом с бизнес-центром. Звонит директор ООО «тчк баланса», и вы на весь зал обсуждаете точную сумму, за которую компания на следующей неделе выкупит склад конкурента, пока на экране открыта оборотка. За соседним столиком сидят незнакомцы в наушниках.`,
+        question: `Вы же ничего никому не продавали и не сливали намеренно — есть ли здесь нарушение?`,
+        answer: `confidentiality`,
+        okText: `Верно — Конфиденциальность! Этот принцип требует не только «не продавать секреты», но и проявлять разумную бдительность в общественных местах. Наушники у соседа часто выключены, а экран в кафе отлично читается с соседнего стула.`,
+        errText: `Присмотритесь внимательнее: здесь нет личной корысти или ошибки в расчётах, зато закрытая сделка и ОСВ компании фактически выставлены на всеобщее обозрение и слух в публичном месте. Какой принцип отвечает за сохранность тайн?`,
+        svg: `<svg viewBox='0 0 220 170' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='220' height='170' rx='12' fill='#1e293b'/>
+          <rect x='22' y='118' width='176' height='10' rx='5' fill='#475569'/>
+          <rect x='36' y='52' width='92' height='62' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2.5'/>
+          <rect x='44' y='62' width='48' height='6' rx='3' fill='#10b981'/>
+          <rect x='44' y='74' width='74' height='5' rx='2.5' fill='#94a3b8'/>
+          <rect x='44' y='85' width='64' height='5' rx='2.5' fill='#94a3b8'/>
+          <rect x='44' y='96' width='42' height='7' rx='3' fill='#f59e0b'/>
+          <path d='M26 114 L138 114 L132 119 L32 119 Z' fill='#94a3b8'/>
+          <rect x='146' y='92' width='24' height='26' rx='4' fill='#f8fafc'/>
+          <path d='M170 98 C178 98 178 112 170 112' fill='none' stroke='#f8fafc' stroke-width='3'/>
+          <path d='M153 84 Q158 76 153 70' fill='none' stroke='#cbd5e1' stroke-width='2' stroke-linecap='round'/>
+          <path d='M162 84 Q167 76 162 70' fill='none' stroke='#cbd5e1' stroke-width='2' stroke-linecap='round'/>
+          <circle cx='164' cy='42' r='16' fill='#334155' stroke='#f59e0b' stroke-width='2'/>
+          <path d='M148 42 C148 28 180 28 180 42' fill='none' stroke='#f59e0b' stroke-width='3'/>
+          <rect x='145' y='38' width='5' height='11' rx='2' fill='#f59e0b'/>
+          <rect x='178' y='38' width='5' height='11' rx='2' fill='#f59e0b'/>
+          <path d='M122 38 Q132 30 140 38' fill='none' stroke='#ef4444' stroke-width='2.5' stroke-linecap='round'/>
+          <path d='M116 32 Q132 20 144 32' fill='none' stroke='#ef4444' stroke-width='2' stroke-linecap='round' opacity='0.7'/>
+          <text x='24' y='32' fill='#f8fafc' font-size='11' font-weight='700' font-family='sans-serif'>«КУПИМ ЗА 40 МЛН!»</text>
+        </svg>`
+      },
+      {
+        id: 2,
+        place: `🛒 Парковка гипермаркета`,
+        title: `Ошибка кассира на 4 000 ₽ в вашу пользу`,
+        story: `В субботу вы покупаете домой два светильника в строительном гипермаркете. Кассир случайно пробивает один вместо двух (на 4 000 ₽ меньше). Вы замечаете это уже у багажника машины: никто не видел, сеть огромная — «не обеднеет». Вы закрываете багажник и уезжаете.`,
+        question: `Это же суббота, личная покупка, к работе не относится — какой принцип задет?`,
+        answer: `integrity`,
+        okText: `Верно — Честность! В профессиональном стандарте личная честность — это качество характера, которое не выключается в 18:00. Умышленно забрать чужое при очевидной ошибке проверяет именно базовую порядочность (и помним: мы показываем стандарт без нравоучений!).`,
+        errText: `Подумайте: это не связано с тайнами компании, расчётами ФСБУ или конфликтом интересов. Речь идёт о базовой личной правдивости и порядочности в момент, когда вас никто не проверяет!`,
+        svg: `<svg viewBox='0 0 220 170' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='220' height='170' rx='12' fill='#1e293b'/>
+          <rect x='26' y='54' width='52' height='52' rx='6' fill='#f59e0b'/>
+          <line x1='26' y1='80' x2='78' y2='80' stroke='#92400e' stroke-width='2.5'/>
+          <line x1='52' y1='54' x2='52' y2='106' stroke='#92400e' stroke-width='2.5'/>
+          <rect x='86' y='54' width='52' height='52' rx='6' fill='#fbbf24'/>
+          <line x1='86' y1='80' x2='138' y2='80' stroke='#92400e' stroke-width='2.5'/>
+          <line x1='112' y1='54' x2='112' y2='106' stroke='#92400e' stroke-width='2.5'/>
+          <rect x='148' y='34' width='52' height='84' rx='4' fill='#f8fafc'/>
+          <text x='155' y='54' fill='#0f172a' font-size='10' font-weight='800' font-family='monospace'>ЧЕК</text>
+          <text x='155' y='72' fill='#475569' font-size='9' font-family='monospace'>1 шт.</text>
+          <text x='155' y='88' fill='#ef4444' font-size='10' font-weight='800' font-family='monospace'>-4000₽</text>
+          <line x1='155' y1='98' x2='192' y2='98' stroke='#cbd5e1' stroke-width='2'/>
+          <rect x='26' y='124' width='170' height='26' rx='6' fill='#334155'/>
+          <text x='44' y='141' fill='#34d399' font-size='11.5' font-weight='700' font-family='sans-serif'>В тележке: 2 шт. • В чеке: 1</text>
+        </svg>`
+      },
+      {
+        id: 3,
+        place: `💬 Городской паблик ВК`,
+        title: `Разнос соседнего главбуха в комментариях`,
+        story: `Вечером дома вы со своей личной страницы (в профиле указано «Главный бухгалтер, 10 лет стажа») вступаете в горячий спор в городском паблике ВКонтакте и пишете про местную фирму: «Да у них в ООО СтройДом главбух вообще двоечница! Я смотрел их баланс в ГИР БО — скоро лопнут!»`,
+        question: `Баланс в ГИР БО действительно открыт для всех! Но в чём здесь этическая проблема?`,
+        answer: `behavior`,
+        okText: `Точно — Профессиональное поведение! Даже опираясь на открытые данные ГИР БО, публично унижать коллег и разбрасываться домыслами о чужом банкротстве от лица специалиста — прямой удар по достоинству и репутации всей профессии.`,
+        errText: `Подсказка: здесь нет утечки закрытой тайны (ГИР БО — открытый ресурс ФНС!), но речь идёт о публичном поведении бухгалтера и уважении к коллегам и репутации профессии.`,
+        svg: `<svg viewBox='0 0 220 170' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='220' height='170' rx='12' fill='#1e293b'/>
+          <rect x='64' y='18' width='92' height='136' rx='14' fill='#0f172a' stroke='#64748b' stroke-width='3'/>
+          <rect x='74' y='34' width='72' height='98' rx='4' fill='#f8fafc'/>
+          <rect x='80' y='42' width='60' height='16' rx='4' fill='#2563eb'/>
+          <text x='87' y='53' fill='#ffffff' font-size='8.5' font-weight='700' font-family='sans-serif'>ЧАТ ГОРОДА</text>
+          <rect x='80' y='64' width='56' height='26' rx='5' fill='#fee2e2' stroke='#ef4444' stroke-width='1.5'/>
+          <text x='85' y='75' fill='#b91c1c' font-size='8' font-weight='800' font-family='sans-serif'>«Двоечница!»</text>
+          <text x='85' y='85' fill='#7f1d1d' font-size='7.5' font-family='sans-serif'>«Скоро лопнут!»</text>
+          <rect x='80' y='96' width='56' height='16' rx='4' fill='#e2e8f0'/>
+          <text x='85' y='107' fill='#475569' font-size='7.5' font-family='sans-serif'>👎 14 • 😡 9</text>
+          <circle cx='110' cy='143' r='4' fill='#64748b'/>
+          <circle cx='40' cy='58' r='14' fill='#ef4444'/>
+          <text x='35' y='63' fill='#ffffff' font-size='15' font-weight='900' font-family='sans-serif'>!</text>
+          <circle cx='180' cy='106' r='14' fill='#f59e0b'/>
+          <text x='172' y='111' fill='#0f172a' font-size='13' font-weight='900' font-family='sans-serif'>@#</text>
+        </svg>`
+      },
+      {
+        id: 4,
+        place: `🎤 Городской стендап-клуб`,
+        title: `Днём — главбух, вечером в пятницу — стендап-комик!`,
+        story: `Днём вы безупречно ведёте учёт «ООО тчк баланса — Розница» и сдаёте всё в срок. А по пятницам вечером выступаете со стендапом в городском клубе (иногда ещё печёте торты на заказ как самозанятый). Тайны компании в шутках не используете, в понедельник приходите бодрым, конфликта интересов нет.`,
+        question: `Можно ли главбуху так ярко проводить свободное время и иметь стороннюю подработку?`,
+        answer: `none`,
+        okText: `Браво — вы поймали первый подвох! Нарушения этики здесь НЕТ! Бухгалтер не обязан быть суровым сухарём в сером костюме 24/7. Любое законное хобби или подработка вне работы без ущерба качеству учёта, без конфликта интересов и без разглашения секретов абсолютно нормальны!`,
+        errText: `Осторожно, это был подвох! Перечитайте условие: работа сдаётся безупречно, закон не нарушен, тайн работодателя в шутках нет, конфликта интересов тоже нет. Разве Кодекс этики запрещает бухгалтеру иметь яркое хобби?`,
+        svg: `<svg viewBox='0 0 220 170' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='220' height='170' rx='12' fill='#1e293b'/>
+          <polygon points='110,8 40,150 180,150' fill='#fbbf24' opacity='0.14'/>
+          <rect x='106' y='88' width='8' height='58' rx='3' fill='#94a3b8'/>
+          <ellipse cx='110' cy='148' rx='26' ry='6' fill='#64748b'/>
+          <rect x='98' y='44' width='24' height='36' rx='12' fill='#e2e8f0' stroke='#38bdf8' stroke-width='2.5'/>
+          <line x1='102' y1='56' x2='118' y2='56' stroke='#475569' stroke-width='2'/>
+          <line x1='102' y1='64' x2='118' y2='64' stroke='#475569' stroke-width='2'/>
+          <path d='M92 66 C92 86 128 86 128 66' fill='none' stroke='#94a3b8' stroke-width='3'/>
+          <text x='24' y='46' fill='#34d399' font-size='12' font-weight='800' font-family='sans-serif'>ПН–ПТ: ОСВ</text>
+          <text x='138' y='46' fill='#fbbf24' font-size='12' font-weight='800' font-family='sans-serif'>ПТ 20:00: 🎤</text>
+          <circle cx='50' cy='102' r='5' fill='#34d399'/>
+          <circle cx='172' cy='96' r='6' fill='#f472b6'/>
+          <circle cx='164' cy='124' r='4' fill='#38bdf8'/>
+        </svg>`
+      },
+      {
+        id: 5,
+        place: `🚚 Тендерная комиссия`,
+        title: `Брат-перевозчик с честной рыночной ценой`,
+        story: `Ваш родной брат (ИП) участвует в тендере на доставку кирпича для ООО «тчк баланса». Вы входите в комиссию по проверке контрагентов и выбору перевозчика. Цена у брата реально рыночная (ни рубля переплаты!), но он просит: «Не говори директору, что мы родственники, а то начнут придираться». Вы молчите и голосуете за него.`,
+        question: `Компания же не переплатила ни рубля — какой принцип нарушен?`,
+        answer: `objectivity`,
+        okText: `В точку — Объективность! Даже если цена у брата идеально рыночная, скрытый конфликт интересов (родственная связь в комиссии) подрывает объективность решения. Правильный и взрослый шаг — не выгонять брата из тендера, а открыто заявить о родстве и взять самоотвод из голосования.`,
+        errText: `Присмотритесь: брат может быть отличным перевозчиком, но вы принимали решение о выборе контрагента, скрыв личную родственную связь (конфликт интересов). Какой принцип запрещает предвзятость и скрытые личные интересы?`,
+        svg: `<svg viewBox='0 0 220 170' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='220' height='170' rx='12' fill='#1e293b'/>
+          <rect x='24' y='74' width='68' height='40' rx='6' fill='#3b82f6'/>
+          <rect x='92' y='88' width='28' height='26' rx='4' fill='#60a5fa'/>
+          <circle cx='44' cy='118' r='10' fill='#0f172a' stroke='#cbd5e1' stroke-width='3'/>
+          <circle cx='104' cy='118' r='10' fill='#0f172a' stroke='#cbd5e1' stroke-width='3'/>
+          <text x='36' y='98' fill='#ffffff' font-size='10' font-weight='800' font-family='sans-serif'>ИП БРАТ</text>
+          <circle cx='164' cy='58' r='16' fill='#10b981'/>
+          <text x='155' y='63' fill='#052e16' font-size='13' font-weight='900' font-family='sans-serif'>ВЫ</text>
+          <path d='M92 68 Q128 40 148 56' fill='none' stroke='#f59e0b' stroke-width='3' stroke-dasharray='5,4'/>
+          <rect x='128' y='92' width='72' height='28' rx='6' fill='#fef3c7' stroke='#f59e0b' stroke-width='2'/>
+          <text x='139' y='110' fill='#78350f' font-size='11' font-weight='800' font-family='sans-serif'>🤫 «ТССС!»</text>
+          <text x='24' y='40' fill='#cbd5e1' font-size='10.5' font-weight='700' font-family='sans-serif'>Цена честная, но связь скрыта</text>
+        </svg>`
+      },
+      {
+        id: 6,
+        place: `🌙 Ночной дедлайн 23:55`,
+        title: `Чужой Excel от нейросети без проверки формул`,
+        story: `До сдачи важного расчёта по новому ФСБУ 9/2025 остался час. Вы не успели до конца разобраться в новом пункте стандарта, но знакомый скинул «готовый Excel-шаблон, который ему накидала нейросеть». Вы просто подставляете цифры ООО «тчк баланса», не проверяя формулы внутри ячеек, и сдаёте расчёт — «вроде похоже на правду».`,
+        question: `Злого умысла не было, просто горели сроки — какой принцип нарушен?`,
+        answer: `competence`,
+        okText: `Абсолютно верно — Профессиональная компетентность и должная тщательность! Подписываться под расчётом, формулы и логику которого вы не проверили (тем более сгенерированным ИИ!), нарушает должную тщательность. Программа и ИИ — помощники, но ответственность всегда на бухгалтере.`,
+        errText: `Подумайте: здесь нет обмана ради выгоды или утечки секрета — здесь сдача расчёта вслепую без проверки формул и понимания нового стандарта ФСБУ 9/2025. Какой принцип отвечает за актуальность знаний и внимательность?`,
+        svg: `<svg viewBox='0 0 220 170' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='220' height='170' rx='12' fill='#1e293b'/>
+          <rect x='22' y='46' width='118' height='84' rx='6' fill='#f8fafc'/>
+          <rect x='22' y='46' width='118' height='20' rx='6' fill='#10b981'/>
+          <text x='32' y='60' fill='#052e16' font-size='10.5' font-weight='800' font-family='sans-serif'>ФСБУ_9_ИИ.xlsx</text>
+          <line x1='22' y1='86' x2='140' y2='86' stroke='#cbd5e1' stroke-width='1.5'/>
+          <line x1='22' y1='108' x2='140' y2='108' stroke='#cbd5e1' stroke-width='1.5'/>
+          <line x1='78' y1='66' x2='78' y2='130' stroke='#cbd5e1' stroke-width='1.5'/>
+          <text x='30' y='80' fill='#334155' font-size='9.5' font-family='monospace'>Формула:</text>
+          <text x='84' y='80' fill='#ef4444' font-size='10' font-weight='800' font-family='monospace'>=???()</text>
+          <text x='30' y='101' fill='#334155' font-size='9.5' font-family='monospace'>Итого:</text>
+          <text x='84' y='101' fill='#0f172a' font-size='9.5' font-weight='700' font-family='monospace'>«Ок»</text>
+          <circle cx='176' cy='72' r='26' fill='#0f172a' stroke='#ef4444' stroke-width='3'/>
+          <text x='158' y='76' fill='#f87171' font-size='12' font-weight='900' font-family='monospace'>23:55</text>
+          <rect x='152' y='108' width='48' height='22' rx='6' fill='#3b82f6'/>
+          <text x='161' y='123' fill='#ffffff' font-size='10.5' font-weight='800' font-family='sans-serif'>🤖 ИИ</text>
+        </svg>`
+      },
+      {
+        id: 7,
+        place: `📱 Личный брокерский счёт`,
+        title: `«Никому не сказал — просто тихо купил акции»`,
+        story: `Вы работаете с отчётностью крупного публичного поставщика (ПАО) и за неделю до официальной публикации видите, что его чистая прибыль взлетела в 3 раза. Вы ни единой душе об этом не рассказываете — просто тихо покупаете акции этого ПАО на свой личный брокерский счёт на 300 000 ₽.`,
+        question: `Вы же никому секрет НЕ разболтали — неужели это всё равно нарушение?`,
+        answer: `confidentiality`,
+        okText: `Блестяще — Конфиденциальность! Многие забывают вторую часть этого принципа: закрытую служебную информацию запрещено не только РАЗГЛАШАТЬ третьим лицам, но и ИСПОЛЬЗОВАТЬ для личной выгоды (даже в полном молчании!). Плюс это прямое нарушение закона об инсайде № 224-ФЗ.`,
+        errText: `Хитрая ловушка! Да, вы никому не проболтались — но вы ИСПОЛЬЗОВАЛИ закрытую отчётность компании ради личного заработка на бирже до её публикации. Какой принцип запрещает извлекать личную выгоду из чужой тайны?`,
+        svg: `<svg viewBox='0 0 220 170' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='220' height='170' rx='12' fill='#1e293b'/>
+          <rect x='20' y='24' width='180' height='92' rx='8' fill='#0f172a' stroke='#334155' stroke-width='2'/>
+          <polyline points='34,102 68,94 98,98 134,62 178,36' fill='none' stroke='#10b981' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/>
+          <circle cx='178' cy='36' r='5' fill='#34d399'/>
+          <text x='32' y='44' fill='#fbbf24' font-size='11' font-weight='800' font-family='sans-serif'>ПРИБЫЛЬ ПАО × 3</text>
+          <text x='32' y='58' fill='#94a3b8' font-size='9.5' font-family='sans-serif'>До публикации: 7 дней</text>
+          <rect x='24' y='128' width='112' height='26' rx='6' fill='#10b981'/>
+          <text x='33' y='145' fill='#052e16' font-size='11' font-weight='800' font-family='sans-serif'>КУПИТЬ 300 000 ₽</text>
+          <rect x='144' y='128' width='56' height='26' rx='6' fill='#334155'/>
+          <text x='152' y='145' fill='#f8fafc' font-size='11' font-weight='700' font-family='sans-serif'>🔒 МОЛЧУ</text>
+        </svg>`
+      },
+      {
+        id: 8,
+        place: `🎄 Бухгалтерия в декабре`,
+        title: `Коробка чая и календарь к Новому году от поставщика`,
+        story: `Постоянный поставщик стройматериалов (с которым ООО «тчк баланса» спокойно работает 6 лет по старому договору) привозит в декабре в бухгалтерию фирменный сувенирный набор: настенный календарь на 2027 год, коробку чая и кружку с логотипом (цена набора ~1 500 ₽). Никаких просьб нет. Вы пьёте чай с коллегами.`,
+        question: `Нужно ли срочно вернуть коробку чая, чтобы не нарушить Кодекс этики?`,
+        answer: `none`,
+        okText: `Ура — второй подвох пройден на отлично! Нарушения этики здесь НЕТ! Кодекс этики прямо допускает обычные знаки деловой вежливости незначительной стоимости, которые заведомо не способны повлиять на суждение бухгалтера (проходят тест разумного третьего лица). Приятного чаепития! ☕`,
+        errText: `Не спешите отказываться от чая — это второй подвох! Взятка или дорогой подарок перед тендером действительно нарушают объективность. Но обычный новогодний сувенир (календарь и чай на 1 500 ₽) без встречных просьб Кодекс этики прямо разрешает!`,
+        svg: `<svg viewBox='0 0 220 170' xmlns='http://www.w3.org/2000/svg'>
+          <rect width='220' height='170' rx='12' fill='#1e293b'/>
+          <rect x='28' y='62' width='68' height='66' rx='6' fill='#ef4444'/>
+          <rect x='24' y='52' width='76' height='16' rx='4' fill='#f87171'/>
+          <rect x='57' y='52' width='10' height='76' fill='#fbbf24'/>
+          <path d='M62 52 C48 34 36 48 54 52' fill='#fbbf24'/>
+          <path d='M62 52 C76 34 88 48 70 52' fill='#fbbf24'/>
+          <rect x='114' y='44' width='78' height='64' rx='6' fill='#f8fafc'/>
+          <rect x='114' y='44' width='78' height='20' rx='6' fill='#2563eb'/>
+          <text x='135' y='58' fill='#ffffff' font-size='11' font-weight='800' font-family='sans-serif'>2027</text>
+          <text x='128' y='88' fill='#0f172a' font-size='16' font-weight='900' font-family='sans-serif'>ЧАЙ ☕</text>
+          <text x='125' y='136' fill='#34d399' font-size='11.5' font-weight='700' font-family='sans-serif'>Набор ~ 1 500 ₽</text>
+        </svg>`
+      }
+    ];
+
+    let currentIdx = 0;
+
+    let state = SCENARIOS.map(() => ({
+      solved: false,
+      chosenKey: null,
+      isWrongNow: false,
+      hadMistake: false
+    }));
+
+    function updateHeader() {
+      const solvedCount = state.filter(s => s.solved).length;
+      const mistakeCount = state.filter(s => s.hadMistake).length;
+      const firstTry = SCENARIOS.length - mistakeCount;
+      const pct = Math.round((solvedCount / SCENARIOS.length) * 100);
+
+      document.getElementById(`mSolved`).textContent = solvedCount + ` / ` + SCENARIOS.length;
+      document.getElementById(`mFirst`).textContent = firstTry + ` из ` + SCENARIOS.length;
+      document.getElementById(`progressBar`).style.width = pct + `%`;
+
+      const victory = document.getElementById(`victoryPanel`);
+      if (solvedCount === SCENARIOS.length) {
+        victory.classList.add(`show`);
+        const vTitle = document.getElementById(`vTitle`);
+        const vDesc = document.getElementById(`vDesc`);
+        if (firstTry === SCENARIOS.length) {
+          vTitle.textContent = `🏆 Мастер этического компаса (8 из 8 с 1-й попытки)!`;
+          vDesc.textContent = `Блестящее чутьё! Вы безошибочно распознали все 5 принципов в нестандартных жизненных ситуациях и не попались ни на один из двух подвохов!`;
+        } else if (firstTry >= 6) {
+          vTitle.textContent = `🧭 Трезвый главбух с отличным чутьём (` + firstTry + ` из 8 с 1-й попытки)!`;
+          vDesc.textContent = `Сильный результат! Все 8 каверзных ситуаций разобраны — ваш этический компас на 2027 год откалиброван на отлично.`;
+        } else {
+          vTitle.textContent = `⚡ Антиподвох-тренировка пройдена!`;
+          vDesc.textContent = `Самое ценное — вы разобрались в каждом подвохе прямо здесь, на тренажёре. Теперь в реальной работе эти ловушки не застанут вас врасплох!`;
+        }
+      } else {
+        victory.classList.remove(`show`);
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById(`navStrip`);
+      nav.innerHTML = ``;
+      SCENARIOS.forEach((sc, i) => {
+        const btn = document.createElement(`button`);
+        btn.className = `nav-pill` + (i === currentIdx ? ` active` : ``) + (state[i].solved ? ` done` : ``);
+        btn.textContent = (state[i].solved ? `✅ ` : ``) + `Ситуация ` + sc.id;
+        btn.onclick = () => {
+          currentIdx = i;
+          render();
+        };
+        nav.appendChild(btn);
+      });
+    }
+
+    function chooseOption(key) {
+      const sc = SCENARIOS[currentIdx];
+      const st = state[currentIdx];
+      if (st.solved || st.isWrongNow) return;
+
+      st.chosenKey = key;
+      if (key === sc.answer) {
+        st.solved = true;
+        st.isWrongNow = false;
+      } else {
+        st.isWrongNow = true;
+        st.hadMistake = true;
+      }
+      render();
+    }
+
+    function retryCurrent() {
+      const st = state[currentIdx];
+      st.chosenKey = null;
+      st.isWrongNow = false;
+      render();
+    }
+
+    function goNext() {
+      const nextAfter = state.findIndex((s, i) => !s.solved && i > currentIdx);
+      if (nextAfter !== -1) {
+        currentIdx = nextAfter;
+      } else {
+        const firstUnsolved = state.findIndex(s => !s.solved);
+        if (firstUnsolved !== -1) {
+          currentIdx = firstUnsolved;
+        } else {
+          window.scrollTo({ top: 0, behavior: `smooth` });
+          return;
+        }
+      }
+      render();
+    }
+
+    function renderCard() {
+      const sc = SCENARIOS[currentIdx];
+      const st = state[currentIdx];
+      const card = document.getElementById(`sceneCard`);
+
+      let buttonsHtml = ``;
+      OPTIONS.forEach(opt => {
+        let cls = `choice-btn`;
+        if (st.chosenKey === opt.key) {
+          cls += (opt.key === sc.answer ? ` is-correct` : ` is-wrong`);
+        }
+        const dis = (st.solved || st.isWrongNow) ? `disabled` : ``;
+        buttonsHtml += `
+          <button class="${cls}" ${dis} onclick="chooseOption('${opt.key}')">
+            <span class="choice-title">${opt.title}</span>
+            <span class="choice-sub">${opt.sub}</span>
+          </button>
+        `;
+      });
+
+      let feedbackHtml = ``;
+      if (st.isWrongNow) {
+        feedbackHtml = `
+          <div class="feedback err">
+            <div class="feedback-title">❌ Не совсем туда — давайте посмотрим под другим углом!</div>
+            <div>${sc.errText}</div>
+            <div class="actions-row">
+              <button class="btn-retry" onclick="retryCurrent()">↺ Выбрать другой вариант</button>
+            </div>
+          </div>
+        `;
+      } else if (st.solved) {
+        const allDone = state.every(s => s.solved);
+        feedbackHtml = `
+          <div class="feedback ok">
+            <div class="feedback-title">✅ В точку! Ситуация разобрана</div>
+            <div>${sc.okText}</div>
+            <div class="actions-row">
+              <span style="font-size: 13px; font-weight: 700;">Ситуация ${sc.id} из ${SCENARIOS.length} засчитана</span>
+              <button class="btn-primary" onclick="goNext()">
+                ${allDone ? `🏆 Забрать кодовое слово ↑` : `Следующая ситуация →`}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="scene-top">
+          <div class="scene-art">${sc.svg}</div>
+          <div class="scene-body">
+            <div class="scene-tag-row">
+              <span class="scene-num">Ситуация ${sc.id} из ${SCENARIOS.length}</span>
+              <span class="scene-place">${sc.place}</span>
+            </div>
+            <div class="scene-title">${sc.title}</div>
+            <div class="scene-story">${sc.story}</div>
+            <div class="scene-question">❓ ${sc.question}</div>
+          </div>
+        </div>
+        <div class="choices-area">
+          <div class="choices-label">Ваш вердикт: какой принцип этики здесь задет?</div>
+          <div class="choices-grid">${buttonsHtml}</div>
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const onSuccess = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(onSuccess).catch(() => fallbackCopy(code, onSuccess));
+      } else {
+        fallbackCopy(code, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+        cb();
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      currentIdx = 0;
+      state = SCENARIOS.map(() => ({
+        solved: false,
+        chosenKey: null,
+        isWrongNow: false,
+        hadMistake: false
+      }));
+      render();
+    }
+
+    function render() {
+      updateHeader();
+      renderNav();
+      renderCard();
+    }
+
+    render();
+  </script>
+</body>
+</html>
