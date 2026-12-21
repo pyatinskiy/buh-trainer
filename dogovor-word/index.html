@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Симулятор Word: Договор бухгалтера-аутсорсера — тчк баланса</title>
+  <style>
+    :root {
+      --word-blue: #185abd;
+      --word-dark: #103f87;
+      --navy: #0f172a;
+      --bg: #e2e8f0;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 12px;
+    }
+
+    .word-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #f1f5f9;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+      border: 1px solid #94a3b8;
+    }
+
+    /* Верхняя синяя шапка Microsoft Word */
+    .word-titlebar {
+      background: var(--word-dark);
+      color: #ffffff;
+      padding: 9px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .word-file {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .word-icon {
+      background: #ffffff;
+      color: var(--word-blue);
+      font-weight: 900;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .word-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: #bfdbfe;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Лента Word (Ribbon) */
+    .word-ribbon {
+      background: var(--word-blue);
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ribbon-tabs {
+      display: flex;
+      gap: 14px;
+      font-size: 12.5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .ribbon-tab {
+      opacity: 0.8;
+      padding-bottom: 3px;
+    }
+
+    .ribbon-tab.active {
+      opacity: 1;
+      font-weight: 800;
+      border-bottom: 2px solid #ffffff;
+    }
+
+    .ribbon-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .mini-bar {
+      width: 130px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      width: 0%;
+      background: #34d399;
+      transition: width 0.35s ease;
+    }
+
+    /* Баннер победы + скачивание трофея .doc */
+    .trophy-banner {
+      display: none;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 20px 22px;
+      border-bottom: 3px solid var(--green);
+    }
+
+    .trophy-banner.show { display: block; }
+
+    .trophy-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .trophy-left h2 {
+      font-size: 20px;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+
+    .trophy-left p {
+      font-size: 13.8px;
+      color: #cbd5e1;
+      max-width: 560px;
+    }
+
+    .trophy-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 9px;
+    }
+
+    @media (max-width: 780px) {
+      .trophy-right { align-items: flex-start; }
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1.5px dashed var(--green);
+      border-radius: 8px;
+      padding: 6px 12px;
+      flex-wrap: wrap;
+    }
+
+    .code-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    .trophy-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-download:hover { filter: brightness(1.08); }
+
+    .btn-sec {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-sec:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* Рабочая область: 2 колонки (Конструктор слева + Живой лист Word справа) */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      min-height: 660px;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Левая колонка: панель выбора формулировок */
+    .builder-pane {
+      padding: 16px 18px;
+      background: #f8fafc;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-pill {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 12.2px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .nav-pill:hover { border-color: var(--word-blue); }
+    .nav-pill.active { background: var(--word-blue); color: #ffffff; border-color: var(--word-blue); }
+    .nav-pill.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .nav-pill.done.active { background: var(--green-dark); color: #ffffff; }
+
+    .clause-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .clause-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .clause-step {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--word-blue);
+      background: #eff6ff;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .clause-law {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .clause-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .clause-why {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 11px 13px;
+      text-align: left;
+      font-size: 13.6px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--word-blue);
+      background: #f0f7ff;
+    }
+
+    .opt-btn:disabled { cursor: default; opacity: 0.88; }
+
+    .opt-tag {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .opt-btn.is-ok {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #064e3b;
+      opacity: 1;
+    }
+
+    .opt-btn.is-ok .opt-tag {
+      background: var(--green);
+      color: #052e16;
+      border-color: var(--green);
+    }
+
+    .opt-btn.is-bad {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #7f1d1d;
+      opacity: 1;
+    }
+
+    .opt-btn.is-bad .opt-tag {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .fb {
+      margin-top: 12px;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+    }
+
+    .fb.ok {
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid var(--green);
+      color: #064e3b;
+    }
+
+    .fb.err {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--red);
+      color: #7f1d1d;
+    }
+
+    .fb-head {
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .fb-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-next {
+      background: var(--word-blue);
+      color: #ffffff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13.2px;
+      cursor: pointer;
+    }
+
+    .btn-next:hover { background: var(--word-dark); }
+
+    .btn-retry {
+      background: var(--amber);
+      color: #451a03;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Правая колонка: живой лист А4 Microsoft Word */
+    .paper-pane {
+      background: #cbd5e1;
+      padding: 16px;
+      overflow-y: auto;
+      max-height: 760px;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      min-height: 620px;
+      padding: 24px 26px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+      font-family: 'Times New Roman', Georgia, serif;
+      color: #0f172a;
+      font-size: 13.2px;
+      line-height: 1.45;
+    }
+
+    .doc-header {
+      text-align: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .doc-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .doc-header .doc-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .doc-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .doc-preamble {
+      font-size: 12.2px;
+      text-align: justify;
+      margin-bottom: 12px;
+      color: #334155;
+    }
+
+    .doc-clause {
+      margin-bottom: 9px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+    }
+
+    .doc-clause.filled {
+      background: #f0fdf4;
+      border-left: 3px solid var(--green);
+    }
+
+    .doc-clause.empty {
+      background: #f8fafc;
+      border-left: 3px dashed #cbd5e1;
+      color: #94a3b8;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 11.8px;
+    }
+
+    .doc-clause.just-added {
+      background: #dcfce7;
+    }
+
+    .doc-clause-h {
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: #0f172a;
+    }
+
+    .doc-signs {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      font-size: 11.5px;
+      color: #475569;
+    }
+
+    /* Нижняя строка состояния Word */
+    .word-statusbar {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 7px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="word-shell">
+
+    <div class="word-titlebar">
+      <div class="word-file">
+        <span class="word-icon">W</span>
+        <span>Dogovor_Outsourcing_2027.doc — Режим защищённой сборки</span>
+      </div>
+      <div class="word-brand"><span class="brand-dot"></span> тчк баланса</div>
+    </div>
+
+    <div class="word-ribbon">
+      <div class="ribbon-tabs">
+        <span class="ribbon-tab">Файл</span>
+        <span class="ribbon-tab active">Защита аутсорсера 2027</span>
+        <span class="ribbon-tab">Проверка ГК / 402-ФЗ / 152-ФЗ</span>
+      </div>
+      <div class="ribbon-progress">
+        <span id="pText">Собрано: 0 / 8 пунктов</span>
+        <div class="mini-bar"><div class="mini-fill" id="pBar"></div></div>
+      </div>
+    </div>
+
+    <div class="trophy-banner" id="trophyBanner">
+      <div class="trophy-inner">
+        <div class="trophy-left">
+          <h2 id="tTitle">🏆 Бронебойный договор собран! Забирайте свой трофей!</h2>
+          <p id="tDesc">Все 8 защитных формулировок встроены в документ. Скачайте готовый шаблон <strong>.doc</strong> для Microsoft Word и используйте в реальной практике аутсорсинга в 2027 году!</p>
+        </div>
+        <div class="trophy-right">
+          <div class="code-row">
+            <span style="font-size: 12px; color: #94a3b8;">Код Stepik:</span>
+            <span class="code-val" id="codeWord">ДОГОВОР-ЩИТ-2027</span>
+            <button class="btn-sec" id="copyCodeBtn" onclick="copyCode()" style="padding: 4px 10px; font-size: 12px;">📋 Копировать</button>
+          </div>
+          <div class="trophy-btns">
+            <button class="btn-download" onclick="downloadWord()">📥 Скачать шаблон (.doc для Word)</button>
+            <button class="btn-sec" id="copyDocBtn" onclick="copyFullDoc()">📄 Скопировать текст</button>
+            <button class="btn-sec" onclick="resetAll()">↺ Заново</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="builder-pane">
+        <div class="nav-strip" id="navStrip"></div>
+        <div class="clause-box" id="clauseBox"></div>
+      </div>
+
+      <div class="paper-pane" id="paperPane">
+        <div class="a4-sheet" id="a4Sheet"></div>
+      </div>
+    </div>
+
+    <div class="word-statusbar">
+      <span id="statusLeft">Страница 1 из 1 • Точность с 1-й попытки: 8 / 8</span>
+      <span>© тчк баланса</span>
+    </div>
+
+  </div>
+
+  <script>
+    const CLAUSES = [
+      {
+        id: 1,
+        sectionTitle: `1. Предмет договора и границы полномочий`,
+        law: `ст. 61.10 Закона № 127-ФЗ`,
+        title: `Отсекаем статус КДЛ (субсидиарная ответственность)`,
+        why: `Как прописать обязанности аутсорсера, чтобы при банкротстве клиента суд не признал вас фактическим управленцем (КДЛ)?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Исполнитель ведёт бухучёт, подбирает поставщиков, согласует цены сделок и распоряжается расчётным счётом Заказчика.`,
+            correct: false,
+            fb: `Смертельно опасная дыра! Управленческие функции («подбор поставщиков», «распоряжение счётом») в договоре — прямое доказательство статуса КДЛ при банкротстве клиента (Урок 2.3)!`
+          },
+          {
+            tag: `Б`,
+            text: `Исполнитель ведёт учёт и отчётность строго по первичке Заказчика и не выполняет управленческих и коммерческих функций.`,
+            correct: true,
+            fb: `Идеально! Чёткое разграничение «учёт по представленной первичке без управления бизнесом и счетами» — первый слой бронежилета от субсидиарной ответственности!`
+          },
+          {
+            tag: `В`,
+            text: `Исполнитель даёт только устные консультации по телефону и не отвечает за правильность формирования регистров 1С.`,
+            correct: false,
+            fb: `Такой договор не подойдёт ни одному реальному клиенту на бухаутсорсинге — нужно честно отвечать за свой учёт, но без чужих управленческих функций.`
+          }
+        ],
+        docText: `1.1. Исполнитель обязуется оказывать услуги по ведению бухгалтерского и налогового учёта, а также формированию отчётности Заказчика исключительно на основании первичных учётных документов, представленных Заказчиком. 1.2. Исполнитель не осуществляет управленческих, административно-хозяйственных и коммерческих функций (не выбирает контрагентов, не согласует цены и условия сделок, не распоряжается денежными средствами Заказчика по собственному усмотрению).`
+      },
+      {
+        id: 2,
+        sectionTitle: `2. Сроки и достоверность первичных документов`,
+        law: `Примечание 1.1 к ст. 15.11 КоАП РФ`,
+        title: `Защита от «забытых накладных» и чужих схем`,
+        why: `Клиент часто приносит УПД за прошлый квартал 24-го числа вечером. Какая формулировка защитит вас от штрафов и претензий?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Заказчик передаёт первичку до 5-го числа следующего месяца и гарантирует реальность сделок; за просрочку отвечает Заказчик.`,
+            correct: true,
+            fb: `Точно! Фиксированный дедлайн (до 5-го числа) и гарантия реальности фактов хозяйственной жизни со стороны Заказчика включают вашу защиту и по ГК РФ, и по Примечанию 1.1 к ст. 15.11 КоАП РФ!`
+          },
+          {
+            tag: `Б`,
+            text: `Заказчик передаёт первичку в любое удобное ему время, а Исполнитель сам проверяет реальность каждой поставки на склад.`,
+            correct: false,
+            fb: `Опасная ловушка! Без чёткого срока сдачи первички и с обязанностью проверять склад клиента вы станете виноваты в любой просрочке и любом разрыве АСК НДС!`
+          },
+          {
+            tag: `В`,
+            text: `При опоздании Заказчика с первичкой на один день Исполнитель вправе прекратить сдачу всех деклараций без уведомления.`,
+            correct: false,
+            fb: `Токсичная и рискованная крайность: молчаливый срыв сдачи отчётности без уведомления Заказчика приведёт к блокировке счёта клиента и судебному иску о возмещении убытков.`
+          }
+        ],
+        docText: `2.1. Заказчик обязуется передавать Исполнителю полные и надлежаще оформленные первичные учётные документы не позднее 5-го (пятого) числа месяца, следующего за отчётным (а по завершении квартала — не позднее 10-го числа). 2.2. Заказчик гарантирует достоверность, полноту и реальность всех хозяйственных операций, отражённых в передаваемых документах. Исполнитель не несёт ответственности за последствия несвоевременной передачи либо недостоверности первички Заказчика.`
+      },
+      {
+        id: 3,
+        sectionTitle: `3. Электронная подпись (УКЭП) и МЧД`,
+        law: `Закон № 63-ФЗ`,
+        title: `Никаких чужих токенов директора в тумбочке!`,
+        why: `Как безопасно закрепить порядок подписания отчётности и платёжек в 2027 году?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Для быстрой отправки отчётов и платёжек Заказчик передаёт Исполнителю на хранение флешку-токен с УКЭП директора.`,
+            correct: false,
+            fb: `Грубейшее нарушение Закона № 63-ФЗ! Хранение и использование чужой УКЭП директора делает аутсорсера главным подозреваемым при любом споре, краже денег или фиктивной отчётности.`
+          },
+          {
+            tag: `Б`,
+            text: `Вся налоговая отчётность печатается на бумаге и сдаётся директором Заказчика лично через почтовое отделение связи.`,
+            correct: false,
+            fb: `Нерабочий вариант: декларации по НДС и большинство расчётов в 2027 году по закону вообще обязательны строго в электронной форме по ТКС!`
+          },
+          {
+            tag: `В`,
+            text: `Отчёты подписываются УКЭП Заказчика либо личной УКЭП Исполнителя по МЧД с ограниченными правами; передача токена запрещена.`,
+            correct: true,
+            fb: `Образцовая формулировка 2027 года! Только своя личная УКЭП физлица + МЧД с чёткими кодами полномочий (сдача отчётности и сверки без распоряжения счётом) либо подпись самим директором!`
+          }
+        ],
+        docText: `3.1. Подписание налоговой, бухгалтерской и иной отчётности осуществляется усиленной квалифицированной электронной подписью (УКЭП) Заказчика либо личной УКЭП Исполнителя на основании машиночитаемой доверенности (МЧД) с ограниченным перечнем полномочий (сдача отчётности и получение требований/справок). 3.2. Передача Исполнителю носителей с УКЭП руководителя Заказчика и паролей от них сторонами прямо запрещается (Закон № 63-ФЗ).`
+      },
+      {
+        id: 4,
+        sectionTitle: `4. Порядок разрешения разногласий`,
+        law: `ч. 8 ст. 7 Закона № 402-ФЗ`,
+        title: `Партнёрский щит при спорной операции`,
+        why: `Вы видите налоговый риск в сделке клиента, а директор всё равно хочет провести расход. Что должно быть в договоре?`,
+        options: [
+          {
+            tag: `А`,
+            text: `При любых разногласиях Исполнитель обязан беспрекословно выполнять устные указания Заказчика по телефону или в чате.`,
+            correct: false,
+            fb: `Опасная дыра! Устные указания юридической силы не имеют — при проверке клиент скажет: «Я не бухгалтер, почему ты меня не предупредил?!».`
+          },
+          {
+            tag: `Б`,
+            text: `Спорные операции, по которым Исполнитель письменно указал риск, проводятся по письменному распоряжению Заказчика (402-ФЗ).`,
+            correct: true,
+            fb: `В точку! Часть 8 статьи 7 Закона № 402-ФЗ прямо работает и для аутсорсера: письменное предупреждение о рисках + письменное распоряжение Заказчика цивилизованно переносят ответственность на руководителя.`
+          },
+          {
+            tag: `В`,
+            text: `При любом разногласии в трактовке ФСБУ Исполнитель обязан в течение 24 часов направить жалобу на клиента в ИФНС.`,
+            correct: false,
+            fb: `Токсичная крайность и нарушение конфиденциальности! Этика — это не «стукачество», а партнёрская фиксация рисков и права клиента принимать взвешенное бизнес-решение.`
+          }
+        ],
+        docText: `4.1. При выявлении налоговых или учётных рисков по конкретной хозяйственной операции Исполнитель направляет Заказчику письменное уведомление с описанием вариантов и оценки рисков. 4.2. В соответствии с ч. 8 ст. 7 Федерального закона № 402-ФЗ спорные первичные документы и объекты учёта принимаются к учёту исключительно на основании адресного письменного распоряжения руководителя Заказчика, который единолично несёт ответственность за последствия такого решения.`
+      },
+      {
+        id: 5,
+        sectionTitle: `5. Ограничение имущественной ответственности`,
+        law: `ст. 15, 393, 401 ГК РФ`,
+        title: `Спасаем личную квартиру от безлимитных убытков`,
+        why: `ТК РФ аутсорсера не защищает! Как законно ограничить размер возмещения убытков по Гражданскому кодексу РФ?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Исполнитель возмещает Заказчику без ограничений любые налоговые штрафы, пени и доначисления за весь срок работы.`,
+            correct: false,
+            fb: `Финансовое самоубийство! Безлимитная ответственность по ГК РФ (да ещё и за доначисления самих налогов, которые клиент всё равно был обязан уплатить!) может разорить аутсорсера из-за одной ошибки.`
+          },
+          {
+            tag: `Б`,
+            text: `Исполнитель полностью освобождается от возмещения любых убытков, включая причинённые умышленными действиями.`,
+            correct: false,
+            fb: `Незаконная формулировка! По п. 4 ст. 401 ГК РФ заранее заключённое соглашение об устранении ответственности за умышленное нарушение обязательства ничтожно — суд просто отменит этот пункт целиком!`
+          },
+          {
+            tag: `В`,
+            text: `При доказанной вине Исполнителя возмещение реального ущерба ограничено оплатой за 6 месяцев (кроме умысла); налоги не возмещаются.`,
+            correct: true,
+            fb: `Ювелирная формулировка по ГК РФ! Ограничение реального ущерба разумным потолком (например, 6-месячной стоимостью услуг) при неосторожности полностью законно по ст. 15 и 401 ГК РФ, а сами доначисленные налоги (недоимка) вообще не являются убытком!`
+          }
+        ],
+        docText: `5.1. Исполнитель несёт ответственность за прямой реальный ущерб (налоговые штрафы и пени), возникший исключительно вследствие доказанной виновной ошибки Исполнителя, в пределах совокупной стоимости услуг по настоящему Договору за последние 6 (шесть) месяцев (данное ограничение не применяется при наличии умысла согласно п. 4 ст. 401 ГК РФ). 5.2. Суммы самих налогов, сборов и страховых взносов, подлежащих уплате Заказчиком в бюджет в силу закона, убытками не признаются и Исполнителем не возмещаются.`
+      },
+      {
+        id: 6,
+        sectionTitle: `6. Персональные данные (поручение по 152-ФЗ)`,
+        law: `ч. 3 ст. 6 152-ФЗ • Закон № 420-ФЗ`,
+        title: `Работаем с 1С:ЗУП без миллионных штрафов РКН`,
+        why: `Вы считаете зарплату и сдаёте 6-НДФЛ по сотрудникам клиента — без какого пункта в договоре обработка чужих ПДн незаконна?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Заказчик поручает Исполнителю обработку ПДн работников для учёта и отчётности (ч. 3 ст. 6 152-ФЗ) с перечнем мер защиты.`,
+            correct: true,
+            fb: `Абсолютно верно! Без официального поручения на обработку ПДн (ч. 3 ст. 6 Закона № 152-ФЗ) с указанием целей, перечня данных и обязанностей по защите и уведомлению об инцидентах работа аутсорсера с кадрами и ЗУП грозит миллионными штрафами по 420-ФЗ!`
+          },
+          {
+            tag: `Б`,
+            text: `Порядок защиты персональных данных договором не регулируется; сканы паспортов и ведомости пересылаются в общий чат.`,
+            correct: false,
+            fb: `Прямой билет к штрафам Роскомнадзора по ст. 13.11 КоАП РФ (от сотен тысяч до миллионов рублей в 2027 году)!`
+          },
+          {
+            tag: `В`,
+            text: `Исполнитель рассчитывает заработную плату и сдаёт 6-НДФЛ в ФНС вообще без доступа к ФИО, ИНН и СНИЛС сотрудников.`,
+            correct: false,
+            fb: `Технически невозможно: сдать персонифицированные сведения, РСВ и 6-НДФЛ без ФИО, ИНН и СНИЛС работников нельзя — нужно именно законное поручение по ч. 3 ст. 6 152-ФЗ!`
+          }
+        ],
+        docText: `6.1. В порядке ч. 3 ст. 6 Федерального закона от 27.07.2006 № 152-ФЗ Заказчик (Оператор ПДн) поручает Исполнителю обработку персональных данных работников и контрагентов-физлиц Заказчика исключительно в целях ведения кадрового/бухгалтерского учёта, расчёта зарплаты и сдачи отчётности. 6.2. Заказчик гарантирует наличие надлежащих отдельных согласий субъектов ПДн (Закон № 156-ФЗ). Исполнитель обязуется соблюдать конфиденциальность, меры защиты данных и уведомлять Заказчика о любых инцидентах незамедлительно (для соблюдения 24-часового срока уведомления РКН).`
+      },
+      {
+        id: 7,
+        sectionTitle: `7. Антиотмывочный комплаенс (115-ФЗ)`,
+        law: `ст. 7.1 Закона № 115-ФЗ`,
+        title: `Обязанности аутсорсера перед Росфинмониторингом`,
+        why: `Бухгалтеры-аутсорсеры прямо указаны в ст. 7.1 Закона № 115-ФЗ (Памятка РФМ 2026). Как закрепить это в договоре корректно?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Исполнитель обязуется никогда не запрашивать данные о бенефициарах и не оценивать экономический смысл операций клиента.`,
+            correct: false,
+            fb: `Прямое нарушение ст. 7.1 Закона № 115-ФЗ! Отказываться от идентификации клиента и его бенефициаров бухгалтер-аутсорсер по закону не имеет права.`
+          },
+          {
+            tag: `Б`,
+            text: `Заказчик предоставляет сведения для идентификации по ст. 7.1 115-ФЗ; Исполнитель вправе отказать в сомнительных операциях.`,
+            correct: true,
+            fb: `Чётко, законно и уважительно! Клиент заранее понимает, почему вы запрашиваете анкету бенефициаров и экономический смысл крупных сделок — никаких обид и 100% соблюдение ст. 7.1 115-ФЗ!`
+          },
+          {
+            tag: `В`,
+            text: `Исполнитель получает право самостоятельно блокировать расчётные счета Заказчика в банках при любой ошибке в платёжке.`,
+            correct: false,
+            fb: `У бухгалтера-аутсорсера нет и не может быть полномочий «блокировать банковские счета клиента» — это функция банков и ФНС, а не Исполнителя.`
+          }
+        ],
+        docText: `7.1. В целях исполнения требований ст. 7.1 Федерального закона от 07.08.2001 № 115-ФЗ Заказчик обязуется своевременно предоставлять достоверные сведения для идентификации организации, руководителя и бенефициарных владельцев, а также пояснять экономический смысл нестандартных операций. 7.2. Исполнитель вправе приостановить либо отказать в проведении отдельных операций при выявлении явных признаков их фиктивности или нарушения законодательства РФ.`
+      },
+      {
+        id: 8,
+        sectionTitle: `8. Цивилизованное расторжение и передача базы 1С`,
+        law: `Закон № 402-ФЗ • 127-ФЗ`,
+        title: `Чистый выход без «заложников» и пропавших папок`,
+        why: `Как закрыть договор, чтобы не нарушить права клиента на базу 1С и одновременно защитить себя на 5 лет вперёд?`,
+        options: [
+          {
+            tag: `А`,
+            text: `База 1С является собственностью Исполнителя и удерживается в качестве залога до полной оплаты всех спорных счетов.`,
+            correct: false,
+            fb: `Незаконно! Учётные данные принадлежат Заказчику (Закон № 402-ФЗ). За удержание чужой базы 1С суды взыскивают с аутсорсеров крупные убытки и штрафы клиента!`
+          },
+          {
+            tag: `Б`,
+            text: `При расторжении архив и база 1С просто оставляются в облаке без письменного Акта передачи и без отзыва МЧД.`,
+            correct: false,
+            fb: `Опасная дыра! Без подписанного Акта приёма-передачи и отзыва МЧД вы остаётесь без защиты, если через год документы пропадут или клиент уйдёт в банкротство (127-ФЗ)!`
+          },
+          {
+            tag: `В`,
+            text: `В течение 3 рабочих дней Исполнитель передаёт архив, базу 1С (.dt) и ОСВ по двустороннему Акту, а Заказчик отзывает МЧД.`,
+            correct: true,
+            fb: `Безупречная точка! Клиент гарантированно получает свою базу .dt, а у вас на руках остаётся подписанный Акт приёма-передачи, подписанная ОСВ и отозванная МЧД — идеальная защита на 5 лет!`
+          }
+        ],
+        docText: `8.1. При расторжении Договора Исполнитель в течение 3 (трёх) рабочих дней передаёт Заказчику (либо уполномоченному им лицу) все имеющиеся первичные документы, архивную выгрузку базы 1С (в формате .dt), подписанную Оборотно-сальдовую ведомость (ОСВ) и свежую Справку о сальдо ЕНС по двустороннему Акту приёма-передачи. Удержание базы 1С не допускается. 8.2. В день подписания Акта Заказчик обязуется отозвать все выданные на Исполнителя МЧД в реестре ФНС и заблокировать его доступы к сервисам.`
+      }
+    ];
+
+    let currentIdx = 0;
+    let lastAddedId = null;
+
+    let state = CLAUSES.map(() => ({
+      solved: false,
+      chosenIdx: null,
+      wrongNow: false,
+      hadMistake: false
+    }));
+
+    function updateProgress() {
+      const solvedCount = state.filter(s => s.solved).length;
+      const mistakes = state.filter(s => s.hadMistake).length;
+      const firstTry = CLAUSES.length - mistakes;
+      const pct = Math.round((solvedCount / CLAUSES.length) * 100);
+
+      document.getElementById(`pText`).textContent = `Собрано: ` + solvedCount + ` / ` + CLAUSES.length + ` пунктов`;
+      document.getElementById(`pBar`).style.width = pct + `%`;
+      document.getElementById(`statusLeft`).textContent = `Страница 1 из 1 • Собрано ` + solvedCount + ` из ` + CLAUSES.length + ` • С 1-й попытки: ` + firstTry + ` / ` + CLAUSES.length;
+
+      const banner = document.getElementById(`trophyBanner`);
+      if (solvedCount === CLAUSES.length) {
+        banner.classList.add(`show`);
+        if (firstTry === CLAUSES.length) {
+          document.getElementById(`tTitle`).textContent = `🏆 Ювелирная работа (8 из 8 с 1-й попытки)! Забирайте трофей!`;
+        } else {
+          document.getElementById(`tTitle`).textContent = `🏆 Бронебойный договор собран (` + firstTry + ` из 8 с 1-й попытки)!`;
+        }
+      } else {
+        banner.classList.remove(`show`);
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById(`navStrip`);
+      nav.innerHTML = ``;
+      CLAUSES.forEach((c, i) => {
+        const btn = document.createElement(`button`);
+        btn.className = `nav-pill` + (i === currentIdx ? ` active` : ``) + (state[i].solved ? ` done` : ``);
+        btn.textContent = (state[i].solved ? `✅ ` : ``) + `П.` + c.id;
+        btn.onclick = () => {
+          currentIdx = i;
+          render();
+        };
+        nav.appendChild(btn);
+      });
+    }
+
+    function pickOption(idx) {
+      const c = CLAUSES[currentIdx];
+      const st = state[currentIdx];
+      if (st.solved || st.wrongNow) return;
+
+      st.chosenIdx = idx;
+      if (c.options[idx].correct) {
+        st.solved = true;
+        st.wrongNow = false;
+        lastAddedId = c.id;
+      } else {
+        st.wrongNow = true;
+        st.hadMistake = true;
+      }
+      render();
+
+      if (st.solved) {
+        const el = document.getElementById(`doc-clause-` + c.id);
+        if (el) el.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    function retryClause() {
+      const st = state[currentIdx];
+      st.chosenIdx = null;
+      st.wrongNow = false;
+      render();
+    }
+
+    function nextClause() {
+      const after = state.findIndex((s, i) => !s.solved && i > currentIdx);
+      if (after !== -1) {
+        currentIdx = after;
+      } else {
+        const first = state.findIndex(s => !s.solved);
+        if (first !== -1) {
+          currentIdx = first;
+        } else {
+          window.scrollTo({ top: 0, behavior: `smooth` });
+          return;
+        }
+      }
+      render();
+    }
+
+    function renderBuilder() {
+      const c = CLAUSES[currentIdx];
+      const st = state[currentIdx];
+      const box = document.getElementById(`clauseBox`);
+
+      let optsHtml = ``;
+      c.options.forEach((o, i) => {
+        let cls = `opt-btn`;
+        if (st.chosenIdx === i) {
+          cls += o.correct ? ` is-ok` : ` is-bad`;
+        }
+        const dis = (st.solved || st.wrongNow) ? `disabled` : ``;
+        optsHtml += `
+          <button class="${cls}" ${dis} onclick="pickOption(${i})">
+            <span class="opt-tag">${o.tag}</span>
+            <span>${o.text}</span>
+          </button>
+        `;
+      });
+
+      let fbHtml = ``;
+      if (st.chosenIdx !== null) {
+        const chosen = c.options[st.chosenIdx];
+        if (st.wrongNow) {
+          fbHtml = `
+            <div class="fb err">
+              <div class="fb-head">⚠️ Опасная формулировка — в договор не вставляем!</div>
+              <div>${chosen.fb}</div>
+              <div class="fb-actions">
+                <button class="btn-retry" onclick="retryClause()">↺ Выбрать безопасную формулировку</button>
+              </div>
+            </div>
+          `;
+        } else if (st.solved) {
+          const allDone = state.every(s => s.solved);
+          fbHtml = `
+            <div class="fb ok">
+              <div class="fb-head">✅ Пункт встроен в ваш шаблон Word справа!</div>
+              <div>${chosen.fb}</div>
+              <div class="fb-actions">
+                <span style="font-size: 12.5px; font-weight: 700;">Раздел ${c.id} из ${CLAUSES.length} защищён</span>
+                <button class="btn-next" onclick="nextClause()">
+                  ${allDone ? `🏆 Скачать Word и забрать код ↑` : `Следующий пункт →`}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      box.innerHTML = `
+        <div class="clause-meta">
+          <span class="clause-step">Пункт ${c.id} из ${CLAUSES.length}</span>
+          <span class="clause-law">${c.law}</span>
+        </div>
+        <div class="clause-title">${c.title}</div>
+        <div class="clause-why">${c.why}</div>
+        <div class="opt-list">${optsHtml}</div>
+        ${fbHtml}
+      `;
+    }
+
+    function renderPaper() {
+      const sheet = document.getElementById(`a4Sheet`);
+      let clausesHtml = ``;
+
+      CLAUSES.forEach((c, i) => {
+        if (state[i].solved) {
+          const flash = (lastAddedId === c.id) ? ` just-added` : ``;
+          clausesHtml += `
+            <div class="doc-clause filled${flash}" id="doc-clause-${c.id}">
+              <div class="doc-clause-h">${c.sectionTitle}</div>
+              <div>${c.docText}</div>
+            </div>
+          `;
+        } else {
+          clausesHtml += `
+            <div class="doc-clause empty" id="doc-clause-${c.id}">
+              <strong>${c.sectionTitle}</strong> — [ожидает выбора безопасной формулировки в конструкторе слева...]
+            </div>
+          `;
+        }
+      });
+
+      sheet.innerHTML = `
+        <div class="doc-header">
+          <h3>ДОГОВОР № _____</h3>
+          <div class="doc-sub">на оказание услуг по ведению бухгалтерского и налогового учёта (редакция 2027)</div>
+        </div>
+        <div class="doc-meta-row">
+          <span>г. _________________</span>
+          <span>«___» __________ 2027 г.</span>
+        </div>
+        <div class="doc-preamble">
+          <strong>[Наименование Заказчика]</strong>, именуемое в дальнейшем «Заказчик», с одной стороны, и <strong>[ИП / ООО Исполнитель]</strong>, именуемый в дальнейшем «Исполнитель», с другой стороны, заключили настоящий Договор о нижеследующем:
+        </div>
+        ${clausesHtml}
+        <div class="doc-signs">
+          <div><strong>ЗАКАЗЧИК:</strong><br>ИНН / ОГРН: ______________<br>Подпись: ________ / _______ /</div>
+          <div><strong>ИСПОЛНИТЕЛЬ:</strong><br>ИНН / ОГРНИП: ____________<br>Подпись: ________ / _______ /</div>
+        </div>
+      `;
+    }
+
+    function buildWordHtml() {
+      let bodyClauses = ``;
+      CLAUSES.forEach(c => {
+        bodyClauses += `
+          <p style="font-weight:bold; margin:12pt 0 4pt 0;">${c.sectionTitle}</p>
+          <p style="text-align:justify; margin:0 0 8pt 0;">${c.docText}</p>
+        `;
+      });
+
+      return `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset='utf-8'>
+<title>Договор бухаутсорсинга 2027 — тчк баланса</title>
+<style>
+  @page { size: A4; margin: 20mm 15mm 20mm 25mm; }
+  body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.35; color: #000000; }
+  h1 { text-align: center; font-size: 14pt; margin: 0 0 4pt 0; text-transform: uppercase; }
+  h2 { text-align: center; font-size: 12pt; margin: 0 0 14pt 0; font-weight: bold; }
+  table.meta { width: 100%; border: none; margin-bottom: 12pt; }
+  table.signs { width: 100%; border-collapse: collapse; margin-top: 22pt; }
+  table.signs td { width: 50%; vertical-align: top; padding: 8pt; border: 1px solid #999999; font-size: 11pt; }
+  .note { font-size: 9.5pt; color: #555555; margin-top: 18pt; border-top: 1px solid #cccccc; padding-top: 6pt; }
+</style>
+</head>
+<body>
+  <h1>ДОГОВОР № _____</h1>
+  <h2>на оказание услуг по ведению бухгалтерского и налогового учёта (защищённая редакция 2027)</h2>
+  <table class="meta">
+    <tr>
+      <td style="text-align:left;">г. _________________________</td>
+      <td style="text-align:right;">«____» _______________ 2027 г.</td>
+    </tr>
+  </table>
+  <p style="text-align:justify; margin-bottom:10pt;">
+    <b>________________________________________________</b> (ИНН ________________), в лице ________________________________, действующего на основании __________________, именуемое в дальнейшем <b>«Заказчик»</b>, с одной стороны, и <b>________________________________________________</b> (ИНН ________________), именуемый в дальнейшем <b>«Исполнитель»</b>, с другой стороны, совместно именуемые «Стороны», заключили настоящий Договор о нижеследующем:
+  </p>
+  ${bodyClauses}
+  <p style="font-weight:bold; margin:12pt 0 4pt 0;">9. Стоимость услуг и порядок расчётов</p>
+  <p style="text-align:justify; margin:0 0 8pt 0;">9.1. Ежемесячная стоимость услуг Исполнителя составляет _______________ (____________________) рублей (указать НДС 22% либо «НДС не облагается»). Оплата производится до _____ числа каждого месяца на основании счёта и Акта оказанных услуг.</p>
+  <table class="signs">
+    <tr>
+      <td><b>ЗАКАЗЧИК:</b><br><br>Наименование: _______________________<br>ИНН/КПП: ___________________________<br>Адрес: ______________________________<br>Р/с: ________________________________<br><br>Подпись: ____________ / ____________ /<br>М.П.</td>
+      <td><b>ИСПОЛНИТЕЛЬ:</b><br><br>Наименование / ИП: __________________<br>ИНН/ОГРНИП: _______________________<br>Адрес: ______________________________<br>Р/с: ________________________________<br><br>Подпись: ____________ / ____________ /<br>М.П.</td>
+    </tr>
+  </table>
+  <p class="note">Шаблон подготовлен в рамках курса «Бухгалтерская энциклопедия в 10 томах. Том 10» • Актуально на 2027 год (перед подписанием дополните реквизиты, тариф и при необходимости согласуйте с юристом под специфику клиента) • © тчк баланса</p>
+</body>
+</html>`;
+    }
+
+    function downloadWord() {
+      const content = `\ufeff` + buildWordHtml();
+      const blob = new Blob([content], { type: `application/msword;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `Dogovor_Outsourcing_2027_tchk_balansa.doc`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    }
+
+    function copyFullDoc() {
+      let plain = `ДОГОВОР № _____ на оказание услуг по ведению бухгалтерского и налогового учёта (защищённая редакция 2027)\n\n`;
+      CLAUSES.forEach(c => {
+        plain += c.sectionTitle + `\n` + c.docText + `\n\n`;
+      });
+      plain += `© тчк баланса`;
+      copyText(plain, `copyDocBtn`, `✅ Текст скопирован!`, `📄 Скопировать текст`);
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      copyText(code, `copyCodeBtn`, `✅ Скопировано!`, `📋 Копировать`);
+    }
+
+    function copyText(text, btnId, okLabel, origLabel) {
+      const btn = document.getElementById(btnId);
+      const done = () => {
+        btn.textContent = okLabel;
+        setTimeout(() => { btn.textContent = origLabel; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+        cb();
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      currentIdx = 0;
+      lastAddedId = null;
+      state = CLAUSES.map(() => ({
+        solved: false,
+        chosenIdx: null,
+        wrongNow: false,
+        hadMistake: false
+      }));
+      render();
+    }
+
+    function render() {
+      updateProgress();
+      renderNav();
+      renderBuilder();
+      renderPaper();
+    }
+
+    render();
+  </script>
+</body>
+</html>
