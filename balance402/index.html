@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Симулятор переговоров «Точка баланса 2027» — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Шапка и двойная шкала баланса */
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      border-bottom: 4px solid var(--green);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+      margin-bottom: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .badge {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      line-height: 1.25;
+    }
+
+    .header-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 15px;
+    }
+
+    /* Две живые шкалы */
+    .gauges {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .gauges { grid-template-columns: 1fr; }
+    }
+
+    .gauge-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .gauge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 7px;
+    }
+
+    .gauge-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .gauge-val.mid { color: #fbbf24; }
+    .gauge-val.low { color: #f87171; }
+
+    .bar-bg {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      background: var(--green);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .bar-fill.mid { background: var(--amber); }
+    .bar-fill.low { background: var(--red); }
+
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+
+    .header-meta strong { color: #ffffff; }
+
+    /* Навигация */
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .nav-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover { border-color: var(--navy); }
+    .nav-pill.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .nav-pill.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .nav-pill.done.active { background: var(--green-dark); color: #ffffff; }
+
+    /* Карточка диалога */
+    .dialog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .scene-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .scene-num {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .scene-law {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .scene-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .scene-context {
+      font-size: 14.3px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Реплика директора */
+    .boss-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .boss-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #fbbf24;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid var(--amber);
+    }
+
+    .boss-bubble {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--amber);
+      border-radius: 4px 12px 12px 12px;
+      padding: 12px 15px;
+      flex: 1;
+    }
+
+    .boss-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .boss-text {
+      font-size: 15px;
+      color: #451a03;
+      font-style: italic;
+    }
+
+    /* Варианты ответов главбуха */
+    .choices-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 13px 15px;
+      text-align: left;
+      font-size: 14.5px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+      opacity: 0.86;
+    }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .opt-btn.opt-good {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #064e3b;
+      opacity: 1;
+    }
+
+    .opt-btn.opt-good .opt-letter {
+      background: var(--green);
+      color: #052e16;
+      border-color: var(--green);
+    }
+
+    .opt-btn.opt-bad {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #7f1d1d;
+      opacity: 1;
+    }
+
+    .opt-btn.opt-bad .opt-letter {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    /* Обратная связь + реакция шефа */
+    .feedback {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 15px;
+      font-size: 14.3px;
+    }
+
+    .feedback.ok {
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid var(--green);
+      color: #064e3b;
+    }
+
+    .feedback.err {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--red);
+      color: #7f1d1d;
+    }
+
+    .fb-title {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+
+    .fb-impact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 9px 0 4px;
+    }
+
+    .impact-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .tag-up { background: #d1fae5; color: #065f46; }
+    .tag-down { background: #fee2e2; color: #991b1b; }
+    .tag-flat { background: #e2e8f0; color: #334155; }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: #334155; }
+
+    .btn-retry {
+      background: var(--amber);
+      color: #451a03;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .btn-retry:hover { background: #fbbf24; }
+
+    /* Победа */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 26px 22px;
+      text-align: center;
+      border: 2px solid var(--green);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+      margin-bottom: 16px;
+    }
+
+    .victory.show { display: block; }
+
+    .victory h2 {
+      font-size: 23px;
+      color: #34d399;
+      margin-bottom: 8px;
+    }
+
+    .victory p {
+      color: #cbd5e1;
+      font-size: 14.8px;
+      max-width: 650px;
+      margin: 0 auto 16px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 2px dashed var(--green);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin: 6px 0 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #34d399;
+    }
+
+    .btn-copy {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover { background: #34d399; }
+
+    .btn-reset {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid #475569;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover { color: #ffffff; border-color: #94a3b8; }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 8px 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="header-top">
+        <div class="brand"><span class="brand-dot"></span> тчк баланса</div>
+        <div class="badge">Том 10 • Урок 2.7 • Переговоры 2027</div>
+      </div>
+      <h1>🤝 Симулятор переговоров с директором «Точка баланса»</h1>
+      <div class="header-sub">
+        Пройдите 7 острых рабочих диалогов с директором ООО «тчк баланса».
+        Удержите <strong>обе шкалы</strong> в зелёной зоне: сохраните союзничество с бизнесом и не подставьте компанию и себя!
+      </div>
+
+      <div class="gauges">
+        <div class="gauge-card">
+          <div class="gauge-head">
+            <span>🤝 Партнёрство и доверие директора</span>
+            <span class="gauge-val" id="trustVal">50%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="trustBar"></div></div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-head">
+            <span>🛡️ Защита бизнеса и главбуха</span>
+            <span class="gauge-val" id="safeVal">50%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="safeBar"></div></div>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span>Пройдено диалогов: <strong id="mSolved">0 / 7</strong></span>
+        <span>Точных решений с 1-й попытки: <strong id="mFirst">7 из 7</strong></span>
+      </div>
+    </div>
+
+    <div class="victory" id="victoryPanel">
+      <h2 id="vTitle">🏆 Точка баланса найдена!</h2>
+      <p id="vDesc">Вы блестяще провели все 7 переговоров: директор видит в вас сильного финансового партнёра, а компания и ваш личный бронежилет надёжно защищены по законам 2027 года!</p>
+      <div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 4px;">Ваше кодовое слово для Stepik:</div>
+        <div class="code-box">
+          <span class="code-word" id="codeWord">БАЛАНС-402-2027</span>
+          <button class="btn-copy" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+        </div>
+      </div>
+      <div>
+        <button class="btn-reset" onclick="resetAll()">↺ Пройти переговоры заново</button>
+      </div>
+    </div>
+
+    <div class="nav-strip" id="navStrip"></div>
+
+    <div class="dialog-card" id="dialogCard"></div>
+
+    <div class="footer">
+      © тчк баланса
+    </div>
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        id: 1,
+        law: `Постановление № 501 • ч. 8 ст. 7 402-ФЗ`,
+        title: `Командировочный чек на выбор места в самолёте (1 800 ₽)`,
+        context: `Менеджер вернулся из командировки с чеком на 1 800 ₽ за выбор места у окна. По Постановлению № 501 этот расход законен при наличии пункта в локальном Положении о командировках, но его туда забыли вписать.`,
+        boss: `Слушай, всего 1 800 рублей за место в самолёте — менеджер крупную сделку привёз! Прими, пожалуйста, его авансовый отчёт без лишней волокиты!`,
+        options: [
+          {
+            letter: `А`,
+            text: `Отказать в подписи и потребовать от директора официальный приказ по ч. 8 ст. 7 Закона № 402-ФЗ.`,
+            correct: false,
+            trustDelta: -18,
+            safeDelta: 0,
+            tagTrust: `Доверие директора ↓ (бюрократия на ровном месте)`,
+            tagSafe: `Защита: перебор инструмента`,
+            feedback: `Классическая крайность «бумажной войны»! Из-за 1 800 ₽ доставать тяжёлую артиллерию ч. 8 ст. 7 402-ФЗ — верный способ услышать от шефа: «Ты на нас работаешь или на налоговую?». Вопрос решается за 5 минут правкой локального акта!`
+          },
+          {
+            letter: `Б`,
+            text: `За 5 минут подготовить дополнение к Положению о командировках на подпись и спокойно провести АО-1.`,
+            correct: true,
+            trustDelta: 8,
+            safeDelta: 8,
+            tagTrust: `Доверие директора ↑ (быстро решили задачу)`,
+            tagSafe: `Защита ↑ (полное соответствие № 501)`,
+            feedback: `Идеальная точка баланса! Вы не создали конфликт, помогли менеджеру и одновременно закрыли формальный риск по Постановлению № 501 за 5 минут. Вот так работает сильный главбух-партнёр!`
+          },
+          {
+            letter: `В`,
+            text: `Молча списать 1 800 ₽ в расходы по прибыли под видом авиабилета, не меняя Положение о командировках.`,
+            correct: false,
+            trustDelta: 4,
+            safeDelta: -12,
+            tagTrust: `Доверие: временно ок`,
+            tagSafe: `Защита ↓ (нарушение порядка № 501)`,
+            feedback: `Подменять назначение расхода без правки локального акта незачем — по Постановлению № 501 достаточно один раз внести строку в Положение о командировках, и вопрос закрыт честно и навсегда!`
+          }
+        ]
+      },
+      {
+        id: 2,
+        law: `ч. 8 ст. 7 402-ФЗ • ФСБУ 26/2020`,
+        title: `Спорная перепланировка склада на 2 000 000 ₽`,
+        context: `Подрядчик выполнил реальные работы по перепланировке и пусконаладке склада на 2 440 000 ₽ (в т.ч. НДС 22% — 440 000 ₽, база — 2 000 000 ₽). Судебная практика спорная: текущий ремонт (сразу в расходы) или реконструкция (амортизация 15 лет)?`,
+        boss: `Нам сейчас очень нужны оборотные деньги — сэкономь 500 000 ₽ налога на прибыль и спиши эти 2 миллиона сразу как ремонт! Разберёмся потом!`,
+        options: [
+          {
+            letter: `А`,
+            text: `Подготовить партнёрскую записку с 2 вариантами и ценой риска (500 тыс. + 100 тыс. штрафа) для резолюции по 402-ФЗ.`,
+            correct: true,
+            trustDelta: 8,
+            safeDelta: 8,
+            tagTrust: `Доверие ↑ (уважаете право шефа решать)`,
+            tagSafe: `Защита ↑ (адресная бумага по 402-ФЗ)`,
+            feedback: `Мастер-класс! Здесь спор реально крупный и пограничный — именно для таких 1% ситуаций и создана ч. 8 ст. 7 Закона № 402-ФЗ. Вы показали шефу оба варианта с точной ценой риска в рублях и уважительно запросили письменную резолюцию!`
+          },
+          {
+            letter: `Б`,
+            text: `Написать жёсткую докладную о незаконности требований директора и пригрозить немедленным увольнением.`,
+            correct: false,
+            trustDelta: -20,
+            safeDelta: 2,
+            tagTrust: `Доверие ↓↓ (прямой конфликт)`,
+            tagSafe: `Защита: вопрос не решён`,
+            feedback: `Ультиматумы в пограничной налоговой ситуации (где даже у судов разные мнения!) только сжигают мосты. Спокойная служебная записка с двумя вариантами и цифрами защищает вас точно так же, но без скандала!`
+          },
+          {
+            letter: `В`,
+            text: `Сразу списать 2 000 000 ₽ в расходы по устной просьбе директора на совещании, не фиксируя риски письменно.`,
+            correct: false,
+            trustDelta: 4,
+            safeDelta: -18,
+            tagTrust: `Доверие: пока всё тихо`,
+            tagSafe: `Защита ↓↓ (устные слова не работают)`,
+            feedback: `Опасно: если через 2 года ФНС доначислит 500 тыс. налога + 100 тыс. штрафа + пени, устная просьба на планёрке не сработает, а директор спросит: «Почему ты не предупредил меня о риске?!».`
+          }
+        ]
+      },
+      {
+        id: 3,
+        law: `ст. 54.1 и п. 3 ст. 122 НК РФ • АИС «Налог-3»`,
+        title: `Фиктивный акт на 2 440 000 ₽ от фирмы-«технички»`,
+        context: `Коммерческий приносит акт на несуществующие «консультации» от неизвестной фирмы (в штате 1 человек, активы 10 000 ₽) на 2 440 000 ₽ (в т.ч. НДС 22% — 440 000 ₽, база — 2 000 000 ₽).`,
+        boss: `Слушай, налоги за квартал выходят кусачие! Давай проведём этот акт — сэкономим 940 000 ₽, я даже письменный приказ тебе подпишу!`,
+        options: [
+          {
+            letter: `А`,
+            text: `Провести фиктивный акт под письменный приказ директора — бумага по 402-ФЗ полностью защитит всех.`,
+            correct: false,
+            trustDelta: 3,
+            safeDelta: -22,
+            tagTrust: `Доверие: иллюзия помощи`,
+            tagSafe: `Защита ↓↓↓ (ст. 54.1, штраф 40%, риски)`,
+            feedback: `Тяжёлая ошибка! При заведомо фиктивном («бумажном») акте АИС «Налог-3» снимет и НДС, и прибыль без реконструкции плюс добавит 40% штрафа (376 тыс. ₽) — а при крупных суммах и сговоре приказ по 402-ФЗ не спасёт и от УК РФ!`
+          },
+          {
+            letter: `Б`,
+            text: `Пригрозить директору, что если он продолжит настаивать, вы сами сообщите о сомнительной сделке в ФНС.`,
+            correct: false,
+            trustDelta: -25,
+            safeDelta: -5,
+            tagTrust: `Доверие ↓↓↓ (полный разрыв)`,
+            tagSafe: `Этика ≠ стукачество!`,
+            feedback: `Помним наш принцип: этика бухгалтера — НЕ про «стукачество» и угрозы шефу! Задача главбуха — спокойно показать экономическую бессмысленность и реальную цену схемы для бизнеса, а не пугать доносами.`
+          },
+          {
+            letter: `В`,
+            text: `Показать шефу досье из «Прозрачного бизнеса» и расчёт: АИС «Налог-3» снимет 940 тыс. + 40% штрафа + пени.`,
+            correct: true,
+            trustDelta: 7,
+            safeDelta: 10,
+            tagTrust: `Доверие ↑ (сберегли деньги бизнеса)`,
+            tagSafe: `Защита ↑↑ (отвели удар ст. 54.1)`,
+            feedback: `В десятку! Цифры убеждают лучше любых нотаций: когда директор видит, что попытка «сэкономить» 940 тыс. ₽ с огромной вероятностью обернётся потерей 1 316 000 ₽ + пени и выездной проверкой, здравый смысл побеждает!`
+          }
+        ]
+      },
+      {
+        id: 4,
+        law: `Закон № 228-ФЗ (2026–2029) • ст. 54.1 НК РФ`,
+        title: `Паника вокруг порога НДС на УСН в 2027 году`,
+        context: `У «ООО тчк баланса — Розница» (УСН) выручка 18 млн ₽ в год. Директор услышал старую новость о плановом снижении порога освобождения от НДС до 15 млн ₽ в 2027 году.`,
+        boss: `Всё пропало, с 2027 года лимит без НДС падает до 15 миллионов! Срочно открываем второе ИП на мою супругу в том же торговом зале и делим чеки!`,
+        options: [
+          {
+            letter: `А`,
+            text: `Успокоить шефа: Закон № 228-ФЗ оставил порог 20 млн ₽ до 2029 года, а второе ИП в том же зале — дробление.`,
+            correct: true,
+            trustDelta: 9,
+            safeDelta: 8,
+            tagTrust: `Доверие ↑↑ (сняли панику свежим законом!)`,
+            tagSafe: `Защита ↑ (уберегли от дробления)`,
+            feedback: `Блестяще! Вы не просто «запретили» дробление — вы принесли шефу отличную новость по Закону от 04.07.2026 № 228-ФЗ: порог освобождения от НДС на УСН сохранён на уровне 20 млн ₽ на все 2026–2029 годы! При 18 млн ₽ вообще ничего дробить не нужно!`
+          },
+          {
+            letter: `Б`,
+            text: `Срочно зарегистрировать ИП на супругу и сдавать всю отчётность обоих бизнесов с вашего рабочего компьютера.`,
+            correct: false,
+            trustDelta: 4,
+            safeDelta: -20,
+            tagTrust: `Доверие: шеф зря рискует`,
+            tagSafe: `Защита ↓↓ (дробление на одном IP!)`,
+            feedback: `Двойная ошибка: вы не проверили свежий закон (порог 20 млн ₽ сохранили!) и собственными руками создали для АИС «Налог-3» идеальный кейс искусственного дробления на одном прилавке и одном IP!`
+          },
+          {
+            letter: `В`,
+            text: `Запретить второе ИП без объяснений и потребовать с января добровольно перевести магазин на ОСНО с НДС 22%.`,
+            correct: false,
+            trustDelta: -16,
+            safeDelta: -6,
+            tagTrust: `Доверие ↓↓ (лишняя переплата налогов)`,
+            tagSafe: `Защита: неактуальные знания`,
+            feedback: `Неоптимально! Зачем переводить розничный магазин с выручкой 18 млн ₽ на тяжёлую ОСНО с НДС 22%, если закон прямо даёт ему полное освобождение от НДС на УСН до 20 млн ₽?!`
+          }
+        ]
+      },
+      {
+        id: 5,
+        law: `ст. 199.2 УК РФ • Закон № 385-ФЗ (13.12.2026)`,
+        title: `Платежи через третьих лиц в обход блокировки счёта (4 млн ₽)`,
+        context: `Из-за спора по ЕНС на счёте ООО «тчк баланса» выставлено инкассовое на 4 000 000 ₽. Поставщик кирпича ждёт срочную оплату 4 000 000 ₽.`,
+        boss: `Напиши нашим покупателям письма: пусть переведут 4 миллиона сразу на счёт поставщика кирпича, минуя наш заблокированный счёт! Сумма-то маленькая, до 18,75 млн далеко!`,
+        options: [
+          {
+            letter: `А`,
+            text: `Подготовить письма покупателям: раз сумма меньше порога 18,75 млн ₽ по ст. 199 УК РФ, уголовных рисков нет.`,
+            correct: false,
+            trustDelta: 3,
+            safeDelta: -25,
+            tagTrust: `Доверие: смертельно опасный совет`,
+            tagSafe: `Защита ↓↓↓ (ст. 199.2 УК РФ!)`,
+            feedback: `Критическая ошибка! При расчётах в обход блокировки/инкассового ФНС работает не ст. 199, а ст. 199.2 УК РФ («Сокрытие средств от взыскания»), где крупный порог — всего 3 500 000 ₽ (а штрафы с 13.12.2026 выросли до 1–2,5 млн и 2,5–5 млн ₽)!`
+          },
+          {
+            letter: `Б`,
+            text: `Спокойно показать шефу порог ст. 199.2 УК РФ (3,5 млн ₽) и предложить законную сверку ЕНС и отсрочку/рассрочку.`,
+            correct: true,
+            trustDelta: 8,
+            safeDelta: 10,
+            tagTrust: `Доверие ↑ (спасли шефа от уголовки!)`,
+            tagSafe: `Защита ↑↑ (обошли капкан ст. 199.2)`,
+            feedback: `Высший пилотаж! Большинство директоров искренне не знают про низкий порог 3,5 млн ₽ по ст. 199.2 УК РФ и 5-кратный рост штрафов с декабря 2026 года. Вы реально спасли руководителя и предложили законный выход!`
+          },
+          {
+            letter: `В`,
+            text: `Сказать, что вопросы с блокировкой счёта вас не касаются, и предложить шефу самому разбираться с банком.`,
+            correct: false,
+            trustDelta: -15,
+            safeDelta: -10,
+            tagTrust: `Доверие ↓↓ (бросили в беде)`,
+            tagSafe: `Защита ↓ (шеф сделает это сам!)`,
+            feedback: `Если отмахнуться от проблемы, директор может сам подписать эти письма покупателям — и компания вместе с руководством влетит в ст. 199.2 УК РФ. Предупредить и подсказать законный путь — долг сильного главбуха!`
+          }
+        ]
+      },
+      {
+        id: 6,
+        law: `ст. 90 и 128 НК РФ • Закон № 363-ФЗ (01.01.2027)`,
+        title: `Электронная повестка на допрос в ИФНС через Госуслуги`,
+        context: `В начале 2027 года главбуху в Госуслуги пришла повестка на допрос свидетелем в ИФНС на завтра по делу давнего поставщика кирпича.`,
+        boss: `Да не ходи на этот допрос — штраф всего тысяча рублей! Ну или сходи и на каждый вопрос инспектора отвечай «ст. 51 Конституции РФ»!`,
+        options: [
+          {
+            letter: `А`,
+            text: `Проигнорировать электронную повестку: уведомления в Госуслугах необязательны, а штраф — всего 1 000 ₽.`,
+            correct: false,
+            trustDelta: 2,
+            safeDelta: -16,
+            tagTrust: `Доверие: устаревший совет`,
+            tagSafe: `Защита ↓↓ (штраф 14 000 ₽ с 2027 г.!)`,
+            feedback: `Устаревшие сведения! Повестки в Госуслуги законны (Закон № 425-ФЗ), а с 1 января 2027 года Закон № 363-ФЗ поднял штраф за неявку в 14 раз — до 14 000 ₽ (и до 42 000 ₽ за тотальный отказ отвечать!).`
+          },
+          {
+            letter: `Б`,
+            text: `Пойти завтра без подготовки и прямо рассказать инспектору все свои личные сомнения о работе отдела закупок.`,
+            correct: false,
+            trustDelta: -20,
+            safeDelta: -12,
+            tagTrust: `Доверие ↓↓ (подставили коллег)`,
+            tagSafe: `Защита ↓ (домыслы в протоколе)`,
+            feedback: `Никогда не ходите на допрос впопыхах и не озвучивайте эмоциональные домыслы! На допросе говорят строго факты в пределах своей должности — без гадания и «на эмоциях».`
+          },
+          {
+            letter: `В`,
+            text: `Объяснить про штрафы 2027 года (14 тыс. / 42 тыс. ₽), перенести дату, подготовиться с юристом и спокойно сходить.`,
+            correct: true,
+            trustDelta: 8,
+            safeDelta: 8,
+            tagTrust: `Доверие ↑ (зрелый, спокойный план)`,
+            tagSafe: `Защита ↑ (никаких штрафов и ошибок)`,
+            feedback: `Браво! Вы аккуратно обновили знания директора про Закон № 363-ФЗ, выиграли время на спокойную подготовку с юристом и исключили риски и по ст. 128 НК РФ, и по случайным оговоркам в протоколе!`
+          }
+        ]
+      },
+      {
+        id: 7,
+        law: `ст. 80 ТК РФ • 63-ФЗ (МЧД) • пп. 2 п. 2 ст. 61.11 127-ФЗ`,
+        title: `Цивилизованное расставание: Акт дел и личная УКЭП`,
+        context: `Вы увольняетесь по собственному желанию в связи с переездом. 14 дней отработки подходят к концу, вы подготовили Акт приёма-передачи, выгрузку 1С (.dt) и опись папок.`,
+        boss: `Слушай, завал полный — давай без бюрократии и этих Актов передачи! И оставь, пожалуйста, свою флешку с личной УКЭП в сейфе на неделю, пока нового главбуха найдём!`,
+        options: [
+          {
+            letter: `А`,
+            text: `Уйти без Акта и оставить личную УКЭП на неделю под честное слово — неудобно отказывать шефу на прощание.`,
+            correct: false,
+            trustDelta: 4,
+            safeDelta: -24,
+            tagTrust: `Доверие: опасная уступка`,
+            tagSafe: `Защита ↓↓↓ (риск по 63-ФЗ и 127-ФЗ!)`,
+            feedback: `Крайне опасно! Оставлять личную УКЭП физлица чужим людям запрещено Законом № 63-ФЗ (ей можно подписать что угодно от вашего имени!), а уход без Акта передачи дел оставляет вас беззащитным при утрате папок или банкротстве.`
+          },
+          {
+            letter: `Б`,
+            text: `Спокойно объяснить пользу Акта для обеих сторон, подписать опись, выгрузить .dt, отозвать МЧД и забрать УКЭП.`,
+            correct: true,
+            trustDelta: 8,
+            safeDelta: 10,
+            tagTrust: `Доверие ↑ (красивое расставание)`,
+            tagSafe: `Защита ↑↑ (личный бронежилет на 5 лет!)`,
+            feedback: `Идеальный финал! Вы объяснили директору, что Акт с описью, свежей Справкой ЕНС и выгрузкой .dt нужен прежде всего самому бизнесу для плавного входа нового главбуха — и сохранили 100% защиту по 63-ФЗ и 127-ФЗ!`
+          },
+          {
+            letter: `В`,
+            text: `Забрать флешку с единственной копией базы 1С домой и не отдавать её, пока директор не подпишет все бумаги.`,
+            correct: false,
+            trustDelta: -22,
+            safeDelta: -18,
+            tagTrust: `Доверие ↓↓↓ (скандал и суд)`,
+            tagSafe: `Защита ↓↓ (незаконное удержание базы!)`,
+            feedback: `Удерживать базу 1С и архивы компании в заложниках категорически незаконно! Если директор действительно отказывается подписывать Акт, используется мирный План Б: комиссионный акт коллег + заказное письмо с описью.`
+          }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+    let trust = 50;
+    let safe = 50;
+
+    let state = SCENES.map(() => ({
+      solved: false,
+      chosenIdx: null,
+      wrongNow: false,
+      hadMistake: false
+    }));
+
+    function clamp(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function updateGauges() {
+      const tVal = document.getElementById(`trustVal`);
+      const tBar = document.getElementById(`trustBar`);
+      const sVal = document.getElementById(`safeVal`);
+      const sBar = document.getElementById(`safeBar`);
+
+      tVal.textContent = trust + `%`;
+      tBar.style.width = trust + `%`;
+      tVal.className = `gauge-val` + (trust < 40 ? ` low` : trust < 65 ? ` mid` : ``);
+      tBar.className = `bar-fill` + (trust < 40 ? ` low` : trust < 65 ? ` mid` : ``);
+
+      sVal.textContent = safe + `%`;
+      sBar.style.width = safe + `%`;
+      sVal.className = `gauge-val` + (safe < 40 ? ` low` : safe < 65 ? ` mid` : ``);
+      sBar.className = `bar-fill` + (safe < 40 ? ` low` : safe < 65 ? ` mid` : ``);
+
+      const solvedCount = state.filter(s => s.solved).length;
+      const mistakes = state.filter(s => s.hadMistake).length;
+      const firstTry = SCENES.length - mistakes;
+
+      document.getElementById(`mSolved`).textContent = solvedCount + ` / ` + SCENES.length;
+      document.getElementById(`mFirst`).textContent = firstTry + ` из ` + SCENES.length;
+
+      const victory = document.getElementById(`victoryPanel`);
+      if (solvedCount === SCENES.length) {
+        victory.classList.add(`show`);
+        const vTitle = document.getElementById(`vTitle`);
+        const vDesc = document.getElementById(`vDesc`);
+        if (firstTry === SCENES.length) {
+          vTitle.textContent = `🏆 Мастер «Точки баланса» (7 из 7 с 1-й попытки)!`;
+          vDesc.textContent = `Безупречный дипломатический и бухгалтерский пилотаж! Вы удержали и доверие директора, и 100% защиту компании по законам 2027 года без единого конфликта!`;
+        } else if (firstTry >= 5) {
+          vTitle.textContent = `🤝 Сильный главбух-партнёр (` + firstTry + ` из 7 с 1-й попытки)!`;
+          vDesc.textContent = `Отличный результат! Все 7 сложных переговоров успешно завершены — вы умеете говорить с бизнесом на языке цифр и защищать свои границы.`;
+        } else {
+          vTitle.textContent = `🛡️ Переговоры пройдены — бронежилет собран!`;
+          vDesc.textContent = `Вы разобрали на практике все крайности и нашли идеальную точку баланса в каждом из 7 диалогов. В реальном кабинете директора теперь будет намного спокойнее!`;
+        }
+      } else {
+        victory.classList.remove(`show`);
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById(`navStrip`);
+      nav.innerHTML = ``;
+      SCENES.forEach((sc, i) => {
+        const btn = document.createElement(`button`);
+        btn.className = `nav-pill` + (i === currentIdx ? ` active` : ``) + (state[i].solved ? ` done` : ``);
+        btn.textContent = (state[i].solved ? `✅ ` : ``) + `Диалог ` + sc.id;
+        btn.onclick = () => {
+          currentIdx = i;
+          render();
+        };
+        nav.appendChild(btn);
+      });
+    }
+
+    function pickOption(optIdx) {
+      const sc = SCENES[currentIdx];
+      const st = state[currentIdx];
+      if (st.solved || st.wrongNow) return;
+
+      const opt = sc.options[optIdx];
+      st.chosenIdx = optIdx;
+
+      if (opt.correct) {
+        st.solved = true;
+        st.wrongNow = false;
+        trust = clamp(trust + opt.trustDelta);
+        safe = clamp(safe + opt.safeDelta);
+      } else {
+        st.wrongNow = true;
+        st.hadMistake = true;
+        trust = clamp(trust + opt.trustDelta);
+        safe = clamp(safe + opt.safeDelta);
+      }
+      render();
+    }
+
+    function retryScene() {
+      const sc = SCENES[currentIdx];
+      const st = state[currentIdx];
+      if (st.chosenIdx !== null && !sc.options[st.chosenIdx].correct) {
+        // Возвращаем часть шкалы перед переигрыванием, чтобы не застревать в 0%
+        const prev = sc.options[st.chosenIdx];
+        trust = clamp(trust - Math.round(prev.trustDelta * 0.7));
+        safe = clamp(safe - Math.round(prev.safeDelta * 0.7));
+      }
+      st.chosenIdx = null;
+      st.wrongNow = false;
+      render();
+    }
+
+    function nextScene() {
+      const after = state.findIndex((s, i) => !s.solved && i > currentIdx);
+      if (after !== -1) {
+        currentIdx = after;
+      } else {
+        const anyLeft = state.findIndex(s => !s.solved);
+        if (anyLeft !== -1) {
+          currentIdx = anyLeft;
+        } else {
+          window.scrollTo({ top: 0, behavior: `smooth` });
+          return;
+        }
+      }
+      render();
+    }
+
+    function renderDialog() {
+      const sc = SCENES[currentIdx];
+      const st = state[currentIdx];
+      const card = document.getElementById(`dialogCard`);
+
+      let optsHtml = ``;
+      sc.options.forEach((opt, idx) => {
+        let cls = `opt-btn`;
+        if (st.chosenIdx === idx) {
+          cls += opt.correct ? ` opt-good` : ` opt-bad`;
+        }
+        const dis = (st.solved || st.wrongNow) ? `disabled` : ``;
+        optsHtml += `
+          <button class="${cls}" ${dis} onclick="pickOption(${idx})">
+            <span class="opt-letter">${opt.letter}</span>
+            <span>${opt.text}</span>
+          </button>
+        `;
+      });
+
+      let fbHtml = ``;
+      if (st.chosenIdx !== null) {
+        const chosen = sc.options[st.chosenIdx];
+        const clsTrust = chosen.trustDelta > 0 ? `tag-up` : (chosen.trustDelta < 0 ? `tag-down` : `tag-flat`);
+        const clsSafe = chosen.safeDelta > 0 ? `tag-up` : (chosen.safeDelta < 0 ? `tag-down` : `tag-flat`);
+
+        if (st.wrongNow) {
+          fbHtml = `
+            <div class="feedback err">
+              <div class="fb-title">⚠️ Баланс нарушен — давайте переиграем этот ход!</div>
+              <div>${chosen.feedback}</div>
+              <div class="fb-impact">
+                <span class="impact-tag ${clsTrust}">${chosen.tagTrust}</span>
+                <span class="impact-tag ${clsSafe}">${chosen.tagSafe}</span>
+              </div>
+              <div class="actions-row">
+                <button class="btn-retry" onclick="retryScene()">↺ Выбрать другую реплику</button>
+              </div>
+            </div>
+          `;
+        } else if (st.solved) {
+          const allDone = state.every(s => s.solved);
+          fbHtml = `
+            <div class="feedback ok">
+              <div class="fb-title">✅ Точка баланса найдена!</div>
+              <div>${chosen.feedback}</div>
+              <div class="fb-impact">
+                <span class="impact-tag ${clsTrust}">${chosen.tagTrust}</span>
+                <span class="impact-tag ${clsSafe}">${chosen.tagSafe}</span>
+              </div>
+              <div class="actions-row">
+                <span style="font-size: 13px; font-weight: 700;">Диалог ${sc.id} из ${SCENES.length} успешно проведён</span>
+                <button class="btn-primary" onclick="nextScene()">
+                  ${allDone ? `🏆 Забрать кодовое слово ↑` : `Следующий диалог →`}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="scene-top">
+          <span class="scene-num">Диалог ${sc.id} из ${SCENES.length}</span>
+          <span class="scene-law">${sc.law}</span>
+        </div>
+        <div class="scene-title">${sc.title}</div>
+        <div class="scene-context">${sc.context}</div>
+
+        <div class="boss-row">
+          <div class="boss-avatar">🧑‍💼</div>
+          <div class="boss-bubble">
+            <div class="boss-name">Иван Петрович (генеральный директор)</div>
+            <div class="boss-text">«${sc.boss}»</div>
+          </div>
+        </div>
+
+        <div class="choices-label">Ваш ответ и действие главного бухгалтера:</div>
+        <div class="options-list">${optsHtml}</div>
+        ${fbHtml}
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const onSuccess = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(onSuccess).catch(() => fallbackCopy(code, onSuccess));
+      } else {
+        fallbackCopy(code, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+        cb();
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      currentIdx = 0;
+      trust = 50;
+      safe = 50;
+      state = SCENES.map(() => ({
+        solved: false,
+        chosenIdx: null,
+        wrongNow: false,
+        hadMistake: false
+      }));
+      render();
+    }
+
+    function render() {
+      updateGauges();
+      renderNav();
+      renderDialog();
+    }
+
+    render();
+  </script>
+</body>
+</html>
