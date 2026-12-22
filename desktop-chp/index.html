@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рабочий стол бухгалтера: ЧП в 09:05 — тчк баланса</title>
+  <style>
+    :root {
+      --desk-bg: #242a33;
+      --taskbar: #161a21;
+      --win-bg: #ffffff;
+      --win-bar: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px;
+      user-select: none;
+    }
+
+    /* Монитор Windows */
+    .monitor {
+      max-width: 1060px;
+      margin: 0 auto;
+      height: 700px;
+      background: radial-gradient(circle at 75% 25%, #2f3846 0%, #232933 65%, #1c2129 100%);
+      border-radius: 12px;
+      border: 2px solid #475569;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Верхняя полоска миссии (HUD) */
+    .hud {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 2px solid var(--red);
+      padding: 9px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      z-index: 20;
+      transition: border-color 0.3s ease;
+    }
+
+    .hud.safe {
+      border-bottom-color: var(--green);
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .hud-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1.2s infinite;
+    }
+
+    .hud.safe .hud-dot {
+      background: var(--green);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+      70% { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.8px;
+      color: #cbd5e1;
+    }
+
+    .hud-count {
+      background: #1e293b;
+      border: 1px solid #475569;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .hud.safe .hud-count {
+      color: #34d399;
+      border-color: var(--green);
+    }
+
+    /* Пространство рабочего стола */
+    .desktop {
+      flex: 1;
+      position: relative;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    /* Сетка ярлыков слева как на реальном Windows */
+    .icons-col {
+      display: grid;
+      grid-template-columns: repeat(2, 92px);
+      grid-auto-rows: 92px;
+      gap: 8px 10px;
+      align-content: start;
+      width: 196px;
+    }
+
+    @media (max-width: 680px) {
+      .icons-col {
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+      }
+    }
+
+    .desk-icon {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 8px 4px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f1f5f9;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .desk-icon:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .icon-pic {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .icon-label {
+      font-size: 11.2px;
+      line-height: 1.22;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      word-break: break-word;
+    }
+
+    /* Бейджик статуса на иконке */
+    .ico-badge {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .ico-badge.alert {
+      background: var(--red);
+      color: #ffffff;
+      animation: pulse 1.3s infinite;
+    }
+
+    .ico-badge.ok {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    /* Правая подсказка-стикер на рабочем столе (когда окна закрыты) */
+    .desk-guide {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      width: 340px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid #475569;
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 14px 16px;
+      backdrop-filter: blur(6px);
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 720px) {
+      .desk-guide {
+        display: none;
+      }
+    }
+
+    .desk-guide h3 {
+      font-size: 14px;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .checklist-mini {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .checklist-mini li {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.6px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: background 0.14s ease;
+    }
+
+    .checklist-mini li:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .checklist-mini li.done {
+      color: #86efac;
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+
+    /* Всплывающее окно Windows поверх рабочего стола */
+    .win-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .win-overlay.open {
+      display: flex;
+    }
+
+    .win-modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 560px;
+      background: var(--win-bg);
+      color: var(--text);
+      border-radius: 10px;
+      border: 1px solid #64748b;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.18s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .win-header {
+      background: var(--win-bar);
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .win-header.red-bar { background: #991b1b; }
+    .win-header.blue-bar { background: #1e40af; }
+    .win-header.green-bar { background: #065f46; }
+
+    .win-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      width: 28px;
+      height: 24px;
+      border-radius: 5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .win-close:hover { background: var(--red); }
+
+    .win-content {
+      padding: 16px 18px;
+      overflow-y: auto;
+      user-select: text;
+    }
+
+    .win-alert-box {
+      background: #18181b;
+      color: #f8fafc;
+      border-left: 4px solid var(--red);
+      border-radius: 7px;
+      padding: 11px 14px;
+      font-size: 13.6px;
+      margin-bottom: 13px;
+    }
+
+    .win-alert-box strong { color: #f87171; }
+
+    .win-chat-box {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin-bottom: 13px;
+      font-size: 13.8px;
+      color: #451a03;
+    }
+
+    .win-info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin-bottom: 13px;
+      font-size: 13.8px;
+      color: #1e293b;
+    }
+
+    .win-q {
+      font-weight: 800;
+      font-size: 14.5px;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .win-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .win-opt {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 11px 13px;
+      text-align: left;
+      font-size: 13.8px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .win-opt:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+
+    .win-opt.ok {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .win-opt.bad {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #7f1d1d;
+    }
+
+    .win-fb {
+      margin-top: 12px;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+    }
+
+    .win-fb.ok {
+      background: var(--green-soft);
+      border: 1px solid #86efac;
+      border-left: 4px solid var(--green);
+      color: #064e3b;
+    }
+
+    .win-fb.err {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--red);
+      color: #7f1d1d;
+    }
+
+    .win-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-win {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13.3px;
+      cursor: pointer;
+    }
+
+    .btn-win:hover { background: #334155; }
+
+    .btn-win-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13.3px;
+      cursor: pointer;
+    }
+
+    /* Нижняя панель задач Windows */
+    .taskbar {
+      height: 46px;
+      background: var(--taskbar);
+      border-top: 1px solid #334155;
+      padding: 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+    }
+
+    .tb-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tb-start {
+      background: #2563eb;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .tb-search {
+      background: #242a33;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 16px;
+      width: 170px;
+    }
+
+    @media (max-width: 640px) {
+      .tb-search { display: none; }
+    }
+
+    .tb-copy {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-left: 6px;
+    }
+
+    /* Трей справа (кликабельные Сеть + USB!) */
+    .tb-tray {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tray-btn {
+      position: relative;
+      background: #242a33;
+      border: 1.5px solid #475569;
+      color: #f8fafc;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .tray-btn:hover { background: #334155; }
+
+    .tray-btn.alert-tray {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.22);
+      animation: pulse 1.3s infinite;
+    }
+
+    .tray-btn.ok-tray {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.18);
+      color: #86efac;
+    }
+
+    .tb-clock {
+      text-align: right;
+      font-size: 11px;
+      line-height: 1.2;
+      color: #cbd5e1;
+      padding-left: 8px;
+      border-left: 1px solid #334155;
+    }
+
+    /* Победное окно */
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ecfdf5;
+      border: 2px dashed var(--green);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 21px;
+      font-weight: 900;
+      color: #065f46;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+  <div class="monitor">
+
+    <!-- Верхний HUD -->
+    <div class="hud" id="hud">
+      <div class="hud-left">
+        <span class="hud-dot"></span>
+        <span id="hudTitle">🚨 ЧП В 09:05: АТАКА ШИФРОВАЛЬЩИКА В СЕТИ ООО «тчк баланса»!</span>
+      </div>
+      <div class="hud-right">
+        <span class="hud-count" id="hudCount">Обезврежено: 0 / 6</span>
+        <button class="btn-win" onclick="openVictoryIfDone()" id="btnShowWin" style="display:none; background:#10b981; color:#052e16;">🏆 Кодовое слово</button>
+      </div>
+    </div>
+
+    <!-- Рабочий стол Windows -->
+    <div class="desktop">
+
+      <!-- Ярлыки на рабочем столе (слева) -->
+      <div class="icons-col">
+        <button class="desk-icon" onclick="openTask('ransom')">
+          <span class="ico-badge alert" id="badge-ransom">!</span>
+          <div class="icon-pic" style="background:#facc15; color:#dc2626;">1С</div>
+          <span class="icon-label">1С:Бухгалтерия (ТРЕВОГА!)</span>
+        </button>
+
+        <button class="desk-icon" onclick="openTask('chat')">
+          <span class="ico-badge alert" id="badge-chat">1</span>
+          <div class="icon-pic" style="background:#2563eb; color:#ffffff;">💬</div>
+          <span class="icon-label">Чат: Директор Иван Петрович</span>
+        </button>
+
+        <button class="desk-icon" onclick="openTask('tks')">
+          <span class="ico-badge alert" id="badge-tks">!</span>
+          <div class="icon-pic" style="background:#f97316; color:#ffffff;">✔</div>
+          <span class="icon-label">ТКС / НДС 22% и РКН</span>
+        </button>
+
+        <button class="desk-icon" onclick="openTask('hygiene')">
+          <span class="ico-badge alert" id="badge-hygiene">!</span>
+          <div class="icon-pic" style="background:#eab308; color:#451a03;">📁</div>
+          <span class="icon-label">Пароли_и_Сканы (ПДн)</span>
+        </button>
+
+        <button class="desk-icon" onclick="openTask('net')">
+          <span class="ico-badge alert" id="badge-net-ico">!</span>
+          <div class="icon-pic" style="background:#0ea5e9; color:#ffffff;">🌐</div>
+          <span class="icon-label">Сеть и Wi-Fi офиса</span>
+        </button>
+
+        <button class="desk-icon" onclick="openTask('usb')">
+          <span class="ico-badge alert" id="badge-usb-ico">!</span>
+          <div class="icon-pic" style="background:#8b5cf6; color:#ffffff;">🔐</div>
+          <span class="icon-label">USB-токен УКЭП и диск</span>
+        </button>
+
+        <button class="desk-icon" onclick="openDecor('calc')">
+          <div class="icon-pic" style="background:#334155; color:#e2e8f0;">🧮</div>
+          <span class="icon-label">Калькулятор</span>
+        </button>
+
+        <button class="desk-icon" onclick="openDecor('trash')">
+          <div class="icon-pic" style="background:#475569; color:#e2e8f0;">🗑️</div>
+          <span class="icon-label">Корзина</span>
+        </button>
+      </div>
+
+      <!-- Справа: живой чек-лист ЧП (можно кликать и прямо отсюда!) -->
+      <div class="desk-guide">
+        <h3>📋 План ликвидации ЧП (кликайте по значкам!):</h3>
+        <ul class="checklist-mini" id="guideList"></ul>
+        <div style="margin-top:10px; font-size:11.5px; color:#94a3b8;">
+          Подсказка: значки <strong>Сеть</strong> и <strong>USB</strong> также доступны прямо в правом нижнем углу панели задач Windows!
+        </div>
+      </div>
+
+      <!-- Модальное окно Windows поверх рабочего стола -->
+      <div class="win-overlay" id="winOverlay">
+        <div class="win-modal">
+          <div class="win-header" id="winHeader">
+            <span id="winTitle">Окно Windows</span>
+            <button class="win-close" onclick="closeModal()">✕</button>
+          </div>
+          <div class="win-content" id="winContent"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Нижняя панель задач Windows -->
+    <div class="taskbar">
+      <div class="tb-left">
+        <div class="tb-start">⊞</div>
+        <div class="tb-search">🔍 Поиск в системе</div>
+        <span class="tb-copy">© тчк баланса</span>
+      </div>
+
+      <div class="tb-tray">
+        <button class="tray-btn alert-tray" id="trayNet" onclick="openTask('net')">📶 Сеть: ВКЛ</button>
+        <button class="tray-btn alert-tray" id="trayUsb" onclick="openTask('usb')">🔌 USB / УКЭП</button>
+        <div class="tb-clock">
+          <div><strong>09:05</strong></div>
+          <div>24.04.2027</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const TASKS = {
+      net: {
+        short: `1. Изолировать ПК от сети и Wi-Fi`,
+        barClass: `red-bar`,
+        title: `🌐 Параметры сети и Wi-Fi — Активная атака в локальной сети!`,
+        boxType: `alert`,
+        boxHtml: `<strong>⚠️ ВНИМАНИЕ!</strong> По локальной сети <code>OFFICE-LAN</code> от компьютера стажёра распространяется шифровальщик. Сетевой кабель и Wi-Fi на компьютере главбуха сейчас <strong>подключены</strong>!`,
+        question: `Что сделать в первую очередь (первые 30 секунд)?`,
+        opts: [
+          { text: `Немедленно выдернуть сетевой кабель и отключить Wi-Fi, чтобы изолировать ПК от сети.`, ok: true },
+          { text: `Оставить интернет включённым и срочно отправить скриншот вируса сисадмину по почте.`, ok: false },
+          { text: `Скачать из интернета бесплатный «антивирус-расшифровщик» и запустить его в локальной сети.`, ok: false }
+        ],
+        okFb: `Верно! Сеть отключена за секунду — ваш компьютер, локальные файлы и клиент-банк изолированы от распространения вируса!`,
+        errFb: `Опасно! Пока компьютер подключён к локалке и интернету, вирус продолжает шифровать сетевые диски и перехватывать данные. Сначала немедленно обрываем сеть и Wi-Fi!`
+      },
+      usb: {
+        short: `2. Спасти токен УКЭП и не убить бэкап`,
+        barClass: `red-bar`,
+        title: `🔌 Подключённые USB-устройства (Токен УКЭП + Сейф бэкапа)`,
+        boxType: `alert`,
+        boxHtml: `В USB-порт ПК вставлена флешка с <strong>УКЭП</strong>. А рядом на столе лежит ваш единственный чистый внешний USB-диск с офлайн-бэкапом 1С за 15 апреля!`,
+        question: `Какие действия с USB-устройствами правильные?`,
+        opts: [
+          { text: `Вытащить токен УКЭП и флешки из ПК; чистый диск с бэкапом к заражённому ПК НЕ подключать!`, ok: true },
+          { text: `Воткнуть чистый USB-диск с бэкапом прямо сейчас в этот компьютер и скопировать базу поверх.`, ok: false },
+          { text: `Оставить токен УКЭП в порту, чтобы удалённый программист смог зайти и проверить сертификат.`, ok: false }
+        ],
+        okFb: `Идеально! Токен УКЭП в безопасности (никто не подпишет чужую платёжку или фейковую уточнёнку!), а чистый офлайн-бэкап не заражён — его развернём только на чистой системе!`,
+        errFb: `Критическая ошибка! Подключение чистого бэкапа к заражённому ПК мгновенно уничтожит последнюю чистую копию, а оставленный в порту токен УКЭП могут использовать злоумышленники!`
+      },
+      ransom: {
+        short: `3. Реакция на окно вымогателя в 1С`,
+        barClass: `red-bar`,
+        title: `🚨 1С:Бухгалтерия — Окно шифровальщика (Pretensia_2027.zip)`,
+        boxType: `alert`,
+        boxHtml: `<strong>«ВАША БАЗА 1С ЗАШИФРОВАНА!</strong> Стажёр ввёл пароль <code>12345</code> к архиву <code>Pretensia_2027.zip</code> (антивирус не смог проверить запароленный архив). Переведите 1 500 000 ₽ в криптовалюте за 48 часов!»`,
+        question: `Как реагировать на требование выкупа и зашифрованный экран?`,
+        opts: [
+          { text: `Срочно перевести 1 500 000 ₽ в криптовалюте, чтобы вымогатели точно прислали рабочий ключ.`, ok: false },
+          { text: `Сфотографировать экран на телефон, отказаться от выкупа, сменить пароли банка с чистого телефона.`, ok: true },
+          { text: `Поменять пароли от Клиент-Банка и ТКС прямо с этого компьютера и перезагрузить сервер 1С.`, ok: false }
+        ],
+        okFb: `Хладнокровно и точно! Выкуп не гарантирует расшифровку базы 1С (и привлекает повторные атаки), а смена паролей банка с ЧИСТОГО устройства перекрывает кражу денег!`,
+        errFb: `Нельзя! Менять пароли с заражённого ПК бессмысленно (шпион перехватит новые пароли), а перевод выкупа вымогателям не гарантирует восстановление 1С!`
+      },
+      chat: {
+        short: `4. Обращение директора к сотрудникам`,
+        barClass: `blue-bar`,
+        title: `💬 Корпоративный чат — Директор Иван Петрович (СРОЧНО!)`,
+        boxType: `chat`,
+        boxHtml: `<strong>Иван Петрович (Директор):</strong> «Коллеги, серверы взломали, в отделах паника! Мне нужно прямо сейчас выпустить официальное обращение ко ВСЕМ сотрудникам ООО «тчк баланса» — что написать, чтобы остановить хаос и не повторить этого?»`,
+        question: `Какой текст антикризисного обращения директора самый правильный?`,
+        opts: [
+          { text: `Скрыть факт взлома от всех отделов, чтобы не было слухов, и просто сказать, что «1С на обновлении».`, ok: false },
+          { text: `Оштрафовать весь отдел продаж на 30% оклада и навсегда запретить пользоваться корпоративной почтой.`, ok: false },
+          { text: `Честно объявить стоп-работу в сети, запретить открывать архивы и назначить обязательное обучение ИБ!`, ok: true }
+        ],
+        okFb: `Блестящее управленческое решение! Честное обращение директора мгновенно останавливает панику и повторные клики по фишингу, а обязательное внутреннее обучение по кибербезопасности реально закрывает главную дыру — человеческий фактор!`,
+        errFb: `Скрывать атаку опасно (другие отделы откроют то же самое письмо с вирусом!), а штрафы из оклада незаконны по ТК РФ и лишь заставят людей прятать ошибки. Нужна честная инструкция + обязательное обучение команды!`
+      },
+      tks: {
+        short: `5. Спасти НДС 22% (25 апреля) и РКН`,
+        barClass: `blue-bar`,
+        title: `✔ ТКС / ЭДО — Завтра срок сдачи НДС 22% и задета 1С:ЗУП!`,
+        boxType: `info`,
+        boxHtml: `<strong>Сроки горят:</strong> завтра (25 апреля) — последний день сдачи декларации по НДС 22%. Кроме того, шифровальщик задел сервер с базой <strong>1С:ЗУП</strong> (есть риск утечки ПДн сотрудников).`,
+        question: `Какой юридический и бухгалтерский план спасёт компанию от штрафов?`,
+        opts: [
+          { text: `Сдать 25-го НДС с чистого ПК по данным ЭДО/банка (+ уточнёнка по ст. 81), уведомить РКН за 24 ч. и взять КУСП.`, ok: true },
+          { text: `Не сдавать НДС 25 апреля до восстановления 1С и промолчать перед РКН, чтобы избежать лишней проверки.`, ok: false },
+          { text: `Подать нулевую декларацию по НДС 22% и отправить уведомление о взломе исключительно в Банк России.`, ok: false }
+        ],
+        okFb: `Безупречно! Сдача в срок + уточнёнка по ст. 81 НК РФ спасает от ст. 119 и блокировки счёта; уведомление в РКН за 24 часа снимает штраф 1–3 млн ₽ (420-ФЗ), а талон КУСП в полиции защитит по ст. 112 НК РФ!`,
+        errFb: `Пропуск срока НДС грозит блокировкой счёта и штрафом, «нулёвка» даст массовые разрывы в АИС «Налог-3», а молчание свыше 24 часов при утечке из 1С:ЗУП стоит компании 1–3 млн ₽ по ст. 13.11 КоАП РФ!`
+      },
+      hygiene: {
+        short: `6. Разбор полётов: папка «Пароли и Сканы»`,
+        barClass: `blue-bar`,
+        title: `📁 Проводник: Рабочий стол → Пароли_и_Сканы (Аудит после ЧП!)`,
+        boxType: `info`,
+        boxHtml: `На рабочем столе бухгалтера лежат: незашифрованный текстовый файл <code>Пароли_банки_и_1С.txt</code>, папка <code>Сканы_паспортов_уволенных_2022_2026</code> и ярлык удалённого доступа <strong>без VPN и 2FA</strong>.`,
+        question: `Как навести идеальный порядок после ликвидации инцидента?`,
+        opts: [
+          { text: `Просто переименовать файл паролей в «Рецепты.txt» и спрятать папку со сканами в подпапку «Новая папка».`, ok: false },
+          { text: `Убрать пароли в защищённый менеджер с 2FA, уничтожить лишние сканы по акту (152-ФЗ) и закрыть RDP через VPN.`, ok: true },
+          { text: `Распечатать все пароли на стикеры на монитор, а сканы паспортов загрузить на бесплатный зарубежный диск.`, ok: false }
+        ],
+        okFb: `Высший класс кибергигиены! Никаких текстовых файлов с паролями и стикеров, никаких «кладбищ сканов паспортов» (152-ФЗ!) и только защищённый удалённый доступ через VPN + 2FA!`,
+        errFb: `Переименование файла в «Рецепты.txt» не скроет его от вируса-стилера, стикеры на мониторе — подарок злоумышленнику, а зарубежный диск со сканами паспортов грубо нарушает 152-ФЗ!`
+      }
+    };
+
+    const ORDER = [`net`, `usb`, `ransom`, `chat`, `tks`, `hygiene`];
+
+    let state = {};
+    ORDER.forEach(k => {
+      state[k] = { solved: false, picked: null, err: false };
+    });
+
+    let activeKey = null;
+
+    function updateDesktopUI() {
+      const doneCount = ORDER.filter(k => state[k].solved).length;
+      const hud = document.getElementById(`hud`);
+      const hudTitle = document.getElementById(`hudTitle`);
+      const hudCount = document.getElementById(`hudCount`);
+      const btnShowWin = document.getElementById(`btnShowWin`);
+
+      hudCount.textContent = `Обезврежено: ` + doneCount + ` / ` + ORDER.length;
+
+      if (doneCount === ORDER.length) {
+        hud.classList.add(`safe`);
+        hudTitle.textContent = `✅ ЧП ЛИКВИДИРОВАНО! СИСТЕМА ООО «тчк баланса» ЗАЩИЩЕНА!`;
+        btnShowWin.style.display = `inline-block`;
+      } else {
+        hud.classList.remove(`safe`);
+        hudTitle.textContent = `🚨 ЧП В 09:05: АТАКА ШИФРОВАЛЬЩИКА В СЕТИ ООО «тчк баланса»!`;
+        btnShowWin.style.display = `none`;
+      }
+
+      // Обновляем бейджи на ярлыках
+      const badgeMap = {
+        ransom: `badge-ransom`,
+        chat: `badge-chat`,
+        tks: `badge-tks`,
+        hygiene: `badge-hygiene`,
+        net: `badge-net-ico`,
+        usb: `badge-usb-ico`
+      };
+
+      ORDER.forEach(k => {
+        const el = document.getElementById(badgeMap[k]);
+        if (el) {
+          if (state[k].solved) {
+            el.className = `ico-badge ok`;
+            el.textContent = `✓`;
+          } else {
+            el.className = `ico-badge alert`;
+            el.textContent = (k === `chat` ? `1` : `!`);
+          }
+        }
+      });
+
+      // Трей Сеть и USB
+      const trayNet = document.getElementById(`trayNet`);
+      if (state.net.solved) {
+        trayNet.className = `tray-btn ok-tray`;
+        trayNet.textContent = `✈️ Сеть: ИЗОЛИРОВАНА`;
+      } else {
+        trayNet.className = `tray-btn alert-tray`;
+        trayNet.textContent = `📶 Сеть: ВКЛ (!)`;
+      }
+
+      const trayUsb = document.getElementById(`trayUsb`);
+      if (state.usb.solved) {
+        trayUsb.className = `tray-btn ok-tray`;
+        trayUsb.textContent = `✅ УКЭП извлечён`;
+      } else {
+        trayUsb.className = `tray-btn alert-tray`;
+        trayUsb.textContent = `🔌 USB / УКЭП (!)`;
+      }
+
+      // Правый чек-лист
+      const list = document.getElementById(`guideList`);
+      list.innerHTML = ``;
+      ORDER.forEach(k => {
+        const li = document.createElement(`li`);
+        li.className = state[k].solved ? `done` : ``;
+        li.textContent = (state[k].solved ? `✅ ` : `🔴 `) + TASKS[k].short;
+        li.onclick = () => openTask(k);
+        list.appendChild(li);
+      });
+    }
+
+    function openTask(key) {
+      activeKey = key;
+      renderModalTask(key);
+      document.getElementById(`winOverlay`).classList.add(`open`);
+    }
+
+    function openDecor(kind) {
+      activeKey = null;
+      const header = document.getElementById(`winHeader`);
+      header.className = `win-header`;
+      if (kind === `calc`) {
+        document.getElementById(`winTitle`).textContent = `🧮 Калькулятор`;
+        document.getElementById(`winContent`).innerHTML = `
+          <div class="win-info-box">Сейчас не время считать НДС на калькуляторе — сначала обезвредьте 6 красных угроз на рабочем столе и в панели задач! 😉</div>
+          <div class="win-actions"><button class="btn-win" onclick="closeModal()">Вернуться к ЧП</button></div>
+        `;
+      } else {
+        document.getElementById(`winTitle`).textContent = `🗑️ Корзина`;
+        document.getElementById(`winContent`).innerHTML = `
+          <div class="win-info-box">В Корзине пусто — зато на рабочем столе и в трее мигают 6 реальных угроз, с которыми нужно срочно разобраться!</div>
+          <div class="win-actions"><button class="btn-win" onclick="closeModal()">Закрыть</button></div>
+        `;
+      }
+      document.getElementById(`winOverlay`).classList.add(`open`);
+    }
+
+    function renderModalTask(key) {
+      const t = TASKS[key];
+      const st = state[key];
+
+      const header = document.getElementById(`winHeader`);
+      header.className = `win-header ` + (st.solved ? `green-bar` : t.barClass);
+      document.getElementById(`winTitle`).textContent = t.title;
+
+      const boxCls = t.boxType === `alert` ? `win-alert-box` : (t.boxType === `chat` ? `win-chat-box` : `win-info-box`);
+
+      let optsHtml = ``;
+      t.opts.forEach((o, idx) => {
+        let cls = `win-opt`;
+        if (st.picked === idx) cls += o.ok ? ` ok` : ` bad`;
+        optsHtml += `<button class="${cls}" ${st.solved ? `disabled` : ``} onclick="chooseAnswer('${key}', ${idx})">${o.text}</button>`;
+      });
+
+      let fbHtml = ``;
+      if (st.err) {
+        fbHtml = `<div class="win-fb err"><strong>❌ Опасный шаг!</strong> ${t.errFb}</div>`;
+      } else if (st.solved) {
+        const allDone = ORDER.every(k => state[k].solved);
+        fbHtml = `
+          <div class="win-fb ok"><strong>✅ Угроза обезврежена!</strong> ${t.okFb}</div>
+          <div class="win-actions">
+            ${allDone
+              ? `<button class="btn-win-green" onclick="openVictoryModal()">🏆 Завершить и забрать кодовое слово!</button>`
+              : `<button class="btn-win" onclick="closeModal()">Закрыть окно → к следующей угрозе</button>`
+            }
+          </div>
+        `;
+      }
+
+      document.getElementById(`winContent`).innerHTML = `
+        <div class="${boxCls}">${t.boxHtml}</div>
+        <div class="win-q">${t.question}</div>
+        <div class="win-opts">${optsHtml}</div>
+        ${fbHtml}
+      `;
+    }
+
+    function chooseAnswer(key, idx) {
+      const t = TASKS[key];
+      const st = state[key];
+      if (st.solved) return;
+
+      st.picked = idx;
+      if (t.opts[idx].ok) {
+        st.solved = true;
+        st.err = false;
+      } else {
+        st.err = true;
+      }
+      updateDesktopUI();
+      renderModalTask(key);
+    }
+
+    function openVictoryIfDone() {
+      if (ORDER.every(k => state[k].solved)) openVictoryModal();
+    }
+
+    function openVictoryModal() {
+      const header = document.getElementById(`winHeader`);
+      header.className = `win-header green-bar`;
+      document.getElementById(`winTitle`).textContent = `🏆 Инцидент ликвидирован — Отчёт директора ООО «тчк баланса»`;
+      document.getElementById(`winContent`).innerHTML = `
+        <div style="text-align:center; padding: 6px 4px;">
+          <div style="font-size:36px; margin-bottom:6px;">🛡️🎉</div>
+          <h3 style="font-size:19px; color:#065f46; margin-bottom:8px;">ЧП в 09:05 отбито на 100%!</h3>
+          <p style="font-size:14px; color:#334155; margin-bottom:12px;">
+            Вы изолировали компьютер, спасли УКЭП и офлайн-бэкап, помогли директору разослать честное обращение и запустить обязательное обучение команды, сдали НДС 22% в срок, уведомили РКН за 24 часа и навели идеальный порядок на рабочем столе!
+          </p>
+          <div style="font-size:12.5px; color:#64748b;">Ваше кодовое слово для Stepik:</div>
+          <div class="code-box">
+            <span class="code-word" id="codeWord">СТОЛ-ЧП-2027</span>
+            <button class="btn-win-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <div style="margin-top:12px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button class="btn-win" onclick="closeModal()">Посмотреть чистый рабочий стол</button>
+            <button class="btn-win" style="background:#64748b;" onclick="resetAll()">↺ Пройти квест заново</button>
+          </div>
+        </div>
+      `;
+      document.getElementById(`winOverlay`).classList.add(`open`);
+    }
+
+    function closeModal() {
+      document.getElementById(`winOverlay`).classList.remove(`open`);
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      ORDER.forEach(k => {
+        state[k] = { solved: false, picked: null, err: false };
+      });
+      closeModal();
+      updateDesktopUI();
+    }
+
+    updateDesktopUI();
+  </script>
+</body>
+</html>
