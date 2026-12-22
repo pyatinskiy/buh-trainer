@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>тчк баланса (1С:Предприятие) — Тренажёр «Крепость 1С»</title>
+  <style>
+    :root {
+      --c1-top: #f4e69a;
+      --c1-side: #f6eaab;
+      --c1-side-hover: #efe08b;
+      --c1-green: #2e7d32;
+      --c1-green-bright: #16a34a;
+      --c1-yellow-btn: #facc15;
+      --c1-yellow-hover: #eab308;
+      --c1-link: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --green-soft: #ecfdf5;
+      --amber-soft: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #e2e8f0;
+      color: var(--text);
+      line-height: 1.48;
+      padding: 10px;
+    }
+
+    /* Окно 1С:Предприятие (Такси) */
+    .c1-window {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Верхняя жёлтая строка 1С */
+    .c1-titlebar {
+      background: var(--c1-top);
+      padding: 7px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #dfd07d;
+      font-size: 13.5px;
+    }
+
+    .c1-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .c1-logo {
+      background: #dc2626;
+      color: #fde047;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: -0.04em;
+    }
+
+    .c1-progress-pill {
+      background: #ffffff;
+      border: 1px solid #d4c46a;
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .c1-dot-done {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--c1-green-bright);
+    }
+
+    /* Панель вкладок 1С (с фирменной зелёной полоской снизу) */
+    .c1-tabs {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      padding: 0 8px;
+      gap: 2px;
+    }
+
+    .c1-tab {
+      border: none;
+      border-right: 1px solid #e2e8f0;
+      background: transparent;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.14s ease;
+      font-family: inherit;
+    }
+
+    .c1-tab:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .c1-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      border-bottom: 3px solid var(--c1-green-bright);
+    }
+
+    .c1-tab.done {
+      color: var(--c1-green);
+    }
+
+    /* Тело окна: жёлтая боковая панель + рабочая форма */
+    .c1-body {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      min-height: 670px;
+    }
+
+    @media (max-width: 780px) {
+      .c1-body {
+        grid-template-columns: 1fr;
+      }
+      .c1-sidebar {
+        display: none;
+      }
+    }
+
+    .c1-sidebar {
+      background: var(--c1-side);
+      border-right: 1px solid #e2d488;
+      padding: 10px 0;
+      font-size: 13px;
+    }
+
+    .c1-menu-item {
+      padding: 8px 14px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .c1-menu-item.active-menu {
+      background: #ffffff;
+      font-weight: 800;
+      opacity: 1;
+      border-left: 4px solid var(--c1-green-bright);
+    }
+
+    .c1-workspace {
+      padding: 18px 22px;
+      background: #ffffff;
+    }
+
+    /* Победный баннер */
+    .victory-bar {
+      display: none;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      border: 2px solid #10b981;
+    }
+
+    .victory-bar.show { display: block; }
+
+    .victory-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory-bar h2 {
+      font-size: 19px;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+
+    .victory-bar p {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      max-width: 520px;
+    }
+
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 2px dashed #10b981;
+      padding: 8px 14px;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    /* Заголовок формы 1С */
+    .form-h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .form-lead {
+      font-size: 13.8px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .c1-section-h {
+      color: var(--c1-green);
+      font-size: 15px;
+      font-weight: 700;
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .c1-box {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+
+    .c1-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+
+    .c1-row:last-child { border-bottom: none; }
+
+    .c1-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .c1-check-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--c1-green-bright);
+      cursor: pointer;
+    }
+
+    select.c1-select {
+      border: 1.5px solid #94a3b8;
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-size: 13.5px;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      max-width: 100%;
+    }
+
+    select.c1-select:focus {
+      outline: none;
+      border-color: var(--c1-green-bright);
+    }
+
+    /* Фирменная жёлтая кнопка 1С */
+    .btn-1c {
+      background: var(--c1-yellow-btn);
+      color: #1e293b;
+      border: 1px solid #ca8a04;
+      padding: 9px 18px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-1c:hover { background: var(--c1-yellow-hover); }
+
+    .btn-green {
+      background: var(--c1-green-bright);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13.8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-green:hover { background: #15803d; }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-dark:hover { background: #334155; }
+
+    /* Таблица Журнала регистрации 1С */
+    .log-wrap {
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    table.log-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+
+    table.log-tbl th {
+      background: #f1f5f9;
+      color: #0f172a;
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid #cbd5e1;
+      font-weight: 700;
+    }
+
+    table.log-tbl td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+
+    table.log-tbl tr:hover td {
+      background: #fef9c3;
+    }
+
+    table.log-tbl tr.row-picked td {
+      background: #dbeafe;
+      font-weight: 700;
+    }
+
+    table.log-tbl tr.row-found td {
+      background: #dcfce7;
+      color: #064e3b;
+      font-weight: 700;
+    }
+
+    table.log-tbl tr.row-wrong td {
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .diff-box {
+      border: 1.5px solid #16a34a;
+      background: #f0fdf4;
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin-top: 12px;
+      font-size: 13.8px;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    @media (max-width: 620px) {
+      .diff-grid { grid-template-columns: 1fr; }
+    }
+
+    .ver-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .ver-old { border-left: 4px solid #16a34a; }
+    .ver-new { border-left: 4px solid #dc2626; }
+
+    /* Карточки вопросов для Миссий 3 и 4 */
+    .q-block {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    .q-title {
+      font-weight: 800;
+      font-size: 14.5px;
+      color: #0f172a;
+      margin-bottom: 9px;
+    }
+
+    .q-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .q-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 7px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13.7px;
+      color: #1e293b;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .q-btn:hover:not(:disabled) {
+      border-color: #0f172a;
+      background: #f8fafc;
+    }
+
+    .q-btn.ok {
+      border-color: #16a34a;
+      background: #ecfdf5;
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .q-btn.bad {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #7f1d1d;
+    }
+
+    /* Тревожный баннер шифровальщика */
+    .ransom-alert {
+      background: #18181b;
+      color: #f8fafc;
+      border: 2px solid #ef4444;
+      border-left: 6px solid #ef4444;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .ransom-alert strong { color: #f87171; }
+
+    /* Обратная связь */
+    .msg {
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 13.8px;
+    }
+
+    .msg.ok {
+      background: var(--green-soft);
+      border: 1px solid #86efac;
+      border-left: 4px solid var(--c1-green-bright);
+      color: #064e3b;
+    }
+
+    .msg.err {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--red);
+      color: #7f1d1d;
+    }
+
+    .c1-footer {
+      background: #f8fafc;
+      border-top: 1px solid #cbd5e1;
+      padding: 7px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="c1-window">
+
+    <!-- Верхняя полоска 1С -->
+    <div class="c1-titlebar">
+      <div class="c1-brand">
+        <span class="c1-logo">1С</span>
+        <span>тчк баланса (1С:Предприятие) — Центр киберзащиты</span>
+      </div>
+      <div class="c1-progress-pill">
+        <span class="c1-dot-done"></span>
+        <span id="topProgress">Выполнено миссий: 0 / 4</span>
+      </div>
+    </div>
+
+    <!-- Вкладки 1С -->
+    <div class="c1-tabs" id="tabsBar"></div>
+
+    <!-- Основное тело 1С -->
+    <div class="c1-body">
+      <div class="c1-sidebar">
+        <div class="c1-menu-item">🏠 Главное</div>
+        <div class="c1-menu-item">📈 Руководителю</div>
+        <div class="c1-menu-item">₽ Банк и касса</div>
+        <div class="c1-menu-item">🛍️ Продажи</div>
+        <div class="c1-menu-item">🛒 Покупки</div>
+        <div class="c1-menu-item">📦 Склад</div>
+        <div class="c1-menu-item">👤 Зарплата и кадры</div>
+        <div class="c1-menu-item">📊 Отчёты</div>
+        <div class="c1-menu-item active-menu">⚙️ Администрирование</div>
+      </div>
+
+      <div class="c1-workspace">
+        <!-- Финальный победный баннер -->
+        <div class="victory-bar" id="victoryBar">
+          <div class="victory-flex">
+            <div>
+              <h2>🏰 Крепость 1С ООО «тчк баланса» построена!</h2>
+              <p>Все 4 миссии выполнены: права и даты запрета закрыты, подмена счёта на 1 800 000 ₽ остановлена, бэкап 3-2-1-1-0 настроен, а атака шифровальщика в 09:05 отбита без потерь!</p>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+              <div class="code-pill">
+                <span style="font-size: 12px; color: #94a3b8;">Код Stepik:</span>
+                <span class="code-text" id="codeWord">КРЕПОСТЬ-1С-2027</span>
+                <button class="btn-green" id="copyBtn" onclick="copyCode()" style="padding: 6px 11px; font-size: 12.5px;">📋 Копировать</button>
+              </div>
+              <button class="btn-dark" onclick="resetAll()" style="font-size: 12px; padding: 6px 12px;">↺ Пройти заново</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="tabContent"></div>
+      </div>
+    </div>
+
+    <div class="c1-footer">
+      <span>Том 10 • Раздел 3 • Киберзащита 1С и антикризис 2027</span>
+      <span>© тчк баланса</span>
+    </div>
+  </div>
+
+  <script>
+    const TABS = [
+      { id: 0, label: `1. Настройки и права` },
+      { id: 1, label: `2. Журнал регистрации` },
+      { id: 2, label: `3. Бэкап 3-2-1-1-0` },
+      { id: 3, label: `4. Инцидент 09:05` }
+    ];
+
+    const LOG_ROWS = [
+      { id: 1, time: `15:40:12`, user: `Ivanova_AP (Главбух)`, pc: `DESKTOP-BUH-01`, ev: `Данные.Проведение`, obj: `Поступление УПД № 412 (ООО ЦементСтрой)`, type: `normal` },
+      { id: 2, time: `16:02:55`, user: `Sokolov_MN (Менеджер)`, pc: `DESKTOP-SALES-04`, ev: `Данные.Запись`, obj: `Счёт покупателю № 891 (ИП Орлов)`, type: `normal` },
+      { id: 3, time: `16:14:07`, user: `Buh_Obshiy`, pc: `DESKTOP-SKLAD-02`, ev: `Данные.Изменение`, obj: `Справочник: Банковские счета (ООО КирпичЗавод)`, type: `fraud` },
+      { id: 4, time: `17:05:19`, user: `Kassir_Rozn`, pc: `KASSA-SHOP-01`, ev: `Данные.Проведение`, obj: `Отчёт о розничных продажах № 77`, type: `normal` },
+      { id: 5, time: `17:48:03`, user: `Ivanova_AP (Главбух)`, pc: `DESKTOP-BUH-01`, ev: `Данные.Запись`, obj: `Платёжное поручение № 319 (1 800 000 ₽)`, type: `normal` },
+      { id: 6, time: `03:15:42`, user: `Ivanova_AP (Главбух)`, pc: `EXT-RDP-UNKNOWN`, ev: `Сеанс.АутентификацияОтказ (×47)`, obj: `Попытка входа в информационную базу`, type: `brute` },
+      { id: 7, time: `08:55:10`, user: `ZUP_Raschet`, pc: `DESKTOP-BUH-03`, ev: `Сеанс.Начало`, obj: `Открытие 1С:ЗУП (начало рабочего дня)`, type: `normal` }
+    ];
+
+    const BACKUP_QS = [
+      {
+        title: `1. Как правильно делать резервную копию файловой базы 1С (файл 1Cv8.1CD)?`,
+        opts: [
+          { text: `Копировать файл 1Cv8.1CD мышкой в обед, пока в базе одновременно работают 5 менеджеров.`, ok: false },
+          { text: `Настроить автобэкап на 03:00 ночи, когда все пользователи гарантированно вышли из базы 1С.`, ok: true },
+          { text: `Копировать файл 1Cv8.1CD раз в день в соседнюю папку на диске D того же рабочего компьютера.`, ok: false }
+        ],
+        errFb: `Осторожно! Копирование активного файла 1Cv8.1CD при работающих сеансах даёт «битую» копию, а папка на диске D того же ПК погибнет вместе с базой при шифровальщике или сгорании диска.`
+      },
+      {
+        title: `2. Где безопасно хранить внешнюю копию базы 1С:ЗУП с персональными данными сотрудников?`,
+        opts: [
+          { text: `На бесплатном зарубежном облачном диске без пароля, чтобы легко открывать с любого телефона.`, ok: false },
+          { text: `В зашифрованном архиве в российском облаке (152-ФЗ) плюс на отключаемом офлайн USB-диске.`, ok: true },
+          { text: `На обычной незашифрованной USB-флешке, которая постоянно вставлена в рабочий ноутбук главбуха.`, ok: false }
+        ],
+        errFb: `Помните про 152-ФЗ и шифровальщики! Зарубежное облако нарушает локализацию ПДн граждан РФ, а воткнутая в USB незашифрованная флешка шифруется вирусом за 5 секунд и грозит утечкой при потере!`
+      },
+      {
+        title: `3. Как защититься от «бэкапа Шрёдингера» (последняя цифра «0» в формуле 3-2-1-1-0)?`,
+        opts: [
+          { text: `Раз в квартал разворачивать бэкап в пустой тестовой базе и проверять открытие ОСВ без ошибок.`, ok: true },
+          { text: `Просто смотреть в Проводнике на название файла архива — если имя есть, база точно целая.`, ok: false },
+          { text: `Установить одновременно три разных антивируса и полностью отказаться от проверки старых копий.`, ok: false }
+        ],
+        errFb: `Файл в папке может весить 0 КБ или быть повреждён! Единственный способ убедиться, что копия живая — раз в квартал тестово развернуть её в пустой базе!`
+      },
+      {
+        title: `4. Что обязательно нужно регулярно выгружать в локальный архив на 5 лет ПОМИМО базы 1С?`,
+        opts: [
+          { text: `Файлы закрытых ключей УКЭП директора и список всех паролей от Клиент-Банка в одном архиве.`, ok: false },
+          { text: `Архив электронных УПД из ЭДО вместе с файлами подписей .sig и сданные декларации ТКС.`, ok: true },
+          { text: `Ничего дополнительно не нужно — операторы ЭДО обязаны пожизненно хранить ваши документы бесплатно.`, ok: false }
+        ],
+        errFb: `Обязанность хранить первичку 5 лет по ФСБУ 27/2021 лежит на компании (а не на операторе ЭДО!), а вот ключи УКЭП и пароли банка в общий архив с базой класть нельзя!`
+      }
+    ];
+
+    const RANSOM_QS = [
+      {
+        title: `Шаг 1 (первые 30 секунд!). На ПК помощника всплыло окно шифровальщика. Ваше немедленное действие?`,
+        opts: [
+          { text: `Срочно воткнуть в этот компьютер чистый внешний USB-диск с бэкапом и переписать чистую базу поверх.`, ok: false },
+          { text: `Выдернуть сетевой кабель/Wi-Fi, вытащить USB и токены УКЭП и голосом остановить работу коллег.`, ok: true },
+          { text: `Оставить компьютер в сети и отправить скриншот вируса по корпоративной почте системному администратору.`, ok: false }
+        ],
+        errFb: `Ни в коем случае не втыкайте чистый бэкап в заражённый ПК (вирус тут же зашифрует и его!) и не держите ПК в сети — мгновенно отключаем сеть, вынимаем токены УКЭП и останавливаем офис голосом!`
+      },
+      {
+        title: `Шаг 2 (завтра 25 апреля — срок НДС 22%!). База 1С восстановлена только на 15 апреля. Как спасти сроки?`,
+        opts: [
+          { text: `Сдать 25 апреля декларацию по данным из облачного ЭДО и банка с запасом на ЕНС, затем подать уточнёнку.`, ok: true },
+          { text: `Вообще не сдавать декларацию 25 апреля, а через месяц приложить к отчёту справку об атаке вируса.`, ok: false },
+          { text: `Перевести выкуп вымогателям в криптовалюте с личной карты директора, чтобы быстро получить ключ.`, ok: false }
+        ],
+        errFb: `Пропуск срока сдачи НДС ведёт к штрафу ст. 119 и блокировке счёта, а оплата выкупа не гарантирует расшифровку! Верный ход: сдать в срок по доступным данным с запасом на ЕНС + уточнёнка по ст. 81 НК РФ!`
+      },
+      {
+        title: `Шаг 3 (первые 24 часа!). Шифровальщик задел сервер с базой 1С:ЗУП (есть риск утечки ПДн). Что обязаны сделать?`,
+        opts: [
+          { text: `Промолчать об инциденте перед ведомствами, чтобы не привлекать лишнего внимания проверяющих.`, ok: false },
+          { text: `Подать уведомление в Роскомнадзор за 24 часа (152-ФЗ) и заявление в полицию (талон КУСП для ст. 112 НК).`, ok: true },
+          { text: `Отправить уведомление только в Банк России и полностью удалить Журнал регистрации 1С с сервера.`, ok: false }
+        ],
+        errFb: `За молчание свыше 24 часов при риске утечки ПДн из 1С:ЗУП грозит штраф 1–3 млн ₽ (Закон № 420-ФЗ)! А талон КУСП в полиции защитит компанию по ст. 112 НК РФ.`
+      }
+    ];
+
+    let activeTab = 0;
+
+    // Состояние Миссий
+    let mDone = [false, false, false, false];
+
+    // Миссия 1 (Настройки 1С)
+    let m1 = {
+      regRights: false,
+      lockMgr: `none`,
+      lockGlav: `none`,
+      firedAct: `active`,
+      helperRole: `full`,
+      msg: null,
+      msgOk: false
+    };
+
+    // Миссия 2 (Журнал регистрации)
+    let m2 = {
+      foundFraud: false,
+      foundBrute: false,
+      restored: false,
+      wrongRowId: null,
+      hint: ``
+    };
+
+    // Миссия 3 (Бэкап)
+    let m3 = BACKUP_QS.map(() => ({ solved: false, picked: null, err: false }));
+
+    // Миссия 4 (Шифровальщик)
+    let m4 = RANSOM_QS.map(() => ({ solved: false, picked: null, err: false }));
+
+    function checkVictory() {
+      const count = mDone.filter(Boolean).length;
+      document.getElementById(`topProgress`).textContent = `Выполнено миссий: ` + count + ` / 4`;
+      const vBar = document.getElementById(`victoryBar`);
+      if (count === 4) {
+        vBar.classList.add(`show`);
+      } else {
+        vBar.classList.remove(`show`);
+      }
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById(`tabsBar`);
+      bar.innerHTML = ``;
+      TABS.forEach(t => {
+        const btn = document.createElement(`button`);
+        btn.className = `c1-tab` + (activeTab === t.id ? ` active` : ``) + (mDone[t.id] ? ` done` : ``);
+        btn.textContent = (mDone[t.id] ? `✅ ` : ``) + t.label;
+        btn.onclick = () => {
+          activeTab = t.id;
+          render();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    // МИССИЯ 1: проверка настроек 1С
+    function saveMission1() {
+      m1.regRights = document.getElementById(`chkRegRights`).checked;
+      m1.lockMgr = document.getElementById(`selLockMgr`).value;
+      m1.lockGlav = document.getElementById(`selLockGlav`).value;
+      m1.firedAct = document.getElementById(`selFired`).value;
+      m1.helperRole = document.getElementById(`selHelper`).value;
+
+      let errs = [];
+      if (!m1.regRights) errs.push(`• Включите галочку «Регистрировать изменения прав доступа» — иначе не увидите, кто выдал себе админку!`);
+      if (m1.lockMgr !== `rel5`) errs.push(`• Для менеджеров лучше всего настроить «Относительную дату (Предыдущий месяц + 5 дней)» — замок закроется сам 6-го числа!`);
+      if (m1.lockGlav !== `2026`) errs.push(`• Для самого Главбуха тоже нужно поставить дату запрета «31.12.2026» — защита от случайного нажатия «Провести»!`);
+      if (m1.firedAct !== `block`) errs.push(`• Уволенного Сидорова_АВ нельзя оставлять активным, но и УДАЛЯТЬ его карточку нельзя (сломаются логи!) — нужно снять галочку «Вход в программу разрешён»!`);
+      if (m1.helperRole !== `buh`) errs.push(`• У помощника Петрова_ИС нужно убрать роль «Полные права» и оставить только «Бухгалтер (без прав Администрирования)»!`);
+
+      if (errs.length === 0) {
+        m1.msgOk = true;
+        m1.msg = `Идеально! Все 4 дыры в «Настройках пользователей и прав» и «Датах запрета» закрыты по стандарту 2027 года! Переходите на Вкладку 2 («Журнал регистрации»).`;
+        mDone[0] = true;
+      } else {
+        m1.msgOk = false;
+        m1.msg = `Найдены незакрытые уязвимости:<br>` + errs.join(`<br>`);
+      }
+      render();
+    }
+
+    function renderMission1() {
+      return `
+        <div class="form-h1">Настройки пользователей и прав</div>
+        <div class="form-lead">Закройте 4 уязвимости в базе «тчк баланса (1С:Предприятие)» и нажмите фирменную кнопку <strong>«Записать и закрыть»</strong>.</div>
+
+        <div class="c1-section-h">✓ Пользователи и контроль прав</div>
+        <div class="c1-box">
+          <div class="c1-row">
+            <label class="c1-check-label">
+              <input type="checkbox" id="chkRegRights" ${m1.regRights ? `checked` : ``}>
+              Регистрировать изменения прав доступа в Журнале регистрации
+            </label>
+          </div>
+          <div class="c1-row">
+            <span><strong>Сидоров_АВ</strong> (менеджер уволен месяц назад):</span>
+            <select class="c1-select" id="selFired">
+              <option value="active" ${m1.firedAct === `active` ? `selected` : ``}>Вход разрешён (оставить как есть)</option>
+              <option value="delete" ${m1.firedAct === `delete` ? `selected` : ``}>Физически удалить карточку из базы 1С</option>
+              <option value="block" ${m1.firedAct === `block` ? `selected` : ``}>Снять галочку «Вход в программу разрешён»</option>
+            </select>
+          </div>
+          <div class="c1-row">
+            <span><strong>Петров_ИС</strong> (помощник бухгалтера на участке):</span>
+            <select class="c1-select" id="selHelper">
+              <option value="full" ${m1.helperRole === `full` ? `selected` : ``}>Полные права (Администратор)</option>
+              <option value="buh" ${m1.helperRole === `buh` ? `selected` : ``}>Бухгалтер (без прав Администрирования)</option>
+              <option value="common" ${m1.helperRole === `common` ? `selected` : ``}>Перевести на общий логин «Buh_Obshiy»</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="c1-section-h">✓ Даты запрета изменения данных (По пользователям)</div>
+        <div class="c1-box">
+          <div class="c1-row">
+            <span>Группа <strong>«Менеджеры и склад»</strong>:</span>
+            <select class="c1-select" id="selLockMgr">
+              <option value="none" ${m1.lockMgr === `none` ? `selected` : ``}>Не устанавливать дату запрета</option>
+              <option value="rel5" ${m1.lockMgr === `rel5` ? `selected` : ``}>Относительная дата: Предыдущий месяц + 5 дней</option>
+              <option value="2024" ${m1.lockMgr === `2024` ? `selected` : ``}>Фиксированная дата: 31.12.2024</option>
+            </select>
+          </div>
+          <div class="c1-row">
+            <span><strong>Ivanova_AP (Главный бухгалтер)</strong> — сданный 2026 год:</span>
+            <select class="c1-select" id="selLockGlav">
+              <option value="none" ${m1.lockGlav === `none` ? `selected` : ``}>Оставить пустым (главбуху всё можно!)</option>
+              <option value="2026" ${m1.lockGlav === `2026` ? `selected` : ``}>Установить дату запрета: 31.12.2026</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-1c" onclick="saveMission1()">Записать и закрыть</button>
+          ${mDone[0] ? `<button class="btn-dark" onclick="activeTab=1; render();">Перейти ко 2-й вкладке →</button>` : ``}
+        </div>
+
+        ${m1.msg ? `<div class="msg ${m1.msgOk ? `ok` : `err`}">${m1.msg}</div>` : ``}
+      `;
+    }
+
+    // МИССИЯ 2: Журнал регистрации + История версий
+    function clickLogRow(rowId) {
+      const row = LOG_ROWS.find(r => r.id === rowId);
+      if (!row) return;
+
+      if (row.type === `fraud`) {
+        m2.foundFraud = true;
+        m2.wrongRowId = null;
+        m2.hint = `Найдена подмена! В 16:14:07 под общей учёткой Buh_Obshiy с компьютера склада (DESKTOP-SKLAD-02) поменяли банковский счёт «ООО КирпичЗавод»!`;
+      } else if (row.type === `brute`) {
+        m2.foundBrute = true;
+        m2.wrongRowId = null;
+        m2.hint = `Найдена ночная атака! В 03:15:42 зафиксировано 47 отказов входа (подбор пароля) на учётку Главбуха с неизвестного удалённого ПК (EXT-RDP-UNKNOWN)!`;
+      } else {
+        m2.wrongRowId = rowId;
+        m2.hint = `Это штатная рабочая операция сотрудника — ищите в таблице подмену реквизитов поставщика и ночную попытку взлома!`;
+      }
+      render();
+    }
+
+    function restoreVersion1() {
+      m2.restored = true;
+      if (m2.foundFraud && m2.foundBrute && m2.restored) {
+        mDone[1] = true;
+      }
+      render();
+    }
+
+    function renderMission2() {
+      let rowsHtml = ``;
+      LOG_ROWS.forEach(r => {
+        let cls = ``;
+        if ((r.type === `fraud` && m2.foundFraud) || (r.type === `brute` && m2.foundBrute)) {
+          cls = `row-found`;
+        } else if (m2.wrongRowId === r.id) {
+          cls = `row-wrong`;
+        }
+        rowsHtml += `
+          <tr class="${cls}" onclick="clickLogRow(${r.id})">
+            <td>${r.time}</td>
+            <td>${r.user}</td>
+            <td><code>${r.pc}</code></td>
+            <td>${r.ev}</td>
+            <td>${r.obj}</td>
+          </tr>
+        `;
+      });
+
+      const bothFound = m2.foundFraud && m2.foundBrute;
+      if (bothFound && m2.restored) mDone[1] = true;
+
+      return `
+        <div class="form-h1">Журнал регистрации и История версий</div>
+        <div class="form-lead">
+          Кликните в таблице на <strong>ДВЕ опасные строки</strong>:
+          (1) подмена банковского счёта «ООО КирпичЗавод» перед платежом 1 800 000 ₽
+          ${m2.foundFraud ? `<strong>✅ найдено</strong>` : `<em>(не найдено)</em>`}
+          и (2) признак ночной попытки взлома базы
+          ${m2.foundBrute ? `<strong>✅ найдено</strong>` : `<em>(не найдено)</em>`}.
+        </div>
+
+        <div class="log-wrap">
+          <table class="log-tbl">
+            <thead>
+              <tr>
+                <th>Время</th>
+                <th>Пользователь</th>
+                <th>Компьютер</th>
+                <th>Событие</th>
+                <th>Объект метаданных</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        ${m2.hint ? `<div class="msg ${m2.wrongRowId ? `err` : `ok`}">${m2.hint}</div>` : ``}
+
+        ${m2.foundFraud ? `
+          <div class="diff-box">
+            <strong>🕒 История изменений: «Банковские счета (ООО КирпичЗавод)» — Сравнение версий</strong>
+            <div class="diff-grid">
+              <div class="ver-card ver-old">
+                <strong>Версия 1 (проверенная):</strong><br>
+                Банк: ПАО Сбербанк<br>
+                Р/с: 40702810100000012345<br>
+                Автор: Ivanova_AP (Главбух)
+              </div>
+              <div class="ver-card ver-new">
+                <strong>Версия 2 (подмена в 16:14!):</strong><br>
+                Банк: ООО «Тест-Банк»<br>
+                Р/с: 40702810999999988888<br>
+                Автор: Buh_Obshiy (DESKTOP-SKLAD-02)
+              </div>
+            </div>
+            ${m2.restored
+              ? `<div style="font-weight:800; color:#065f46;">✅ Версия 1 восстановлена! Платёж на 1 800 000 ₽ остановлен и проведён по настоящим реквизитам!</div>`
+              : `<button class="btn-green" onclick="restoreVersion1()">↩️ Восстановить Версию 1 и остановить платёж 1 800 000 ₽</button>`
+            }
+          </div>
+        ` : ``}
+
+        ${mDone[1] ? `
+          <div style="margin-top:14px;">
+            <button class="btn-dark" onclick="activeTab=2; render();">Миссия 2 выполнена! Перейти к Вкладке 3 →</button>
+          </div>
+        ` : (m2.restored && !m2.foundBrute ? `<div class="msg err">Отлично, счёт восстановили! Осталось кликнуть в таблице на строку с ночной попыткой взлома (подбора пароля)!</div>` : ``)}
+      `;
+    }
+
+    // МИССИЯ 3: Бэкап 3-2-1-1-0
+    function pickM3(qIdx, oIdx) {
+      const q = BACKUP_QS[qIdx];
+      const st = m3[qIdx];
+      if (st.solved) return;
+      st.picked = oIdx;
+      if (q.opts[oIdx].ok) {
+        st.solved = true;
+        st.err = false;
+        if (m3.every(x => x.solved)) mDone[2] = true;
+      } else {
+        st.err = true;
+      }
+      render();
+    }
+
+    function renderMission3() {
+      let html = `
+        <div class="form-h1">Настройка резервного копирования (3-2-1-1-0)</div>
+        <div class="form-lead">Ответьте на 4 практических вопроса, чтобы защитить 1С:Бухгалтерию, 1С:ЗУП и архив ЭДО ООО «тчк баланса» от аварий и штрафов 152-ФЗ.</div>
+      `;
+
+      BACKUP_QS.forEach((q, qi) => {
+        const st = m3[qi];
+        let opts = ``;
+        q.opts.forEach((o, oi) => {
+          let cls = `q-btn`;
+          if (st.picked === oi) cls += o.ok ? ` ok` : ` bad`;
+          opts += `<button class="${cls}" ${st.solved ? `disabled` : ``} onclick="pickM3(${qi}, ${oi})">${o.text}</button>`;
+        });
+        html += `
+          <div class="q-block">
+            <div class="q-title">${st.solved ? `✅ ` : ``}${q.title}</div>
+            <div class="q-opts">${opts}</div>
+            ${st.err ? `<div class="msg err">${q.errFb}</div>` : ``}
+          </div>
+        `;
+      });
+
+      if (mDone[2]) {
+        html += `
+          <div class="msg ok">
+            <strong>✅ Схема бэкапа 3-2-1-1-0 настроена безупречно!</strong> Теперь ваша база переживёт и сбой диска, и аварию облака, и шифровальщик.
+            <div style="margin-top:10px;"><button class="btn-dark" onclick="activeTab=3; render();">Перейти к финальной Вкладке 4 →</button></div>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    // МИССИЯ 4: Инцидент 09:05 (Шифровальщик)
+    function pickM4(qIdx, oIdx) {
+      const q = RANSOM_QS[qIdx];
+      const st = m4[qIdx];
+      if (st.solved) return;
+      st.picked = oIdx;
+      if (q.opts[oIdx].ok) {
+        st.solved = true;
+        st.err = false;
+        if (m4.every(x => x.solved)) mDone[3] = true;
+      } else {
+        st.err = true;
+      }
+      render();
+    }
+
+    function renderMission4() {
+      let html = `
+        <div class="form-h1">Инцидент в 09:05: протокол антикризиса за 1 день до НДС</div>
+        <div class="ransom-alert">
+          <strong>🚨 ТРЕВОГА (24 апреля 2027, 09:05):</strong> Помощник бухгалтера открыл письмо «Досудебная претензия» с запароленным архивом <code>Akt_sverki.zip</code> (пароль 12345). Запущен вирус-шифровальщик! Под ударом сервер с 1С:Бухгалтерией и 1С:ЗУП, а завтра — 25 апреля (срок сдачи НДС 22%)!
+        </div>
+      `;
+
+      RANSOM_QS.forEach((q, qi) => {
+        const st = m4[qi];
+        let opts = ``;
+        q.opts.forEach((o, oi) => {
+          let cls = `q-btn`;
+          if (st.picked === oi) cls += o.ok ? ` ok` : ` bad`;
+          opts += `<button class="${cls}" ${st.solved ? `disabled` : ``} onclick="pickM4(${qi}, ${oi})">${o.text}</button>`;
+        });
+        html += `
+          <div class="q-block">
+            <div class="q-title">${st.solved ? `✅ ` : ``}${q.title}</div>
+            <div class="q-opts">${opts}</div>
+            ${st.err ? `<div class="msg err">${q.errFb}</div>` : ``}
+          </div>
+        `;
+      });
+
+      if (mDone[3]) {
+        const all = mDone.every(Boolean);
+        html += `
+          <div class="msg ok">
+            <strong>✅ Атака отбита хладнокровно и по закону!</strong>
+            ${all ? ` Все 4 миссии выполнены — забирайте кодовое слово наверху! 🏆` : ` Осталось закрыть остальные вкладки (отмеченные без ✅), чтобы открыть кодовое слово!`}
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Копировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      activeTab = 0;
+      mDone = [false, false, false, false];
+      m1 = { regRights: false, lockMgr: `none`, lockGlav: `none`, firedAct: `active`, helperRole: `full`, msg: null, msgOk: false };
+      m2 = { foundFraud: false, foundBrute: false, restored: false, wrongRowId: null, hint: `` };
+      m3 = BACKUP_QS.map(() => ({ solved: false, picked: null, err: false }));
+      m4 = RANSOM_QS.map(() => ({ solved: false, picked: null, err: false }));
+      render();
+    }
+
+    function render() {
+      checkVictory();
+      renderTabs();
+      const wrap = document.getElementById(`tabContent`);
+      if (activeTab === 0) wrap.innerHTML = renderMission1();
+      else if (activeTab === 1) wrap.innerHTML = renderMission2();
+      else if (activeTab === 2) wrap.innerHTML = renderMission3();
+      else wrap.innerHTML = renderMission4();
+    }
+
+    render();
+  </script>
+</body>
+</html>
