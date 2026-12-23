@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Форт Нокс 1С:ЗУП — Ревизия на штрафы 152-ФЗ и 115-ФЗ — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.52;
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 940px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      border-bottom: 4px solid var(--red);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+      margin-bottom: 14px;
+      transition: border-color 0.35s ease;
+    }
+
+    .header.clean {
+      border-bottom-color: var(--green);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .badge {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .header.clean .badge {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #34d399;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .header-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 660px) {
+      .metrics { grid-template-columns: 1fr; }
+    }
+
+    .m-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+
+    .m-lbl {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+
+    .m-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .m-val.red { color: #f87171; }
+    .m-val.amber { color: #fbbf24; }
+    .m-val.green { color: #34d399; }
+
+    .m-note {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .p-wrap {
+      margin-top: 12px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .p-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red) 0%, var(--amber) 50%, var(--green) 100%);
+      transition: width 0.35s ease;
+    }
+
+    /* Победный экран */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.28);
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 {
+      font-size: 20px;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+
+    .victory p {
+      font-size: 13.8px;
+      color: #d1fae5;
+      max-width: 530px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 8px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #34d399;
+    }
+
+    /* Навигация */
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .nav-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.6px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .nav-pill:hover { border-color: var(--navy); }
+    .nav-pill.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .nav-pill.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .nav-pill.done.active { background: var(--green-dark); color: #ffffff; }
+
+    /* Карточка находки */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill-num {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .pill-law {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .c-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 9px;
+    }
+
+    .c-desc {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 13px 15px;
+      font-size: 14.5px;
+      margin-bottom: 15px;
+    }
+
+    .step-h {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 9px;
+      letter-spacing: 0.03em;
+    }
+
+    .v-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .v-grid { grid-template-columns: 1fr; }
+    }
+
+    .v-card-btn {
+      border: 2px solid var(--border);
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 13px 15px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .v-card-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .v-card-btn.legit:hover:not(:disabled) { border-color: var(--green); background: var(--green-soft); }
+    .v-card-btn.viol:hover:not(:disabled) { border-color: var(--red); background: var(--red-soft); }
+    .v-card-btn.sel-ok { border-color: var(--green); background: var(--green-soft); }
+    .v-card-btn.sel-bad { border-color: var(--red); background: var(--red-soft); }
+    .v-card-btn:disabled { cursor: default; opacity: 0.86; }
+
+    .vt { font-size: 14.5px; font-weight: 800; color: var(--navy); display: block; margin-bottom: 2px; }
+    .vs { font-size: 12.5px; color: var(--muted); display: block; }
+
+    .fix-wrap {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .fix-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fix-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 11px 13px;
+      text-align: left;
+      font-size: 13.8px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .fix-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+    .fix-btn.ok { border-color: var(--green); background: var(--green-soft); color: #064e3b; font-weight: 600; }
+    .fix-btn.bad { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+    .fb {
+      margin-top: 12px;
+      border-radius: 9px;
+      padding: 12px 15px;
+      font-size: 13.8px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+
+    .actions {
+      margin-top: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-next {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .btn-next:hover { background: #334155; }
+
+    .btn-retry {
+      background: var(--amber);
+      color: #451a03;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header" id="headerBox">
+      <div class="header-top">
+        <div class="brand"><span class="brand-dot"></span> тчк баланса</div>
+        <div class="badge" id="hdrBadge">Том 10 • Урок 6.5 • Аудит 152-ФЗ / 115-ФЗ</div>
+      </div>
+      <h1>☢️ «Форт Нокс 1С:ЗУП»: ревизия на штрафы 2027 года</h1>
+      <div class="header-sub">
+        Проверьте 8 ситуаций в расчётном отделе, кадрах и кабинете аутсорсера. Среди них <strong>6 штрафоопасных нарушений</strong> и <strong>2 абсолютно законных действия (подвохи!)</strong>. Сбейте риск до 0 ₽!
+      </div>
+
+      <div class="metrics">
+        <div class="m-card">
+          <div class="m-lbl">Потенциальный риск штрафов</div>
+          <div class="m-val red" id="mFine">24 400 000 ₽</div>
+          <div class="m-note" id="mFineNote">По ст. 13.11 и 15.27 КоАП РФ</div>
+        </div>
+        <div class="m-card">
+          <div class="m-lbl">Осталось закрыть нарушений</div>
+          <div class="m-val amber" id="mLeft">6 из 6</div>
+          <div class="m-note" id="mLeftNote">Режим защиты: УЯЗВИМО</div>
+        </div>
+        <div class="m-card">
+          <div class="m-lbl">Проверено находок</div>
+          <div class="m-val" id="mDone">0 / 8</div>
+          <div class="m-note" id="mAcc">С 1-й попытки: 8 из 8</div>
+        </div>
+      </div>
+
+      <div class="p-wrap"><div class="p-fill" id="pFill"></div></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2 id="vTitle">🏆 Форт Нокс 1С:ЗУП построен — риск штрафов 0 ₽!</h2>
+          <p id="vDesc">Вы обезвредили все 6 миллионных мин по 152-ФЗ и 115-ФЗ, не попались на 2 законных подвоха и готовы врываться в Часть III — про Искусственный интеллект в бухгалтерии 2027!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">ЗУП-ЩИТ-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-next" onclick="resetAll()" style="background:rgba(255,255,255,0.14); font-size:12px; padding:6px 12px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-strip" id="navStrip"></div>
+
+    <div class="card" id="cardRoot"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        id: 1,
+        law: `ч. 10 ст. 13.11 КоАП РФ • 152-ФЗ`,
+        title: `ИП Смирнов нанял 5 продавцов и не подал уведомление в РКН`,
+        desc: `ИП Смирнов ведёт кадровый учёт и считает зарплату 5 штатным продавцам, но в Реестре операторов РКН (<code>pd.rkn.gov.ru</code>) его нет: «Мы же крошечный ИП, нас это не касается!».`,
+        isViolation: true,
+        fine: 300000,
+        fixes: [
+          { text: `Подать уведомление о начале обработки ПДн на pd.rkn.gov.ru через Госуслуги (бесплатно за 20 минут).`, ok: true },
+          { text: `Ничего не подавать — по Закону № 420-ФЗ ИП со штатом до 15 человек полностью освобождены от реестра.`, ok: false },
+          { text: `Отправить уведомление о начале обработки ПДн исключительно в налоговую инспекцию в составе ЕНП.`, ok: false }
+        ],
+        okText: `Спасли 300 000 ₽! По новым составам ст. 13.11 КоАП РФ (Закон № 420-ФЗ) ИП приравнены к юрлицам: за отсутствие в реестре РКН грозит 100 000 – 300 000 ₽!`,
+        errVerdict: `Это прямое нарушение ч. 10 ст. 13.11 КоАП РФ! Индивидуальные предприниматели с наёмными работниками обязаны подать уведомление в Роскомнадзор — иначе штраф до 300 000 ₽!`,
+        errFix: `Неверно: льготы «до 15 человек» в 2027 году нет, а уведомление подаётся именно в Роскомнадзор (pd.rkn.gov.ru), а не в ФНС!`
+      },
+      {
+        id: 2,
+        law: `ч. 2 ст. 9 152-ФЗ • 402-ФЗ • Росархив № 236`,
+        title: `Главбух отказался удалять начисления уволенного из 1С:ЗУП`,
+        desc: `Бывший менеджер уволился месяц назад, прислал отзыв согласия на ПДн и потребовал за 30 дней стереть все его лицевые счета, начисления зарплаты и 6-НДФЛ из 1С:ЗУП. Главбух ООО «тчк баланса» вежливо отказал.`,
+        isViolation: false,
+        fine: 0,
+        fixes: [],
+        okText: `Браво — первый подвох пройден! По ч. 2 ст. 9 Закона № 152-ФЗ отзыв согласия НЕ отменяет обязательные по закону сроки хранения зарплатных и налоговых регистров (5–50 лет по 402-ФЗ и Приказу Росархива № 236)!`,
+        errVerdict: `Попались на подвох! Главбух поступил на 100% законно: удалять лицевые счета, начисления зарплаты и 6-НДФЛ из 1С:ЗУП по требованию уволенного ЗАПРЕЩЕНО законом (срок хранения 5–50 лет)!`
+      },
+      {
+        id: 3,
+        law: `ч. 2 ст. 13.11 КоАП РФ • Закон № 156-ФЗ`,
+        title: `Согласие на передачу ПДн в банк и ДМС вшито в пункт 9 договора`,
+        desc: `В трудовых договорах и договорах ГПХ ООО «тчк баланса» прямо в пункт 9 вшит абзац: «Подписывая договор, сотрудник даёт согласие на передачу ПДн в зарплатный банк, ДМС и публикацию фото на сайте».`,
+        isViolation: true,
+        fine: 700000,
+        fixes: [
+          { text: `Просто выделить этот пункт договора жирным шрифтом и попросить работника поставить рядом вторую галочку.`, ok: false },
+          { text: `Убрать абзац из текстов договоров и оформить отдельные бланки согласий (156-ФЗ) для банка, ДМС и сайта.`, ok: true },
+          { text: `Убрать согласие из договоров и вообще не брать никаких согласий, так как ДМС и сайт обязательны по закону.`, ok: false }
+        ],
+        okText: `Спасли 700 000 ₽! По Закону № 156-ФЗ (ч. 1 ст. 9 152-ФЗ) согласие на ПДн должно быть оформлено строго ОТДЕЛЬНЫМ документом, а для передачи третьим лицам (банк/ДМС) и фото на сайте оно обязательно!`,
+        errVerdict: `Нарушение Закона № 156-ФЗ! «Вшивать» согласие на ПДн внутрь трудового или гражданского договора прямо запрещено — штраф по ч. 2 ст. 13.11 КоАП РФ составляет 300 000 – 700 000 ₽ на ООО!`,
+        errFix: `Жирный шрифт внутри договора не делает документ отдельным, а ДМС и публикация фото на сайте требуют именно отдельных письменных согласий!`
+      },
+      {
+        id: 4,
+        law: `ч. 11 ст. 13.11 КоАП РФ • 420-ФЗ`,
+        title: `Пропала незашифрованная флешка с ЗУП — решили «подождать 3 дня»`,
+        desc: `Вчера в 14:00 помощник потерял в метро незашифрованную флешку с выгрузкой базы 1С:ЗУП. Директор предлагает никому не писать: «Подождём 3 дня, вдруг найдётся, зачем привлекать РКН!».`,
+        isViolation: true,
+        fine: 3000000,
+        fixes: [
+          { text: `Немедленно подать уведомление об инциденте в РКН в пределах 24 часов и провести расследование за 72 часа.`, ok: true },
+          { text: `Подождать 3 рабочих дня, и только если флешка не найдётся в бюро находок — написать письмо в ИФНС.`, ok: false },
+          { text: `Не уведомлять РКН, так как при потере флешки менее чем на 1 000 сотрудников уведомление не требуется.`, ok: false }
+        ],
+        okText: `Спасли 3 000 000 ₽! По ч. 11 ст. 13.11 КоАП РФ штраф за опоздание с уведомлением РКН свыше 24 часов составляет 1–3 млн ₽ на ООО (и 400–800 тыс. ₽ на должностное лицо) независимо от числа людей!`,
+        errVerdict: `Смертельно опасное молчание! У оператора есть ровно 24 часа на первичное уведомление Роскомнадзора об инциденте (ч. 3.1 ст. 21 152-ФЗ) — иначе отдельный штраф 1–3 млн ₽!`,
+        errFix: `Ждать 3 дня нельзя, правило 24 часов действует независимо от количества сотрудников, а уведомлять нужно именно Роскомнадзор (pd.rkn.gov.ru)!`
+      },
+      {
+        id: 5,
+        law: `ч. 16 ст. 13.11 КоАП РФ • Спецкатегория ПДн`,
+        title: `Больничные и справки об инвалидности в открытой папке + расчётники в общем чате`,
+        desc: `На компьютере с открытым сетевым доступом в папке «Загрузки» лежит реестр больничных (СЭДО) и справок об инвалидности для вычетов НДФЛ, а расчётные листки всех 30 человек скинули одним PDF в общий рабочий чат!`,
+        isViolation: true,
+        fine: 15000000,
+        fixes: [
+          { text: `Оставить реестр больничных в общей папке, но запретить рассылку расчётных листков только по понедельникам.`, ok: false },
+          { text: `Изолировать доступ к 1С:ЗУП, выдавать расчётники строго персонально (КЭДО/кабинет) и вычистить «Загрузки» по Акту.`, ok: true },
+          { text: `Перенести реестр больничных и справок об инвалидности на бесплатный зарубежный облачный диск без пароля.`, ok: false }
+        ],
+        okText: `Спасли 15 000 000 ₽! Больничные и справки об инвалидности — специальная категория ПДн (состояние здоровья, ч. 16 ст. 13.11 КоАП — штраф 10–15 млн ₽!), а расчётные листки выдаются строго персонально!`,
+        errVerdict: `Гигантский риск! Сведения о больничных и инвалидности относятся к спецкатегории ПДн (штраф за утечку 10–15 млн ₽ по ч. 16 ст. 13.11!), а рассылка общих расчётников в чат нарушает ст. 88 ТК РФ и 152-ФЗ!`,
+        errFix: `Зарубежное облако ещё больше усугубит нарушение (локализация 152-ФЗ!), а общая папка со сведениями о здоровье — прямая мина. Нужна полная изоляция ЗУП и персональные расчётники!`
+      },
+      {
+        id: 6,
+        law: `ст. 7.1 115-ФЗ • пп. 2 п. 1 ст. 6 152-ФЗ`,
+        title: `Аутсорсер хранит копию паспорта бенефициара клиента и работает с одного IP`,
+        desc: `Бухгалтер-аутсорсер (субъект ст. 7.1 Закона № 115-ФЗ) хранит в защищённом досье копию паспорта бенефициара клиента-ООО (срок 5 лет) и сдаёт отчётность 5 независимых клиентов со своего одного рабочего IP-адреса.`,
+        isViolation: false,
+        fine: 0,
+        fixes: [],
+        okText: `Второй подвох разгадан блестяще! Для аутсорсера по ст. 7.1 115-ФЗ хранение досье идентификации бенефициара 5 лет — прямая обязанность по закону, а единый IP независимого аутсорсера при наличии договоров не является дроблением!`,
+        errVerdict: `Осторожно, это второй подвох! В отличие от обычных офисных «кладбищ паспортов», аутсорсер по ст. 7.1 115-ФЗ ОБЯЗАН хранить документы идентификации клиента/бенефициара 5 лет, а единый IP по договорам бухуслуг законен!`
+      },
+      {
+        id: 7,
+        law: `ч. 12 ст. 13.11 КоАП РФ • ч. 3 ст. 6 152-ФЗ`,
+        title: `Незашифрованный ноутбук аутсорсера с базами 1С:ЗУП на 2 500 физлиц`,
+        desc: `Бухгалтер-аутсорсер возит в машине ноутбук БЕЗ шифрования диска с локальными базами 1С:ЗУП десяти клиентов (всего 2 500 работников), причём в договорах нет поручений на обработку ПДн по ч. 3 ст. 6 152-ФЗ.`,
+        isViolation: true,
+        fine: 5000000,
+        fixes: [
+          { text: `Поставить простой 4-значный PIN-код на вход в Windows — тогда похититель не сможет вынуть жёсткий диск.`, ok: false },
+          { text: `Включить полное шифрование диска (BitLocker), шифровать архивы и добавить поручение по ч. 3 ст. 6 152-ФЗ в договоры.`, ok: true },
+          { text: `Спрятать папки с 10 базами 1С:ЗУП внутри папки «Фильмы» и запретить клиентам проверять договор.`, ok: false }
+        ],
+        okText: `Спасли 5 000 000 ₽! При утечке базы от 1 000 до 10 000 субъектов штраф по ч. 12 ст. 13.11 КоАП РФ составляет 3–5 млн ₽ (а при повторе — от 20 млн ₽!). BitLocker + поручение по 152-ФЗ закрывают дыру!`,
+        errVerdict: `Огромный риск! При краже незашифрованного ноутбука с базами на 2 500 физлиц похититель вынет SSD и прочитает все данные (штраф 3–5 млн ₽ по ч. 12 ст. 13.11 КоАП), а работа без поручения по 152-ФЗ незаконна!`,
+        errFix: `Обычный PIN-код Windows и переименование папок не спасают при снятии диска SSD — нужно именно полное шифрование диска (BitLocker) и законное поручение в договорах!`
+      },
+      {
+        id: 8,
+        law: `ст. 15.27 КоАП РФ (115-ФЗ) • Приказ РКН № 179`,
+        title: `Бухфирма-аутсорсер без ЛК на fedsfm.ru + удаление сканов без Акта № 179`,
+        desc: `Бухфирма-аутсорсер ведёт Клиент-Банк и регистрирует ООО клиентам (ст. 7.1 115-ФЗ), но не зарегистрировала ЛК в Росфинмониторинге и не утвердила ПВК; плюс старые лишние сканы паспортов удалили просто через Shift+Delete без Акта.`,
+        isViolation: true,
+        fine: 400000,
+        fixes: [
+          { text: `Зарегистрировать ЛК на fedsfm.ru, утвердить ПВК (115-ФЗ) и оформить Акт об уничтожении + выгрузку лога (Приказ РКН № 179).`, ok: true },
+          { text: `Сделать скриншот пустой Корзины Windows и не регистрировать ЛК в РФМ, так как бухфирма — не банк.`, ok: false },
+          { text: `Попросить клиентов самостоятельно сдавать отчёты в Росфинмониторинг за бухфирму по их МЧД.`, ok: false }
+        ],
+        okText: `Спасли 400 000 ₽ (штраф на ООО по ст. 15.27 КоАП РФ) и закрыли Приказ РКН № 179! Теперь ЛК в РФМ работает, ПВК утверждены, а уничтожение лишних сканов оформлено Актом + выгрузкой на 3 года!`,
+        errVerdict: `Двойное нарушение! Бухфирма-аутсорсер, ведущая платежи и регистрацию ООО, обязана исполнять ст. 7.1 115-ФЗ (штраф до 400 тыс. ₽ по ст. 15.27 КоАП), а уничтожение электронных ПДн требует Акта + выгрузки по Приказу РКН № 179!`,
+        errFix: `Скриншот Корзины не заменяет Акт по Приказу РКН № 179, а обязанности субъекта ст. 7.1 115-ФЗ бухфирма обязана исполнять самостоятельно!`
+      }
+    ];
+
+    const MAX_FINE = 24400000;
+    let cur = 0;
+
+    let state = ITEMS.map(() => ({
+      solved: false,
+      step: `verdict`,
+      vPick: null,
+      vErr: false,
+      fPick: null,
+      fErr: false,
+      hadMistake: false
+    }));
+
+    function fmtRub(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ` `) + ` ₽`;
+    }
+
+    function updateMetrics() {
+      let solvedCount = 0;
+      let fixedViols = 0;
+      let savedFine = 0;
+      let mistakes = 0;
+
+      ITEMS.forEach((it, i) => {
+        if (state[i].hadMistake) mistakes++;
+        if (state[i].solved) {
+          solvedCount++;
+          if (it.isViolation) {
+            fixedViols++;
+            savedFine += it.fine;
+          }
+        }
+      });
+
+      const leftFine = MAX_FINE - savedFine;
+      const leftViols = 6 - fixedViols;
+      const pct = Math.round((solvedCount / ITEMS.length) * 100);
+      const firstTry = ITEMS.length - mistakes;
+
+      const hdr = document.getElementById(`headerBox`);
+      const mFine = document.getElementById(`mFine`);
+      const mFineNote = document.getElementById(`mFineNote`);
+      const mLeft = document.getElementById(`mLeft`);
+      const mLeftNote = document.getElementById(`mLeftNote`);
+
+      mFine.textContent = fmtRub(leftFine);
+      if (leftFine === 0) {
+        hdr.classList.add(`clean`);
+        mFine.className = `m-val green`;
+        mFineNote.textContent = `Все миллионные риски обезврежены!`;
+      } else {
+        hdr.classList.remove(`clean`);
+        mFine.className = `m-val red`;
+        mFineNote.textContent = `Снято рисков: −` + fmtRub(savedFine);
+      }
+
+      mLeft.textContent = leftViols + ` из 6`;
+      if (leftViols === 0) {
+        mLeft.className = `m-val green`;
+        mLeftNote.textContent = `Режим защиты: ФОРТ НОКС ✅`;
+      } else {
+        mLeft.className = `m-val amber`;
+        mLeftNote.textContent = `Режим защиты: УЯЗВИМО`;
+      }
+
+      document.getElementById(`mDone`).textContent = solvedCount + ` / ` + ITEMS.length;
+      document.getElementById(`mAcc`).textContent = `С 1-й попытки: ` + firstTry + ` из ` + ITEMS.length;
+      document.getElementById(`pFill`).style.width = pct + `%`;
+
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (solvedCount === ITEMS.length) {
+        vBanner.classList.add(`show`);
+        if (firstTry === ITEMS.length) {
+          document.getElementById(`vTitle`).textContent = `🏆 Идеальный Форт Нокс (8 из 8 с 1-й попытки) — 0 ₽ штрафов!`;
+        } else {
+          document.getElementById(`vTitle`).textContent = `🏆 Форт Нокс построен (` + firstTry + ` из 8 с 1-й попытки) — 0 ₽ штрафов!`;
+        }
+      } else {
+        vBanner.classList.remove(`show`);
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById(`navStrip`);
+      nav.innerHTML = ``;
+      ITEMS.forEach((it, i) => {
+        const btn = document.createElement(`button`);
+        btn.className = `nav-pill` + (i === cur ? ` active` : ``) + (state[i].solved ? ` done` : ``);
+        btn.textContent = (state[i].solved ? `✅ ` : ``) + `№ ` + it.id;
+        btn.onclick = () => { cur = i; render(); };
+        nav.appendChild(btn);
+      });
+    }
+
+    function pickVerdict(choice) {
+      const it = ITEMS[cur];
+      const st = state[cur];
+      if (st.solved || st.step === `fix` || st.vErr) return;
+      st.vPick = choice;
+      if (choice === `legit` && !it.isViolation) {
+        st.solved = true;
+        st.step = `done`;
+      } else if (choice === `viol` && it.isViolation) {
+        st.step = `fix`;
+      } else {
+        st.vErr = true;
+        st.hadMistake = true;
+      }
+      render();
+    }
+
+    function pickFix(fi) {
+      const it = ITEMS[cur];
+      const st = state[cur];
+      if (st.solved || st.fErr) return;
+      st.fPick = fi;
+      if (it.fixes[fi].ok) {
+        st.solved = true;
+        st.step = `done`;
+      } else {
+        st.fErr = true;
+        st.hadMistake = true;
+      }
+      render();
+    }
+
+    function retryCur() {
+      const st = state[cur];
+      if (st.step === `verdict`) {
+        st.vPick = null;
+        st.vErr = false;
+      } else if (st.step === `fix`) {
+        st.fPick = null;
+        st.fErr = false;
+      }
+      render();
+    }
+
+    function nextUnsolved() {
+      const after = state.findIndex((s, i) => !s.solved && i > cur);
+      if (after !== -1) cur = after;
+      else {
+        const first = state.findIndex(s => !s.solved);
+        if (first !== -1) cur = first;
+        else { window.scrollTo({ top: 0, behavior: `smooth` }); return; }
+      }
+      render();
+    }
+
+    function renderCard() {
+      const it = ITEMS[cur];
+      const st = state[cur];
+      const root = document.getElementById(`cardRoot`);
+
+      const legitCls = st.vPick === `legit` ? (!it.isViolation ? ` sel-ok` : ` sel-bad`) : ``;
+      const violCls = st.vPick === `viol` ? (it.isViolation ? ` sel-ok` : ` sel-bad`) : ``;
+      const vDis = (st.solved || st.step === `fix` || st.vErr) ? `disabled` : ``;
+
+      let html = `
+        <div class="meta">
+          <span class="pill-num">Находка ${it.id} из ${ITEMS.length}</span>
+          <span class="pill-law">${it.law}</span>
+        </div>
+        <div class="c-title">${it.title}</div>
+        <div class="c-desc">${it.desc}</div>
+
+        <div class="step-h">Шаг 1. Ваш вердикт ревизора:</div>
+        <div class="v-grid">
+          <button class="v-card-btn legit${legitCls}" ${vDis} onclick="pickVerdict('legit')">
+            <span class="vt">🟢 Законно (0 ₽ штрафа)</span>
+            <span class="vs">Всё соответствует 152-ФЗ / 115-ФЗ — правки не нужны</span>
+          </button>
+          <button class="v-card-btn viol${violCls}" ${vDis} onclick="pickVerdict('viol')">
+            <span class="vt">🔴 Нарушение (риск штрафа!)</span>
+            <span class="vs">Есть реальная угроза штрафа КоАП — нужно исправить</span>
+          </button>
+        </div>
+      `;
+
+      if (st.vErr) {
+        html += `
+          <div class="fb err">
+            <strong>❌ Неверный вердикт!</strong> ${it.errVerdict}
+            <div class="actions"><button class="btn-retry" onclick="retryCur()">↺ Пересмотреть вердикт</button></div>
+          </div>
+        `;
+      }
+
+      if (st.step === `fix` || (st.solved && it.isViolation)) {
+        let fBtns = ``;
+        it.fixes.forEach((f, fi) => {
+          let cls = `fix-btn`;
+          if (st.fPick === fi) cls += f.ok ? ` ok` : ` bad`;
+          const dis = (st.solved || st.fErr) ? `disabled` : ``;
+          fBtns += `<button class="${cls}" ${dis} onclick="pickFix(${fi})">${f.text}</button>`;
+        });
+
+        html += `
+          <div class="fix-wrap">
+            <div class="step-h">Шаг 2. Выберите правильное действие (снимаем риск −${fmtRub(it.fine)}):</div>
+            <div class="fix-list">${fBtns}</div>
+            ${st.fErr ? `
+              <div class="fb err">
+                <strong>⚠️ Эта мера не закроет штраф!</strong> ${it.errFix}
+                <div class="actions"><button class="btn-retry" onclick="retryCur()">↺ Выбрать другую меру</button></div>
+              </div>
+            ` : ``}
+          </div>
+        `;
+      }
+
+      if (st.solved) {
+        const allDone = state.every(s => s.solved);
+        html += `
+          <div class="fb ok">
+            <strong>✅ Находка № ${it.id} закрыта!</strong> ${it.okText}
+            <div class="actions">
+              <span style="font-size:13px; font-weight:700;">${it.isViolation ? `Снято рисков: −` + fmtRub(it.fine) : `Подвох разгадан (0 ₽ штрафа)`}</span>
+              <button class="btn-next" onclick="nextUnsolved()">${allDone ? `🏆 Забрать кодовое слово ↑` : `Следующая находка →`}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      root.innerHTML = html;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      cur = 0;
+      state = ITEMS.map(() => ({
+        solved: false,
+        step: `verdict`,
+        vPick: null,
+        vErr: false,
+        fPick: null,
+        fErr: false,
+        hadMistake: false
+      }));
+      render();
+    }
+
+    function render() {
+      updateMetrics();
+      renderNav();
+      renderCard();
+    }
+
+    render();
+  </script>
+</body>
+</html>
