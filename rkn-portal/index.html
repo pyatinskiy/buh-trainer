@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Портал персональных данных (pd.rkn.gov.ru) — Симулятор — тчк баланса</title>
+  <style>
+    :root {
+      --rkn-blue: #0288d1;
+      --rkn-blue-light: #29b6f6;
+      --rkn-navy: #0c3b66;
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      padding: 12px;
+    }
+
+    .portal {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Шапка портала pd.rkn.gov.ru */
+    .rkn-top {
+      background: #ffffff;
+      padding: 12px 18px 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .rkn-agency {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rkn-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rkn-crest {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0c3b66 0%, #0288d1 100%);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rkn-title-main {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--rkn-navy);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .rkn-title-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .rkn-progress-badge {
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    .rkn-blue-strip {
+      background: linear-gradient(180deg, #32b4ea 0%, #038cd6 100%);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12.2px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 3px 8px rgba(2, 136, 209, 0.25);
+    }
+
+    /* Победный баннер */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      padding: 18px 20px;
+      border-bottom: 3px solid var(--green);
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 {
+      font-size: 19px;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+
+    .victory p {
+      font-size: 13.5px;
+      color: #d1fae5;
+      max-width: 540px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 7px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    /* 3-колоночный макет настоящего сайта pd.rkn.gov.ru */
+    .rkn-grid {
+      display: grid;
+      grid-template-columns: 205px 1fr 195px;
+      gap: 14px;
+      padding: 16px;
+      min-height: 650px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .rkn-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Левое меню РКН */
+    .left-menu {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 12.8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.14s ease;
+    }
+
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: #f1f5f9; }
+
+    .menu-item.active {
+      background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .menu-item.static {
+      color: #64748b;
+      cursor: default;
+      font-weight: 500;
+      font-size: 12.2px;
+    }
+
+    .menu-item.static:hover { background: #ffffff; }
+
+    .m-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .mb-todo { background: #fee2e2; color: #b91c1c; }
+    .mb-ok { background: #dcfce7; color: #047857; }
+    .menu-item.active .mb-todo { background: #ffffff; color: #b91c1c; }
+    .menu-item.active .mb-ok { background: #ffffff; color: #047857; }
+
+    /* Центр портала */
+    .center-col {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .crumbs {
+      font-size: 11.8px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .page-h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .rkn-note {
+      font-size: 12.8px;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+
+    /* Панель быстрого выбора 4 учебных ИНН */
+    .inn-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .inn-chip {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .inn-chip:hover { border-color: var(--rkn-blue); background: #f0f9ff; }
+    .inn-chip.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .inn-chip.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .inn-chip.done.active { background: var(--green-dark); color: #ffffff; }
+
+    .search-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-row label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      min-width: 45px;
+    }
+
+    .rkn-input {
+      flex: 1;
+      min-width: 170px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .rkn-input:focus {
+      outline: none;
+      border-color: var(--rkn-blue);
+    }
+
+    .btn-find {
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      color: #0369a1;
+      border: 1px solid #94a3b8;
+      padding: 7px 18px;
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-find:hover {
+      background: #0288d1;
+      color: #ffffff;
+      border-color: #0288d1;
+    }
+
+    /* Официальная таблица карточки оператора (как на скриншоте 2!) */
+    .op-name-h {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    table.op-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.6px;
+      margin-bottom: 14px;
+    }
+
+    table.op-tbl td {
+      padding: 7px 9px;
+      vertical-align: top;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    table.op-tbl tr:nth-child(odd) td {
+      background: #f3f4f6;
+    }
+
+    table.op-tbl td:first-child {
+      width: 38%;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .hl-warn {
+      background: #fef2f2;
+      color: #b91c1c;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .hl-ok {
+      background: #dcfce7;
+      color: #065f46;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .not-found-box {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 13.8px;
+      color: #78350f;
+    }
+
+    /* Варианты решения */
+    .q-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .opts {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 7px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13.4px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--rkn-blue);
+      background: #f0f9ff;
+    }
+
+    .opt-btn.ok {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .opt-btn.bad {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #7f1d1d;
+    }
+
+    /* Правая колонка с 2 карточками-формами РКН (как на скриншотах!) */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rkn-form-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .rkn-form-card:hover {
+      border-color: var(--rkn-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(2, 136, 209, 0.18);
+    }
+
+    .rkn-form-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 3px;
+      text-align: left;
+    }
+
+    .rkn-form-sub {
+      font-size: 11px;
+      color: #475569;
+      margin-bottom: 10px;
+      text-align: left;
+      line-height: 1.3;
+    }
+
+    .rkn-card-icon {
+      height: 54px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #ffffff;
+    }
+
+    .ico-new { background: linear-gradient(135deg, #29b6f6 0%, #0288d1 100%); }
+    .ico-edit { background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); }
+
+    .right-tip {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-size: 11.4px;
+      color: #0369a1;
+      line-height: 1.38;
+    }
+
+    /* Обратная связь */
+    .fb {
+      margin-top: 10px;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 13.3px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-next {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .portal-footer {
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="portal">
+
+    <div class="rkn-top">
+      <div class="rkn-agency">
+        <div class="rkn-logo-row">
+          <div class="rkn-crest">РКН</div>
+          <div>
+            <div class="rkn-title-main">РОСКОМНАДЗОР • Учебный симулятор pd.rkn.gov.ru</div>
+            <div class="rkn-title-sub">Федеральная служба по надзору в сфере связи, информационных технологий и массовых коммуникаций</div>
+          </div>
+        </div>
+        <div class="rkn-progress-badge" id="topProg">Выполнено заданий: 0 / 6</div>
+      </div>
+      <div class="rkn-blue-strip">
+        <span>Портал персональных данных уполномоченного органа по защите прав субъектов ПДн</span>
+        <span>В реестре: 2 688 178 операторов (23.12.2026)</span>
+      </div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 Вы освоили портал pd.rkn.gov.ru на уровне эксперта!</h2>
+          <p>Все 4 оператора проверены по ИНН, опасный облачный аутсорсер с серверами за рубежом отсеян, а регламенты по утечке (24/72 ч.) и отдельным согласиям настроены безупречно!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">РКН-РЕЕСТР-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-next" onclick="resetAll()" style="margin-top:0; background:rgba(255,255,255,0.14); font-size:12px; padding:5px 11px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rkn-grid">
+      <!-- Левое меню портала -->
+      <div class="left-menu" id="leftMenu"></div>
+
+      <!-- Центральная рабочая зона -->
+      <div class="center-col" id="centerCol"></div>
+
+      <!-- Правая колонка: 2 фирменные формы РКН -->
+      <div class="right-col">
+        <button class="rkn-form-card" onclick="clickRightForm('new')">
+          <div class="rkn-form-title">Форма уведомления</div>
+          <div class="rkn-form-sub">об обработке (о намерении осуществлять обработку) персональных данных</div>
+          <div class="rkn-card-icon ico-new">✔</div>
+        </button>
+
+        <button class="rkn-form-card" onclick="clickRightForm('edit')">
+          <div class="rkn-form-title">Форма уведомления</div>
+          <div class="rkn-form-sub">о внесении изменений в сведения в реестре операторов ПДн</div>
+          <div class="rkn-card-icon ico-edit">✏️</div>
+        </button>
+
+        <div class="right-tip">
+          💡 <strong>Подсказка:</strong> при аудите компаний в Реестре можно выбирать действие внизу карточки <em>или сразу кликнуть нужную форму справа!</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="portal-footer">
+      <span>Том 10 • Раздел 6 • Практикум по Реестру операторов ПДн и формам РКН (2027)</span>
+      <span>© тчк баланса</span>
+    </div>
+  </div>
+
+  <script>
+    const OPERATORS = [
+      {
+        id: 0,
+        inn: `7702002002`,
+        chip: `ИП Смирнов`,
+        found: false,
+        context: `ИП Смирнов (УСН) нанял 5 продавцов в магазин стройинструмента и ведёт их зарплатный и кадровый учёт. Проверяем его в Реестре РКН.`,
+        answer: `new`,
+        okFb: `В яблочко! ИП Смирнов нанял работников и обрабатывает ПДн, но его нет в реестре! Нужно срочно подать первичное уведомление об обработке ПДн (иначе штраф 100 000 – 300 000 ₽ по ч. 10 ст. 13.11 КоАП РФ — ИП приравнены к ООО!).`,
+        errFb: `Посмотрите на результат поиска: ИП Смирнова вообще нет в Реестре операторов РКН, хотя у него 5 штатных сотрудников! Какую форму справа нужно подать в первый раз?`
+      },
+      {
+        id: 1,
+        inn: `7701001001`,
+        chip: `ООО «тчк баланса»`,
+        found: true,
+        context: `Два месяца назад ООО «тчк баланса» переехало на новый юридический адрес (ул. Новая, д. 12) и сменило ответственного за ПДн (прежний главбух уволился). Проверяем запись в Реестре РКН.`,
+        card: {
+          reg: `77-21-004912`,
+          dateIn: `Приказ № 114 от 12.03.2021`,
+          name: `ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «тчк баланса»`,
+          inn: `7701001001`,
+          addr: `<span class="hl-warn">123022, г. Москва, ул. Старая, д. 5 (УСТАРЕВШИЙ АДРЕС 2021 г.!)</span>`,
+          regions: `Москва; Московская область`,
+          crypto: `Используется (СКЗИ КриптоПро)`,
+          cross: `Нет`,
+          country: `<span class="hl-ok">Россия</span>`,
+          measures: `Ответственный: <span class="hl-warn">Петрова М.В. (уволена 2 мес. назад!)</span>; утверждена Политика обработки ПДн, ведётся учёт носителей и разграничение прав в 1С.`
+        },
+        answer: `edit`,
+        okFb: `Точно! Оператор уже есть в реестре, но сведения устарели (сменились юрадрес и ответственный). По ч. 7 ст. 22 Закона № 152-ФЗ нужно подать «Форму о внесении изменений» не позднее 15-го числа следующего месяца!`,
+        errFb: `Присмотритесь к жёлто-красным строкам в карточке: компания уже зарегистрирована в 2021 году, но юрадрес и ответственный за ПДн устарели! Подавать первичную форму повторно не нужно — выберите верную форму!`
+      },
+      {
+        id: 2,
+        inn: `7703003003`,
+        chip: `тчк баланса — Розница`,
+        found: true,
+        context: `Проверяем дочернюю розничную компанию «ООО тчк баланса — Розница» (УСН), адрес и ответственный не менялись, данные хранятся на российском сервере.`,
+        card: {
+          reg: `77-26-019482`,
+          dateIn: `Приказ № 308 от 18.02.2026`,
+          name: `ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «тчк баланса — Розница»`,
+          inn: `7703003003`,
+          addr: `125040, г. Москва, ул. Новая, д. 12, пом. 4 (актуально)`,
+          regions: `Москва`,
+          crypto: `Используется (СКЗИ, шифрование резервных копий)`,
+          cross: `<span class="hl-ok">Нет</span>`,
+          country: `<span class="hl-ok">Россия</span>`,
+          measures: `Ответственный: действующий главбух; Политика ПДн, разделение ролей 1С:ЗУП, отдельные согласия по 156-ФЗ, уничтожение по Приказу РКН № 179.`
+        },
+        answer: `ok`,
+        okFb: `Браво, вы не попались на подвох! Карточка «ООО тчк баланса — Розница» в Реестре РКН полностью актуальна: БД в России, трансграничной передачи нет, меры и ответственный свежие — ничего переподавать не нужно!`,
+        errFb: `Не спешите подавать лишние формы — это подвох! Прочитайте внимательно все поля карточки: дата 2026 года, адрес и ответственный актуальны, базы в России, нарушений нет!`
+      },
+      {
+        id: 3,
+        inn: `7704004004`,
+        chip: `БухОблако-Экспресс`,
+        found: true,
+        context: `ООО «тчк баланса» рассматривает передачу расчёта зарплаты (1С:ЗУП) на аутсорсинг в новую компанию ООО «БухОблако-Экспресс». Главбух проверяет подрядчика в Реестре РКН до подписания договора.`,
+        card: {
+          reg: `77-25-088120`,
+          dateIn: `Приказ № 520 от 04.06.2025`,
+          name: `ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «БухОблако-Экспресс»`,
+          inn: `7704004004`,
+          addr: `115035, г. Москва, наб. Кадашевская, д. 8`,
+          regions: `Москва`,
+          crypto: `Не используется`,
+          cross: `<span class="hl-warn">Нет (уведомление о трансграничной передаче не подавалось!)</span>`,
+          country: `<span class="hl-warn">Германия, Нидерланды (зарубежные серверы!)</span>`,
+          measures: `Размещение облачных баз клиентов на арендованных серверах в ЕС без шифрования.`
+        },
+        answer: `reject`,
+        okFb: `Спасли компанию от катастрофы! Передавать базу 1С:ЗУП с ПДн граждан РФ подрядчику с серверами в Германии и Нидерландах (да ещё без шифрования и уведомления!) — грубейшее нарушение локализации (ч. 5 ст. 18 152-ФЗ)! Отказываем подрядчику!`,
+        errFb: `Остановитесь и посмотрите на строку «Сведения о местонахождении БД (страны)»! Серверы этого аутсорсера находятся в Германии и Нидерландах без шифрования — можно ли передавать ему 1С:ЗУП граждан РФ?`
+      }
+    ];
+
+    const REGISTRY_VERDICTS = [
+      { key: `new`, text: `1. Подать первичное уведомление об обработке ПДн (оператора нет в Реестре РКН).` },
+      { key: `edit`, text: `2. Подать форму о внесении изменений в сведения Реестра РКН (устарели адрес и ответственный).` },
+      { key: `ok`, text: `3. Оставить без изменений — карточка в Реестре РКН полностью актуальна и чиста.` },
+      { key: `reject`, text: `4. Отказать в передаче 1С:ЗУП подрядчику — нарушена локализация БД в РФ (ч. 5 ст. 18 152-ФЗ).` }
+    ];
+
+    const INCIDENT_QS = [
+      {
+        title: `1. В офисе пропала незашифрованная флешка с выгрузкой 1С:ЗУП. В какие сроки нужно подать первичное уведомление об инциденте и итоговый отчёт о расследовании на pd.rkn.gov.ru?`,
+        opts: [
+          { text: `Первичное уведомление — в течение 24 часов, итоговые результаты расследования — в течение 72 часов.`, ok: true },
+          { text: `Первичное уведомление — в течение 5 рабочих дней, итоговый отчёт — до конца отчётного квартала.`, ok: false },
+          { text: `Первичное уведомление — в течение 30 календарных дней, итоговый отчёт — только по запросу суда.`, ok: false }
+        ],
+        errFb: `Запомните точные сроки ч. 3.1 ст. 21 Закона № 152-ФЗ: 24 часа на первичное уведомление об утечке и 72 часа на подачу результатов внутреннего расследования!`
+      },
+      {
+        title: `2. Какой отдельный штраф грозит компании (или ИП) по ч. 11 ст. 13.11 КоАП РФ, если пропустить 24-часовой срок уведомления РКН об утечке ПДн?`,
+        opts: [
+          { text: `От 100 000 до 300 000 ₽ на компанию — ровно столько же, сколько за отсутствие в реестре операторов.`, ok: false },
+          { text: `От 1 000 000 до 3 000 000 ₽ на компанию/ИП и от 400 000 до 800 000 ₽ на должностное лицо.`, ok: true },
+          { text: `Штрафа не будет, если количество пострадавших сотрудников на флешке меньше 1 000 человек.`, ok: false }
+        ],
+        errFb: `По ч. 11 ст. 13.11 КоАП РФ (Закон № 420-ФЗ) за молчание свыше 24 часов предусмотрен отдельный штраф 1–3 млн ₽ на ООО/ИП (400–800 тыс. ₽ на должностное лицо) независимо от числа людей!`
+      }
+    ];
+
+    const SPREAD_Q = {
+      title: `Отдел маркетинга ООО «тчк баланса» хочет выложить на сайт фотографии, ФИО и должности бухгалтеров и предлагает просто дописать строчку об этом в трудовой договор. Как оформить правильно?`,
+      opts: [
+        { text: `Дописать пункт в трудовой договор — одной подписи сотрудника под договором достаточно для сайта.`, ok: false },
+        { text: `Оформить отдельное согласие на обработку ПДн, разрешённых для распространения (ст. 10.1 и Закон № 156-ФЗ).`, ok: true },
+        { text: `Публиковать фото и ФИО бухгалтеров вообще без согласия, так как данные работников — открытые по ст. 5 98-ФЗ.`, ok: false }
+      ],
+      errFb: `По ст. 10.1 Закона № 152-ФЗ и Закону № 156-ФЗ публикация фото и ФИО на сайте (распространение неограниченному кругу лиц) требует ОТДЕЛЬНОГО специального согласия — вшивать его в трудовой договор запрещено (штраф 300–700 тыс. ₽)!`
+    };
+
+    let activePage = `registry`; // 'registry' | 'incident' | 'spread'
+    let activeOpIdx = 0;
+    let searchInn = OPERATORS[0].inn;
+    let searchedOp = null;
+
+    let opState = OPERATORS.map(() => ({ solved: false, picked: null, err: false }));
+    let incState = INCIDENT_QS.map(() => ({ solved: false, picked: null, err: false }));
+    let sprState = { solved: false, picked: null, err: false };
+
+    function countTotalDone() {
+      let n = opState.filter(s => s.solved).length;
+      if (incState.every(s => s.solved)) n++;
+      if (sprState.solved) n++;
+      return n;
+    }
+
+    function updateTop() {
+      const done = countTotalDone();
+      document.getElementById(`topProg`).textContent = `Выполнено заданий: ` + done + ` / 6`;
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (done === 6) vBanner.classList.add(`show`);
+      else vBanner.classList.remove(`show`);
+    }
+
+    function renderLeftMenu() {
+      const regDone = opState.filter(s => s.solved).length;
+      const incDone = incState.every(s => s.solved);
+      const sprDone = sprState.solved;
+
+      document.getElementById(`leftMenu`).innerHTML = `
+        <div class="menu-item static">Главная</div>
+        <div class="menu-item static">Кодекс добросовестных практик</div>
+        <div class="menu-item static">Реестр нарушителей</div>
+        <button class="menu-item ${activePage === `registry` ? `active` : ``}" onclick="goPage('registry')">
+          <span>Реестр операторов</span>
+          <span class="m-badge ${regDone === 4 ? `mb-ok` : `mb-todo`}">${regDone}/4</span>
+        </button>
+        <button class="menu-item ${activePage === `incident` ? `active` : ``}" onclick="goPage('incident')">
+          <span>Инциденты (утечки ПД)</span>
+          <span class="m-badge ${incDone ? `mb-ok` : `mb-todo`}">${incDone ? `✓` : `!`}</span>
+        </button>
+        <div class="menu-item static">Трансграничная передача</div>
+        <button class="menu-item ${activePage === `spread` ? `active` : ``}" onclick="goPage('spread')">
+          <span>Согласие на распространение</span>
+          <span class="m-badge ${sprDone ? `mb-ok` : `mb-todo`}">${sprDone ? `✓` : `!`}</span>
+        </button>
+      `;
+    }
+
+    function goPage(p) {
+      activePage = p;
+      render();
+    }
+
+    function chooseChip(idx) {
+      activeOpIdx = idx;
+      searchInn = OPERATORS[idx].inn;
+      searchedOp = null;
+      render();
+    }
+
+    function runSearch() {
+      const inp = document.getElementById(`innInput`);
+      const val = (inp ? inp.value : searchInn).trim();
+      searchInn = val;
+      const idx = OPERATORS.findIndex(o => o.inn === val);
+      if (idx !== -1) {
+        activeOpIdx = idx;
+        searchedOp = OPERATORS[idx];
+      } else {
+        searchedOp = { customNotFound: true, inn: val };
+      }
+      render();
+    }
+
+    function pickRegVerdict(key) {
+      if (!searchedOp || searchedOp.customNotFound) return;
+      const st = opState[activeOpIdx];
+      if (st.solved) return;
+      st.picked = key;
+      if (key === searchedOp.answer) {
+        st.solved = true;
+        st.err = false;
+      } else {
+        st.err = true;
+      }
+      render();
+    }
+
+    function clickRightForm(formKey) {
+      if (activePage !== `registry`) {
+        activePage = `registry`;
+        render();
+        return;
+      }
+      if (!searchedOp || searchedOp.customNotFound) {
+        runSearch();
+        return;
+      }
+      pickRegVerdict(formKey);
+    }
+
+    function nextOperator() {
+      const next = opState.findIndex((s, i) => !s.solved && i > activeOpIdx);
+      if (next !== -1) {
+        chooseChip(next);
+      } else {
+        const first = opState.findIndex(s => !s.solved);
+        if (first !== -1) chooseChip(first);
+        else {
+          activePage = incState.every(x => x.solved) ? `spread` : `incident`;
+          render();
+        }
+      }
+    }
+
+    function pickInc(qi, oi) {
+      if (incState[qi].solved) return;
+      incState[qi].picked = oi;
+      if (INCIDENT_QS[qi].opts[oi].ok) {
+        incState[qi].solved = true;
+        incState[qi].err = false;
+      } else {
+        incState[qi].err = true;
+      }
+      render();
+    }
+
+    function pickSpread(oi) {
+      if (sprState.solved) return;
+      sprState.picked = oi;
+      if (SPREAD_Q.opts[oi].ok) {
+        sprState.solved = true;
+        sprState.err = false;
+      } else {
+        sprState.err = true;
+      }
+      render();
+    }
+
+    function renderRegistry() {
+      let chips = ``;
+      OPERATORS.forEach((op, i) => {
+        const cls = `inn-chip` + (i === activeOpIdx ? ` active` : ``) + (opState[i].solved ? ` done` : ``);
+        chips += `<button class="${cls}" onclick="chooseChip(${i})">${opState[i].solved ? `✅ ` : ``}${op.chip} (${op.inn})</button>`;
+      });
+
+      let resultHtml = ``;
+      if (searchedOp && searchedOp.customNotFound) {
+        resultHtml = `<div class="fb err">Выберите один из 4 учебных ИНН выше и нажмите кнопку «Найти»!</div>`;
+      } else if (searchedOp) {
+        const st = opState[activeOpIdx];
+        let bodyCard = ``;
+        if (!searchedOp.found) {
+          bodyCard = `
+            <div class="not-found-box">
+              <strong>⚠️ Результат поиска по ИНН ${searchedOp.inn}:</strong><br>
+              По вашему запросу <strong>операторов персональных данных в Реестре РКН не найдено!</strong><br>
+              <span style="font-size:12.5px;">Контекст: ${searchedOp.context}</span>
+            </div>
+          `;
+        } else {
+          const c = searchedOp.card;
+          bodyCard = `
+            <div style="font-size:12.8px; color:#334155; background:#eff6ff; border-left:3px solid #0288d1; padding:8px 11px; border-radius:4px; margin-bottom:10px;">
+              <strong>Задача аудита:</strong> ${searchedOp.context}
+            </div>
+            <div class="op-name-h">${c.name}</div>
+            <table class="op-tbl">
+              <tr><td>Регистрационный номер</td><td>${c.reg}</td></tr>
+              <tr><td>Дата и основание внесения</td><td>${c.dateIn}</td></tr>
+              <tr><td>ИНН</td><td><strong>${c.inn}</strong></td></tr>
+              <tr><td>Юридический адрес</td><td>${c.addr}</td></tr>
+              <tr><td>Субъекты РФ обработки</td><td>${c.regions}</td></tr>
+              <tr><td>Наличие шифровальных средств</td><td>${c.crypto}</td></tr>
+              <tr><td>Трансграничная передача</td><td>${c.cross}</td></tr>
+              <tr><td>Сведения о местонахождении БД (страны)</td><td>${c.country}</td></tr>
+              <tr><td>Описание мер (ст. 18.1 и 19 152-ФЗ)</td><td>${c.measures}</td></tr>
+            </table>
+          `;
+        }
+
+        let vBtns = ``;
+        REGISTRY_VERDICTS.forEach(v => {
+          let cls = `opt-btn`;
+          if (st.picked === v.key) cls += (v.key === searchedOp.answer ? ` ok` : ` bad`);
+          vBtns += `<button class="${cls}" ${st.solved ? `disabled` : ``} onclick="pickRegVerdict('${v.key}')">${v.text}</button>`;
+        });
+
+        resultHtml = `
+          ${bodyCard}
+          <div class="q-title">Ваше решение по этому оператору (или кликните нужную форму справа):</div>
+          <div class="opts">${vBtns}</div>
+          ${st.err ? `<div class="fb err"><strong>❌ Неверное решение!</strong> ${searchedOp.errFb}</div>` : ``}
+          ${st.solved ? `
+            <div class="fb ok">
+              <strong>✅ Верно!</strong> ${searchedOp.okFb}<br>
+              <button class="btn-next" onclick="nextOperator()">${opState.every(s => s.solved) ? `Перейти к разделу «Инциденты» →` : `К следующему ИНН →`}</button>
+            </div>
+          ` : ``}
+        `;
+      } else {
+        resultHtml = `<div style="font-size:13.5px; color:#475569; padding:8px 0;">👆 Нажмите кнопку <strong>«Найти»</strong>, чтобы открыть официальную карточку <strong>${OPERATORS[activeOpIdx].chip}</strong> в Реестре РКН!</div>`;
+      }
+
+      return `
+        <div class="crumbs">Главная страница &gt; Реестр операторов &gt; Реестр</div>
+        <div class="page-h1">Реестр операторов, осуществляющих обработку персональных данных</div>
+        <div class="rkn-note">Выберите по очереди все 4 учебных ИНН ниже, нажмите <strong>«Найти»</strong> и проверьте каждую карточку на нарушения 152-ФЗ:</div>
+        <div class="inn-chips">${chips}</div>
+        <div class="search-box">
+          <div class="search-row">
+            <label for="innInput">ИНН:</label>
+            <input class="rkn-input" id="innInput" type="text" value="${searchInn}">
+            <button class="btn-find" onclick="runSearch()">Найти</button>
+          </div>
+        </div>
+        ${resultHtml}
+      `;
+    }
+
+    function renderIncident() {
+      let qHtml = ``;
+      INCIDENT_QS.forEach((q, qi) => {
+        const st = incState[qi];
+        let oHtml = ``;
+        q.opts.forEach((o, oi) => {
+          let cls = `opt-btn`;
+          if (st.picked === oi) cls += o.ok ? ` ok` : ` bad`;
+          oHtml += `<button class="${cls}" ${st.solved ? `disabled` : ``} onclick="pickInc(${qi}, ${oi})">${o.text}</button>`;
+        });
+        qHtml += `
+          <div style="margin-bottom:14px;">
+            <div class="q-title">${st.solved ? `✅ ` : ``}${q.title}</div>
+            <div class="opts">${oHtml}</div>
+            ${st.err ? `<div class="fb err">${q.errFb}</div>` : ``}
+          </div>
+        `;
+      });
+
+      const allInc = incState.every(s => s.solved);
+      return `
+        <div class="crumbs">Главная страница &gt; Инциденты (утечки ПД)</div>
+        <div class="page-h1">Уведомление об инциденте (утечке персональных данных)</div>
+        <div class="not-found-box">
+          <strong>🚨 Учебная ситуация:</strong> у помощника ООО «тчк баланса» пропала незашифрованная флешка с выгрузкой 1С:ЗУП. Нужно срочно отработать регламент раздела «Инциденты» на pd.rkn.gov.ru!
+        </div>
+        ${qHtml}
+        ${allInc ? `
+          <div class="fb ok">
+            <strong>✅ Раздел «Инциденты» закрыт на отлично!</strong>
+            <br><button class="btn-next" onclick="goPage('spread')">Перейти к разделу «Согласие на распространение» →</button>
+          </div>
+        ` : ``}
+      `;
+    }
+
+    function renderSpread() {
+      let oHtml = ``;
+      SPREAD_Q.opts.forEach((o, oi) => {
+        let cls = `opt-btn`;
+        if (sprState.picked === oi) cls += o.ok ? ` ok` : ` bad`;
+        oHtml += `<button class="${cls}" ${sprState.solved ? `disabled` : ``} onclick="pickSpread(${oi})">${o.text}</button>`;
+      });
+
+      const total = countTotalDone();
+      return `
+        <div class="crumbs">Главная страница &gt; Согласие на обработку ПД, разрешённых для распространения</div>
+        <div class="page-h1">Согласие на распространение персональных данных (ст. 10.1 152-ФЗ)</div>
+        <div class="rkn-note">Публикация данных сотрудников на сайте, в соцсетях и открытых каталогах регулируется отдельными строгими правилами!</div>
+        <div class="q-title">${sprState.solved ? `✅ ` : ``}${SPREAD_Q.title}</div>
+        <div class="opts">${oHtml}</div>
+        ${sprState.err ? `<div class="fb err">${SPREAD_Q.errFb}</div>` : ``}
+        ${sprState.solved ? `
+          <div class="fb ok">
+            <strong>✅ Раздел «Согласие на распространение» закрыт!</strong>
+            ${total === 6 ? ` Все 6 заданий выполнены — забирайте кодовое слово наверху! 🏆` : ` Осталось закрыть незавершённые пункты в левом меню (со значком !), чтобы открыть кодовое слово!`}
+          </div>
+        ` : ``}
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      activePage = `registry`;
+      activeOpIdx = 0;
+      searchInn = OPERATORS[0].inn;
+      searchedOp = null;
+      opState = OPERATORS.map(() => ({ solved: false, picked: null, err: false }));
+      incState = INCIDENT_QS.map(() => ({ solved: false, picked: null, err: false }));
+      sprState = { solved: false, picked: null, err: false };
+      render();
+    }
+
+    function render() {
+      updateTop();
+      renderLeftMenu();
+      const col = document.getElementById(`centerCol`);
+      if (activePage === `registry`) col.innerHTML = renderRegistry();
+      else if (activePage === `incident`) col.innerHTML = renderIncident();
+      else col.innerHTML = renderSpread();
+    }
+
+    render();
+  </script>
+</body>
+</html>
