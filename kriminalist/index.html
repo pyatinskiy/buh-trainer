@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лаборатория криминалиста первички и платежей — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.52;
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      border-bottom: 4px solid var(--amber);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .badge {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .header-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .stats-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 7px;
+    }
+
+    .stats-line strong { color: #fbbf24; }
+
+    .p-wrap {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .p-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber) 0%, var(--green) 100%);
+      transition: width 0.35s ease;
+    }
+
+    /* Победный экран */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(6, 78, 59, 0.28);
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 {
+      font-size: 20px;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+
+    .victory p {
+      font-size: 13.8px;
+      color: #d1fae5;
+      max-width: 530px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 8px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #34d399;
+    }
+
+    /* Навигация по 8 делам */
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .nav-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.6px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .nav-pill:hover { border-color: var(--navy); }
+    .nav-pill.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .nav-pill.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .nav-pill.done.active { background: var(--green-dark); color: #ffffff; }
+
+    /* Карточка дела */
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .case-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .case-num {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .case-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .case-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .evidence-sheet {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 13px 15px;
+      font-size: 14.4px;
+      margin-bottom: 14px;
+    }
+
+    /* Кнопка криминалистической экспертизы */
+    .lab-btn {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      margin-bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lab-btn:hover { filter: brightness(1.07); }
+
+    .lab-report {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-left: 4px solid var(--amber);
+      border-radius: 9px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      font-size: 13.8px;
+      line-height: 1.5;
+    }
+
+    .lab-report-head {
+      font-size: 11.8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fbbf24;
+      margin-bottom: 5px;
+    }
+
+    .lab-report strong { color: #38bdf8; }
+    .lab-bad { color: #f87171; font-weight: 700; }
+    .lab-good { color: #34d399; font-weight: 700; }
+
+    /* Вердикты */
+    .v-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 9px;
+      letter-spacing: 0.03em;
+    }
+
+    .v-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .v-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .v-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .v-btn.ok {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .v-btn.bad {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #7f1d1d;
+    }
+
+    .fb {
+      margin-top: 13px;
+      border-radius: 9px;
+      padding: 13px 15px;
+      font-size: 14px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-next {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .btn-next:hover { background: #334155; }
+
+    .btn-retry {
+      background: var(--amber);
+      color: #451a03;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13.3px;
+      cursor: pointer;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="header-top">
+        <div class="brand"><span class="brand-dot"></span> тчк баланса</div>
+        <div class="badge">Том 10 • Экспертиза </div>
+      </div>
+      <h1>🔬 Лаборатория криминалиста первички и платежей</h1>
+      <div class="header-sub">
+        Проведите техническую экспертизу 8 дел ООО «тчк баланса» — от ИИ-чеков и метаданных PDF до дипфейков, самозанятых, квишинга и Авито. Осторожно: <strong>1 дело полностью подлинное (подвох!)</strong>.
+      </div>
+      <div class="stats-line">
+        <span>Закрыто дел: <strong id="mDone">0 / 8</strong></span>
+        <span>Без ошибок с 1-й попытки: <strong id="mFirst">8 из 8</strong></span>
+      </div>
+      <div class="p-wrap"><div class="p-fill" id="pFill"></div></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2 id="vTitle">🏆 Экспертиза завершена блестяще!</h2>
+          <p id="vDesc">Ни один ИИ-фейк, поддельный счёт, квишинг, дипфейк или развод на Авито не прошли мимо вашего рентгена — и при этом вы не забраковали честный документ!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">КРИМИНАЛИСТ-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-next" onclick="resetAll()" style="background:rgba(255,255,255,0.14); font-size:12px; padding:6px 12px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-strip" id="navStrip"></div>
+
+    <div class="case-card" id="caseCard"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const CASES = [
+      {
+        id: 1,
+        tag: `Урок 5.1 • АО-1 (Постановление № 501)`,
+        title: `Фото «помятого чека» гостиницы на 24 000 ₽`,
+        evidence: `Сотрудник вернулся из командировки и прислал в АО-1 идеальное фото помятого бумажного чека крупной классифицированной гостиницы (ОСНО) на <strong>24 000 ₽</strong> за проживание.`,
+        toolLabel: `📱 Проверить QR-код в ФНС и налоги 2027`,
+        labText: `<strong>Результат сканирования ФНС:</strong> <span class="lab-bad">QR-код не читается, запись ФПД в базе ОФД/ФНС отсутствует!</span><br><strong>Налоговый маркер:</strong> на чеке 2027 года выделено <span class="lab-bad">«Проживание — НДС 20%»</span> (хотя общая ставка — 22%, а проживание в классифицированных гостиницах на ОСНО облагается <strong>НДС 0% до 2030 года</strong>!).`,
+        opts: [
+          { text: `Принять чек на 24 000 ₽ в расходы — раз бумага выглядит помятой, нейросеть так не нарисует.`, ok: false },
+          { text: `Отказать в принятии чека в АО-1, запросить выписку банка сотрудника и конфиденциально доложить директору.`, ok: true },
+          { text: `Выложить фото чека в общий чат компании и самостоятельно удержать 24 000 ₽ из оклада сотрудника.`, ok: false }
+        ],
+        okFb: `Точно! Двойное палево ИИ-фейка (нет ФПД в ФНС + старый НДС 20% вместо гостиничных 0%). Не принимаем в АО-1 (спасаем компанию от снятия прибыли 25% + НДФЛ и взносов!) и действуем спокойно и конфиденциально!`,
+        errFb: `Осторожно: нейросети отлично рисуют помятую бумагу, но не могут создать запись в базе ФНС! А публичный скандал и самовольное удержание из оклада нарушают этику и ст. 137 ТК РФ.`
+      },
+      {
+        id: 2,
+        tag: `Урок 5.1 • ПОДВОХ (ОФД vs сайт ФНС)`,
+        title: `Чек командировки на 3 450 ₽ «не пробивается» на сайте ФНС`,
+        evidence: `Менеджер сдал чек из деловой поездки в Казань на <strong>3 450 ₽</strong> (такси/питание по лимиту). На веб-форме ФНС сегодня выскочило «Чек не найден», и помощник уже хочет обвинить коллегу в подделке!`,
+        toolLabel: `📡 Проверить напрямую у ОФД и в выписке карты`,
+        labText: `<strong>Проверка в базе официального ОФД:</strong> <span class="lab-good">ЧЕК НАЙДЕН!</span> Сумма 3 450,00 ₽ (НДС 22%, ФФД 1.2), способ оплаты «Безналичные», дата, время и адрес в Казани на 100% совпадают с датами приказа № 501 и банковской выпиской сотрудника!`,
+        opts: [
+          { text: `Всё равно забраковать чек как подделку — если веб-форма ФНС промолчала сегодня, это 100% фейк.`, ok: false },
+          { text: `Принять подлинный чек: это техническая задержка передачи от ОФД на шлюз ФНС, данные полностью подтверждены.`, ok: true },
+          { text: `Возместить сотруднику только половину (1 725 ₽), пока шлюз ФНС не обновит кэш чеков.`, ok: false }
+        ],
+        okFb: `Браво, вы не попались на главный реальный подвох! Цепочка «ККТ → ОФД → ФНС» иногда идёт с задержкой — раз чек с точными реквизитами найден у ОФД и подтверждён выпиской, он полностью подлинный!`,
+        errFb: `Это был подвох! Задержка между ОФД и веб-формой ФНС — обычная техническая ситуация. Раз чек идеально бьётся у ОФД и подтверждён выпиской, обвинять коллегу и резать чек нельзя!`
+      },
+      {
+        id: 3,
+        tag: `Урок 5.2 • Криминалистика PDF и BEC`,
+        title: `Срочный PDF-счёт на 1 830 000 ₽ со сменой банка поставщика`,
+        evidence: `С корпоративной почты давнего поставщика «ООО КирпичЗавод» пришло письмо: «Мы сменили банк, срочно оплатите счёт № 89 на <strong>1 830 000 ₽</strong> (НДС 22%) до 16:00, иначе отгрузим другому!».`,
+        toolLabel: `📄 Нажать Ctrl+D (Метаданные PDF) и тест выделения`,
+        labText: `<strong>Метаданные (Ctrl+D):</strong> Приложение = <span class="lab-bad">Adobe Photoshop / Online PDF Editor</span>.<br><strong>Тест выделения мышкой:</strong> текст товара выделяется по буквам, а <span class="lab-bad">20-значный расчётный счёт — мутная невыделяемая картинка (заплатка)</span>!`,
+        opts: [
+          { text: `Перезвонить по мобильному телефону, указанному прямо в подписи нового PDF-счёта, и оплатить.`, ok: false },
+          { text: `Ответить на это же письмо вопросом «Вы точно сменили банк?» и после ответа «Да» перевести деньги.`, ok: false },
+          { text: `Остановить оплату, позвонить по старому номеру из 1С (Call-Back) и запросить письмо через ЭДО с УКЭП директора.`, ok: true }
+        ],
+        okFb: `Спасли 1 830 000 ₽ от BEC-атаки! Взломанную почту поставщика и растровую заплатку из Photoshop на 100% убивает звонок по старому номеру (Call-Back) и подтверждение реквизитов через ЭДО!`,
+        errFb: `Смертельная ошибка! По телефону из поддельного PDF и в ответном письме на взломанную почту вам ответит сам мошенник! Только старый проверенный номер из 1С и ЭДО!`
+      },
+      {
+        id: 4,
+        tag: `Урок 5.3 • Внутренний фрод (ККТ + ЗУП)`,
+        title: `Аномалии в квартальном «15-минутном радаре 1С»`,
+        evidence: `При квартальной сверке в «ООО тчк баланса — Розница» и в базе 1С:ЗУП сработали сразу два тревожных сигнала. Нужно понять, что происходит.`,
+        toolLabel: `📊 Открыть расшифровку радара 1С (ККТ + ЗУП)`,
+        labText: `<strong>Сигнал 1 (ККТ ФФД 1.2):</strong> у одного кассира (3 года отказывается от отпуска!) доля <span class="lab-bad">наличных возвратов 12%</span> при среднем по магазину 1%.<br><strong>Сигнал 2 (1С:ЗУП):</strong> двое разных «грузчиков склада» получают зарплату <span class="lab-bad">на один и тот же номер банковской карты</span>!`,
+        opts: [
+          { text: `Провести внезапную инвентаризацию по ФСБУ 28/2023, сверить табель с пропусками СКУД и доложить директору.`, ok: true },
+          { text: `Ничего не предпринимать — раз все чеки возврата пробиты по ФФД 1.2, а табель подписан, нарушений нет.`, ok: false },
+          { text: `Просто перевести этих сотрудников в самозанятые, чтобы снять с бухгалтерии обязанность проверять карты.`, ok: false }
+        ],
+        okFb: `Классика внутреннего аудита! Высокие наличные возвраты проверяются внезапной инвентаризацией склада (ФСБУ 28/2023), а дубли карт в ЗУП — сверкой табеля с пропусками СКУД («мёртвые души»)!`,
+        errFb: `Касса ФФД 1.2 не видит, вернули ли товар на полку, а подписанный табель не гарантирует, что «грузчик» реально ходит на работу! Нужны инвентаризация и сверка СКУД.`
+      },
+      {
+        id: 5,
+        tag: `Урок 5.4 • ИИ-дипфейк директора`,
+        title: `Срочный видео-кружочек «директора» на 1 400 000 ₽`,
+        evidence: `В мессенджер главбуху прилетел видео-кружочек с лицом и голосом Ивана Петровича: «Я на закрытой проверке с куратором, <strong>перезванивать строго нельзя!</strong> Срочно оплати 1 400 000 ₽ по новому счёту!».`,
+        toolLabel: `🎙️ Проверить профиль чата и артефакты видео`,
+        labText: `<strong>Анализ чата:</strong> <span class="lab-bad">история старой переписки пустая, номер телефона скрыт</span> (аккаунт-двойник!).<br><strong>Анализ видео:</strong> при повороте головы <span class="lab-bad">размывается край очков</span>, монотонная интонация и жёсткий запрет на обратный звонок!`,
+        opts: [
+          { text: `Оплатить 1 400 000 ₽ без задержки — живое лицо и знакомый голос директора на видео гарантируют подлинность.`, ok: false },
+          { text: `Заблокировать платёж, набрать старый мобильный номер директора по сотовой связи и спросить стоп-слово компании.`, ok: true },
+          { text: `Написать в этот же чат «Иван Петрович, вы уверены?» и перевести сначала половину суммы — 700 000 ₽.`, ok: false }
+        ],
+        okFb: `100% попадание! Запрет на звонок + пустой чат + артефакты видео — учебниковый дипфейк! Один звонок по обычной сотовой связи на старый номер и секретное стоп-слово спасают 1 400 000 ₽!`,
+        errFb: `Никогда не переводите ни всю сумму, ни половину по видео-кружочку из чата с запретом на звонок! В том же чате вам снова ответит дипфейк мошенника.`
+      },
+      {
+        id: 6,
+        tag: `Урок 5.4 • Самозанятый (НПД 422-ФЗ)`,
+        title: `Аннулированный чек самозанятого на 150 000 ₽`,
+        evidence: `Дизайнер (самозанятый) сдал каталог, получил <strong>150 000 ₽</strong> и прислал чек из «Мой налог». При квартальной проверке выяснилось, что через неделю он тихо аннулировал чек без возврата денег!`,
+        toolLabel: `🧾 Проверить папку сделки с самозанятым`,
+        labText: `<strong>В папке ООО «тчк баланса» есть:</strong> <span class="lab-good">договор с пунктом по ст. 406.1 ГК РФ</span>, подписанный акт с готовым макетом каталога, платёжка и <span class="lab-good">справка статуса НПД с npd.nalog.gov.ru на дату оплаты</span>!`,
+        opts: [
+          { text: `Немедленно доначислить 102 000 ₽ налогов и взносов — при аннулировании чека защитить расход невозможно.`, ok: false },
+          { text: `Просто удалить договор и акт из папки, чтобы налоговая вообще не увидела выплату 150 000 ₽ по банку.`, ok: false },
+          { text: `Сохранить весь пакет (Письмо ФНС № АБ-4-20/13183@), подать обращение в ФНС и претензию по ст. 406.1 ГК РФ.`, ok: true }
+        ],
+        okFb: `Высший пилотаж! По Письму ФНС № АБ-4-20/13183@ при реальности услуг, договоре, акте, оплате и статусе НПД на дату выплаты компания защищает расходы и не обязана доплачивать НДФЛ/взносы!`,
+        errFb: `Удалять документы бессмысленно (выписка банка видна ФНС!), но и сдаваться раньше времени не нужно — полный пакет документов + справка статуса на дату оплаты защищают компанию!`
+      },
+      {
+        id: 7,
+        tag: `Урок 5.5 • Фейковые налоги и счета-оферты`,
+        title: `«Квитанция на штраф ФНС» (18 400 ₽) и «Счёт от Реестра» (38 900 ₽)`,
+        evidence: `В бумажном почтовом ящике офиса лежат два письма с гербами: срочная квитанция «на уплату штрафа ФНС и травматизма» на 18 400 ₽ и счёт «Федерального Реестра Поставщиков» на 38 900 ₽.`,
+        toolLabel: `🏛️ Пробить первые 5 цифр счёта и мелкий шрифт`,
+        labText: `<strong>Квитанция «ФНС»:</strong> счёт получателя <span class="lab-bad">40702810... (обычное ООО вместо казначейского 03100... Тулы!)</span>.<br><strong>Счёт «Реестра»:</strong> мелким шрифтом внизу <span class="lab-bad">«Оплата = акцепт оферты (ст. 438 ГК РФ) на размещение на частном сайте»</span>!`,
+        opts: [
+          { text: `Отправить обе бумаги в корзину; реальные налоги и ЕНП проверять строго в ЛК ЕНС ФНС и платить на 03100...`, ok: true },
+          { text: `Оплатить оба счёта сегодня, а если окажутся лишними — банк легко отменит их и вернёт деньги через 30 дней.`, ok: false },
+          { text: `Оплатить только 18 400 ₽ по бумажной квитанции на счёт 40702..., чтобы избежать блокировки счёта ФНС.`, ok: false }
+        ],
+        okFb: `Безошибочно! Настоящий ЕНП (включая травматизм в 2027 году) идёт только на казначейский счёт 03100... (Тула), а оплаченный счёт-оферту (ст. 438 ГК РФ) вернуть почти невозможно!`,
+        errFb: `Никогда не платите налоги по бумажкам на коммерческий счёт 40702... и не оплачивайте случайные «счета-оферты» — вернуть добровольно акцептованную оферту банк не сможет!`
+      },
+      {
+        id: 8,
+        tag: `Урок 5.5 • Авито, квишинг и СМС-коды`,
+        title: `Покупка б/у стеллажа на Авито + звонок «курьера» за СМС-кодом`,
+        evidence: `Завхоз «ООО тчк баланса — Розница» покупает складской стеллаж на Авито с корпоративной карты. Продавец увёл его в сторонний мессенджер и прислал ссылку на «Авито Доставку», а следом позвонил «курьер» и просит назвать 4 цифры из СМС!`,
+        toolLabel: `📲 Проверить домен ссылки и запрос звонящего`,
+        labText: `<strong>Адрес ссылки:</strong> <span class="lab-bad">avito-dostavka-safe24.ru</span> (фишинговый клон — просит 16 цифр карты и CVC!).<br><strong>Звонок «курьера»:</strong> пытается выманить <span class="lab-bad">код подтверждения банковского списания из СМС</span>!`,
+        opts: [
+          { text: `Назвать «курьеру» 4 цифры из СМС — это стандартная проверка адреса доставки для корпоративных карт.`, ok: false },
+          { text: `Молча положить трубку, не называть коды, не платить по сторонним ссылкам вне официального приложения Авито.`, ok: true },
+          { text: `Ввести данные корпоративной карты на сайте avito-dostavka-safe24.ru, но на всякий случай без CVC-кода.`, ok: false }
+        ],
+        okFb: `Золотой стандарт защиты! Увод из чата Авито на левый домен и просьба продиктовать любой СМС-код по телефону — 100% мошенничество. Просто кладём трубку и бережём деньги!`,
+        errFb: `Запомните железное табу: НИКОГДА не называйте никакие коды из СМС по телефону, не делайте действий под диктовку и не вводите данные карты на сторонних ссылках «Авито Доставки»!`
+      }
+    ];
+
+    let cur = 0;
+    let state = CASES.map(() => ({
+      inspected: false,
+      solved: false,
+      picked: null,
+      wrongNow: false,
+      hadMistake: false
+    }));
+
+    function updateHeader() {
+      const doneCount = state.filter(s => s.solved).length;
+      const mistakes = state.filter(s => s.hadMistake).length;
+      const firstTry = CASES.length - mistakes;
+      const pct = Math.round((doneCount / CASES.length) * 100);
+
+      document.getElementById(`mDone`).textContent = doneCount + ` / ` + CASES.length;
+      document.getElementById(`mFirst`).textContent = firstTry + ` из ` + CASES.length;
+      document.getElementById(`pFill`).style.width = pct + `%`;
+
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (doneCount === CASES.length) {
+        vBanner.classList.add(`show`);
+        if (firstTry === CASES.length) {
+          document.getElementById(`vTitle`).textContent = `🏆 Главный криминалист (8 из 8 с 1-й попытки)!`;
+        } else {
+          document.getElementById(`vTitle`).textContent = `🏆 Экспертиза пройдена (` + firstTry + ` из 8 с 1-й попытки)!`;
+        }
+      } else {
+        vBanner.classList.remove(`show`);
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById(`navStrip`);
+      nav.innerHTML = ``;
+      CASES.forEach((c, i) => {
+        const btn = document.createElement(`button`);
+        btn.className = `nav-pill` + (i === cur ? ` active` : ``) + (state[i].solved ? ` done` : ``);
+        btn.textContent = (state[i].solved ? `✅ ` : ``) + `Дело ` + c.id;
+        btn.onclick = () => { cur = i; render(); };
+        nav.appendChild(btn);
+      });
+    }
+
+    function runLab() {
+      state[cur].inspected = true;
+      render();
+    }
+
+    function pickOpt(oi) {
+      const c = CASES[cur];
+      const st = state[cur];
+      if (st.solved || st.wrongNow) return;
+      st.picked = oi;
+      if (c.opts[oi].ok) {
+        st.solved = true;
+        st.wrongNow = false;
+      } else {
+        st.wrongNow = true;
+        st.hadMistake = true;
+      }
+      render();
+    }
+
+    function retryCur() {
+      state[cur].picked = null;
+      state[cur].wrongNow = false;
+      render();
+    }
+
+    function nextCase() {
+      const after = state.findIndex((s, i) => !s.solved && i > cur);
+      if (after !== -1) cur = after;
+      else {
+        const first = state.findIndex(s => !s.solved);
+        if (first !== -1) cur = first;
+        else { window.scrollTo({ top: 0, behavior: `smooth` }); return; }
+      }
+      render();
+    }
+
+    function renderCard() {
+      const c = CASES[cur];
+      const st = state[cur];
+      const card = document.getElementById(`caseCard`);
+
+      let labHtml = st.inspected
+        ? `<div class="lab-report"><div class="lab-report-head">🔬 Заключение лабораторного сканера:</div>${c.labText}</div>`
+        : `<button class="lab-btn" onclick="runLab()">${c.toolLabel}</button>`;
+
+      let optsHtml = ``;
+      c.opts.forEach((o, oi) => {
+        let cls = `v-btn`;
+        if (st.picked === oi) cls += o.ok ? ` ok` : ` bad`;
+        const dis = (st.solved || st.wrongNow) ? `disabled` : ``;
+        optsHtml += `<button class="${cls}" ${dis} onclick="pickOpt(${oi})">${o.text}</button>`;
+      });
+
+      let fbHtml = ``;
+      if (st.wrongNow) {
+        fbHtml = `
+          <div class="fb err">
+            <strong>❌ Ошибочный вердикт!</strong> ${c.errFb}
+            <div class="actions"><button class="btn-retry" onclick="retryCur()">↺ Пересмотреть решение</button></div>
+          </div>
+        `;
+      } else if (st.solved) {
+        const allDone = state.every(s => s.solved);
+        fbHtml = `
+          <div class="fb ok">
+            <strong>✅ Дело № ${c.id} раскрыто!</strong> ${c.okFb}
+            <div class="actions">
+              <span style="font-size:13px; font-weight:700;">Вердикт подтверждён</span>
+              <button class="btn-next" onclick="nextCase()">${allDone ? `🏆 Забрать кодовое слово ↑` : `Следующее дело →`}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="case-meta">
+          <span class="case-num">Дело ${c.id} из ${CASES.length}</span>
+          <span class="case-tag">${c.tag}</span>
+        </div>
+        <div class="case-title">${c.title}</div>
+        <div class="evidence-sheet">${c.evidence}</div>
+        ${labHtml}
+        <div class="v-label">Ваш профессиональный вердикт бухгалтера:</div>
+        <div class="v-list">${optsHtml}</div>
+        ${fbHtml}
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      cur = 0;
+      state = CASES.map(() => ({
+        inspected: false,
+        solved: false,
+        picked: null,
+        wrongNow: false,
+        hadMistake: false
+      }));
+      render();
+    }
+
+    function render() {
+      updateHeader();
+      renderNav();
+      renderCard();
+    }
+
+    render();
+  </script>
+</body>
+</html>
