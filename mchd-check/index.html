@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Симулятор ЭДО + m4d.nalog.gov.ru — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #e2e8f0;
+      --navy: #0f172a;
+      --fns-dark: #161b2e;
+      --fns-blue: #0095ff;
+      --edo-green: #0f766e;
+      --edo-bg: #f3f4f6;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      padding: 10px;
+    }
+
+    /* Имитация окна браузера с 2 вкладками */
+    .browser {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+    }
+
+    /* Полоса вкладок Chrome */
+    .chrome-tabs {
+      background: #1e293b;
+      padding: 8px 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .br-tab {
+      background: #334155;
+      color: #cbd5e1;
+      border: none;
+      border-radius: 9px 9px 0 0;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+
+    .br-tab:hover { background: #475569; color: #ffffff; }
+
+    .br-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .chrome-progress {
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prog-pill {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      color: #34d399;
+      padding: 2px 10px;
+      border-radius: 20px;
+    }
+
+    /* Адресная строка браузера */
+    .address-bar {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .url-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12.5px;
+      color: #334155;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .clip-pill {
+      font-size: 11.8px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-weight: 700;
+    }
+
+    /* Победный баннер */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--green);
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 {
+      font-size: 19px;
+      color: #34d399;
+      margin-bottom: 3px;
+    }
+
+    .victory p {
+      font-size: 13.5px;
+      color: #d1fae5;
+      max-width: 540px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 7px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    /* ======= ВКЛАДКА 1: ИНТЕРФЕЙС ЭДО ======= */
+    .edo-layout {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      min-height: 670px;
+      background: var(--edo-bg);
+    }
+
+    @media (max-width: 820px) {
+      .edo-layout { grid-template-columns: 1fr; }
+    }
+
+    .edo-left {
+      padding: 16px 18px;
+      border-right: 1px solid #d1d5db;
+    }
+
+    .doc-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .doc-pill {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .doc-pill.active {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+
+    .doc-pill.done {
+      background: #ecfdf5;
+      border-color: var(--green);
+      color: #047857;
+    }
+
+    .doc-pill.done.active {
+      background: #047857;
+      color: #ffffff;
+    }
+
+    .edo-doc-card {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .edo-doc-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .edo-org {
+      color: var(--edo-green);
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+    }
+
+    .edo-sum {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .edo-meta {
+      font-size: 13px;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+
+    .edo-history {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #334155;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 10px;
+    }
+
+    .check-green {
+      color: #059669;
+      font-weight: 700;
+    }
+
+    /* Вердикт по документу */
+    .verdict-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .verdict-h {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .v-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .v-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 9px 12px;
+      text-align: left;
+      font-size: 13.3px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .v-btn:hover:not(:disabled) { border-color: #0f766e; background: #f0fdfa; }
+    .v-btn.ok { border-color: var(--green); background: var(--green-soft); color: #064e3b; font-weight: 700; }
+    .v-btn.bad { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+    /* Правая выдвижная панель ЭДО «Электронная подпись и доверенность» */
+    .edo-right {
+      background: #ffffff;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-top-h {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 8px;
+    }
+
+    .sig-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 13px;
+    }
+
+    .sig-card h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 7px;
+      font-size: 12.4px;
+    }
+
+    .sig-table td {
+      padding: 3.5px 0;
+      vertical-align: top;
+    }
+
+    .sig-table td:first-child {
+      color: #64748b;
+      width: 44%;
+      padding-right: 6px;
+    }
+
+    .guid-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .guid-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #0f172a;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .btn-small-edo {
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12.2px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-small-edo:hover { background: #115e59; }
+
+    .btn-link-fns {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      width: 100%;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+
+    .btn-link-fns:hover { background: #dbeafe; }
+
+    /* ======= ВКЛАДКА 2: ПОРТАЛ M4D.NALOG.GOV.RU ======= */
+    .fns-layout {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      min-height: 670px;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 700px) {
+      .fns-layout { grid-template-columns: 1fr; }
+      .fns-side { display: none; }
+    }
+
+    .fns-side {
+      background: var(--fns-dark);
+      color: #cbd5e1;
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    .fns-emblem {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #1e3a8a;
+      border: 2px solid #fbbf24;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .fns-nav-item {
+      width: 100%;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 8px;
+      opacity: 0.7;
+    }
+
+    .fns-nav-item.active {
+      background: rgba(0, 149, 255, 0.2);
+      color: #ffffff;
+      font-weight: 700;
+      opacity: 1;
+    }
+
+    .fns-main {
+      padding: 18px 22px;
+    }
+
+    .fns-top-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .fns-search-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .fns-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .fns-input {
+      flex: 1;
+      min-width: 240px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .fns-input:focus {
+      outline: none;
+      border-color: var(--fns-blue);
+    }
+
+    .btn-fns-blue {
+      background: var(--fns-blue);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-fns-blue:hover { background: #0284c7; }
+
+    .btn-fns-paste {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 12.8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-fns-paste:hover { background: #e2e8f0; }
+
+    /* Голубая (или красная) карточка результата МЧД как на m4d.nalog.gov.ru! */
+    .mchd-result-card {
+      border-radius: 12px;
+      padding: 20px 22px;
+      color: #0f172a;
+      position: relative;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .mchd-result-card.active-card {
+      background: linear-gradient(135deg, #38bdf8 0%, #bae6fd 55%, #e0f2fe 100%);
+      border-left: 5px solid #16a34a;
+    }
+
+    .mchd-result-card.revoked-card {
+      background: linear-gradient(135deg, #fca5a5 0%, #fecaca 55%, #fee2e2 100%);
+      border-left: 5px solid #dc2626;
+    }
+
+    .mchd-res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .mchd-guid-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      word-break: break-all;
+    }
+
+    .revoked-card .mchd-guid-big {
+      color: #7f1d1d;
+      text-shadow: none;
+    }
+
+    .status-pill-fns {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #ffffff;
+    }
+
+    .status-pill-fns.st-ok { background: #22c55e; }
+    .status-pill-fns.st-bad { background: #dc2626; }
+
+    .mchd-dates {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .date-chip {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 12.6px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .mchd-bullets {
+      list-style: none;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .mchd-powers-box {
+      background: #ffffff;
+      border: 1.5px solid #0284c7;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .fb {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 13.2px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+
+    .br-footer {
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      padding: 7px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="browser">
+
+    <!-- Вкладки браузера -->
+    <div class="chrome-tabs">
+      <div class="tab-group">
+        <button class="br-tab active" id="tabEdo" onclick="switchTab('edo')">📄 Входящий ЭДО (ООО «тчк баланса»)</button>
+        <button class="br-tab" id="tabFns" onclick="switchTab('fns')">🏛️ m4d.nalog.gov.ru — Реестр МЧД ФНС</button>
+      </div>
+      <div class="chrome-progress">
+        <span>Проверено документов:</span>
+        <span class="prog-pill" id="progPill">0 / 4</span>
+      </div>
+    </div>
+
+    <!-- Адресная строка -->
+    <div class="address-bar">
+      <div class="url-box" id="urlBox">https://edo.tchk-balansa.ru/inbox/doc-1408</div>
+      <div class="clip-pill" id="clipPill">📋 Буфер: пусто</div>
+    </div>
+
+    <!-- Победный баннер -->
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 Все 4 входящих документа ЭДО проверены безупречно!</h2>
+          <p>Вы отловили лимит суммы внутри зелёной МЧД, отозванную вчера доверенность и просроченный сертификат УКЭП физлица при живой МЧД — именно так проверяет документы сильный главбух 2027 года!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">МЧД-РЕЕСТР-2027</span>
+            <button class="btn-small-edo" id="copyCodeBtn" onclick="copyCode()" style="background:#10b981; color:#052e16;">📋 Копировать</button>
+          </div>
+          <button class="btn-fns-paste" onclick="resetAll()" style="padding:5px 11px; font-size:12px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Контент активной вкладки -->
+    <div id="viewRoot"></div>
+
+    <div class="br-footer">
+      <span>Практикум по проверке ЭП и Единого блокчейн-хранилища МЧД ФНС России (2027)</span>
+      <span>© тчк баланса</span>
+    </div>
+  </div>
+
+  <script>
+    const DOCS = [
+      {
+        id: 1,
+        shortLabel: `Док. 1 (КирпичЗавод)`,
+        url: `https://edo.tchk-balansa.ru/inbox/upd-1408`,
+        title: `Входящий УПД 5.03 № 1408 от 18.02.2027`,
+        supplier: `ООО «КирпичЗавод» (ИНН 7701234567)`,
+        sumLine: `854 000,00 ₽ (в т.ч. НДС 22% — 154 000,00 ₽)`,
+        fileInfo: `Формат: УПД 5.03 (.xml + .sig CAdES-X Long) • Поставка сверена со складом.`,
+        signedAt: `18 февраля 2027 в 10:15`,
+        signerName: `Орлов Сергей Андреевич`,
+        signerInn: `771099887766`,
+        certSerial: `76964F54678729A54A135BE401...`,
+        certFrom: `10 января 2027`,
+        certTo: `10 января 2028`,
+        certExpired: false,
+        guid: `a4f1e2c8-9102-4466-829a-5fc14fd2c001`,
+        mchdToLabel: `31 декабря 2027`,
+        fnsData: {
+          status: `active`,
+          statusText: `Действует`,
+          since: `01.01.2027 00:00:00 (UTC +03:00)`,
+          until: `31.12.2027 23:59:59 (UTC +03:00)`,
+          format: `EMCHD_1`,
+          delegation: `Без права передоверия`,
+          powers: `Подписание УПД, счетов-фактур, актов и накладных от имени ООО «КирпичЗавод» на сумму до 5 000 000 ₽ по одной сделке.`
+        },
+        correctVerdict: `sign`,
+        okFb: `Верно! Все 4 фильтра пройдены: УПД формата 5.03 (НДС 22%), сертификат УКЭП физлица действует до 2028 года, на m4d.nalog.gov.ru МЧД активна и сумма 854 000 ₽ уверенно укладывается в лимит 5 млн ₽!`,
+        errFb: `Не торопитесь отклонять! Проверьте этот GUID на вкладке m4d.nalog.gov.ru, раскройте текст полномочий и сверьте даты сертификата физлица в правой панели — здесь нет ни одного нарушения!`
+      },
+      {
+        id: 2,
+        shortLabel: `Док. 2 (АрматураОпт)`,
+        url: `https://edo.tchk-balansa.ru/inbox/upd-2219`,
+        title: `Входящий УПД 5.03 № 2219 от 19.02.2027`,
+        supplier: `ООО «АрматураОпт» (ИНН 7704556677)`,
+        sumLine: `3 660 000,00 ₽ (в т.ч. НДС 22% — 660 000,00 ₽)`,
+        fileInfo: `Формат: УПД 5.03 (.xml + .sig CAdES-X Long) • Товар принят на склад.`,
+        signedAt: `19 февраля 2027 в 14:22`,
+        signerName: `Крылова Елена Викторовна`,
+        signerInn: `772011223344`,
+        certSerial: `5219AA8801C34490B210FE812...`,
+        certFrom: `15 ноября 2026`,
+        certTo: `15 ноября 2027`,
+        certExpired: false,
+        guid: `b7d3c910-5511-4820-a11b-77e09aa41002`,
+        mchdToLabel: `31 декабря 2027`,
+        fnsData: {
+          status: `active`,
+          statusText: `Действует`,
+          since: `01.01.2027 00:00:00 (UTC +03:00)`,
+          until: `31.12.2027 23:59:59 (UTC +03:00)`,
+          format: `EMCHD_1`,
+          delegation: `Без права передоверия`,
+          powers: `ОГРАНИЧЕНИЕ: Подписание первичных учётных документов и УПД на сумму НЕ БОЛЕЕ 500 000 (пятисот тысяч) рублей по одной сделке!`
+        },
+        correctVerdict: `limit`,
+        okFb: `В яблочко! Хотя ЭДО показало зелёную галочку, на m4d.nalog.gov.ru в тексте полномочий стоит жёсткий лимит 500 000 ₽ — а УПД пришёл на 3 660 000 ₽! Отклоняем и просим переподписать у директора!`,
+        errFb: `Осторожно, ловушка! Скопируйте GUID этой МЧД, перейдите на вкладку m4d.nalog.gov.ru и обязательно нажмите кнопку «Посмотреть текст полномочий» — там спрятан важный лимит!`
+      },
+      {
+        id: 3,
+        shortLabel: `Док. 3 (СтройСнаб)`,
+        url: `https://edo.tchk-balansa.ru/inbox/upd-0094`,
+        title: `Входящий УПД 5.03 № 0094 от 20.02.2027`,
+        supplier: `ООО «СтройСнаб-Про» (ИНН 7708991122)`,
+        sumLine: `1 220 000,00 ₽ (в т.ч. НДС 22% — 220 000,00 ₽)`,
+        fileInfo: `Формат: УПД 5.03 (.xml + .sig) • В кэше ЭДО статус проверялся вчера утром.`,
+        signedAt: `20 февраля 2027 в 09:40`,
+        signerName: `Волков Дмитрий Павлович`,
+        signerInn: `773344556677`,
+        certSerial: `9910BC3210DF7712A00199CC4...`,
+        certFrom: `01 декабря 2026`,
+        certTo: `01 декабря 2027`,
+        certExpired: false,
+        guid: `f910aa34-7732-4199-bc22-0011ff882003`,
+        mchdToLabel: `31 декабря 2027`,
+        fnsData: {
+          status: `revoked`,
+          statusText: `Отозвана 19.02.2027`,
+          since: `10.01.2027 00:00:00 (UTC +03:00)`,
+          until: `Прекращена доверителем 19.02.2027 18:00:00`,
+          format: `EMCHD_1`,
+          delegation: `Без права передоверия`,
+          powers: `Доверенность ОТОЗВАНА организацией-доверителем 19.02.2027 в связи с увольнением сотрудника. Подписание документов с 20.02.2027 недействительно!`
+        },
+        correctVerdict: `revoked`,
+        okFb: `Блестящий перехват! Кэш оператора ещё не успел обновиться, но живой блокчейн-реестр m4d.nalog.gov.ru показал правду: МЧД была отозвана 19 февраля — за день до подписания УПД! Отклоняем!`,
+        errFb: `Не доверяйте слепо старому кэшу! Скопируйте GUID и пробейте его прямо на вкладке m4d.nalog.gov.ru — посмотрите, какой статус покажет блокчейн-реестр ФНС!`
+      },
+      {
+        id: 4,
+        shortLabel: `Док. 4 (БетонСервис)`,
+        url: `https://edo.tchk-balansa.ru/inbox/offer-2693`,
+        title: `Входящий счёт-оферта № 2693 от 21.02.2027`,
+        supplier: `ООО «БетонСервис» (ИНН 6663003199)`,
+        sumLine: `185 000,00 ₽ (в т.ч. НДС 22% — 33 360,66 ₽)`,
+        fileInfo: `Файл: Счёт-оферта_2693.pdf + .sig • Требует проверки даты сертификата!`,
+        signedAt: `21 февраля 2027 в 11:05`,
+        signerName: `Морозова Ирина Евгеньевна`,
+        signerInn: `667409053900`,
+        certSerial: `4481EE0912AB7765C11099AA2...`,
+        certFrom: `4 февраля 2026`,
+        certTo: `4 февраля 2027`,
+        certExpired: true,
+        guid: `c3f2e5a8-b852-4466-829a-5fc14fd2c004`,
+        mchdToLabel: `31 декабря 2027`,
+        fnsData: {
+          status: `active`,
+          statusText: `Действует`,
+          since: `19.08.2024 00:00:00 (UTC +03:00)`,
+          until: `31.12.2027 23:59:59 (UTC +03:00)`,
+          format: `EMCHD_1`,
+          delegation: `Без права передоверия`,
+          powers: `Подписание счетов-оферт, договоров, актов и УПД без ограничения суммы от имени ООО «БетонСервис».`
+        },
+        correctVerdict: `expired`,
+        okFb: `Высший пилотаж!! Самый коварный подвох реального ЭДО: на m4d.nalog.gov.ru МЧД зелёная до 31.12.2027 и без лимита, НО сам сертификат УКЭП физлица истёк 4 февраля 2027 (за 17 дней до даты документа 21.02.2027)! Отклоняем!`,
+        errFb: `Вот он, самый тонкий подвох! На m4d.nalog.gov.ru МЧД действительно живая до конца 2027 года — но посмотрите внимательно в правую панель ЭДО на «Дату окончания» сертификата УКЭП физлица и сравните её с датой документа (21.02.2027)!`
+      }
+    ];
+
+    const VERDICT_OPTIONS = [
+      { key: `sign`, text: `✅ Подписать документ: УКЭП, статус МЧД и полномочия полностью в порядке.` },
+      { key: `limit`, text: `⛔ Отклонить: в тексте МЧД на сайте ФНС превышен лимит суммы сделки.` },
+      { key: `revoked`, text: `⛔ Отклонить: в реестре ФНС эта МЧД была отозвана до даты подписания.` },
+      { key: `expired`, text: `⛔ Отклонить: МЧД жива, но сертификат УКЭП физлица уже истёк до даты документа.` }
+    ];
+
+    let activeTab = `edo`;
+    let activeDocIdx = 0;
+    let clipboardGuid = ``;
+    let fnsInputVal = ``;
+    let fnsResultDoc = null;
+    let fnsNotFound = false;
+    let fnsShowPowers = false;
+
+    let docState = DOCS.map(() => ({
+      solved: false,
+      picked: null,
+      err: false
+    }));
+
+    function switchTab(tab) {
+      activeTab = tab;
+      render();
+    }
+
+    function selectDoc(idx) {
+      activeDocIdx = idx;
+      render();
+    }
+
+    function copyGuid(guid) {
+      clipboardGuid = guid;
+      document.getElementById(`clipPill`).textContent = `📋 В буфере: ` + guid.slice(0, 14) + `...`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(guid).catch(() => {});
+      }
+      render();
+    }
+
+    function goToFnsWithGuid(guid) {
+      clipboardGuid = guid;
+      fnsInputVal = guid;
+      fnsResultDoc = null;
+      fnsNotFound = false;
+      fnsShowPowers = false;
+      activeTab = `fns`;
+      render();
+    }
+
+    function pasteIntoFns() {
+      if (clipboardGuid) {
+        fnsInputVal = clipboardGuid;
+        const inp = document.getElementById(`fnsGuidInput`);
+        if (inp) inp.value = clipboardGuid;
+      }
+    }
+
+    function checkInFns() {
+      const inp = document.getElementById(`fnsGuidInput`);
+      const val = (inp ? inp.value : fnsInputVal).trim().toLowerCase();
+      fnsInputVal = val;
+      const found = DOCS.find(d => d.guid.toLowerCase() === val);
+      if (found) {
+        fnsResultDoc = found;
+        fnsNotFound = false;
+        fnsShowPowers = false;
+      } else {
+        fnsResultDoc = null;
+        fnsNotFound = true;
+      }
+      render();
+    }
+
+    function togglePowers() {
+      fnsShowPowers = !fnsShowPowers;
+      render();
+    }
+
+    function pickVerdict(key) {
+      const d = DOCS[activeDocIdx];
+      const st = docState[activeDocIdx];
+      if (st.solved) return;
+      st.picked = key;
+      if (key === d.correctVerdict) {
+        st.solved = true;
+        st.err = false;
+      } else {
+        st.err = true;
+      }
+      render();
+    }
+
+    function nextUnsolvedDoc() {
+      const after = docState.findIndex((s, i) => !s.solved && i > activeDocIdx);
+      if (after !== -1) activeDocIdx = after;
+      else {
+        const first = docState.findIndex(s => !s.solved);
+        if (first !== -1) activeDocIdx = first;
+      }
+      render();
+    }
+
+    function updateChrome() {
+      document.getElementById(`tabEdo`).className = `br-tab` + (activeTab === `edo` ? ` active` : ``);
+      document.getElementById(`tabFns`).className = `br-tab` + (activeTab === `fns` ? ` active` : ``);
+
+      const d = DOCS[activeDocIdx];
+      document.getElementById(`urlBox`).textContent = activeTab === `edo`
+        ? d.url
+        : `https://m4d.nalog.gov.ru/emchd/check-status`;
+
+      document.getElementById(`clipPill`).textContent = clipboardGuid
+        ? `📋 Буфер GUID: ` + clipboardGuid.slice(0, 14) + `...`
+        : `📋 Буфер: скопируйте GUID в ЭДО`;
+
+      const solvedCount = docState.filter(s => s.solved).length;
+      document.getElementById(`progPill`).textContent = solvedCount + ` / ` + DOCS.length;
+
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (solvedCount === DOCS.length) vBanner.classList.add(`show`);
+      else vBanner.classList.remove(`show`);
+    }
+
+    function renderEdo() {
+      const d = DOCS[activeDocIdx];
+      const st = docState[activeDocIdx];
+
+      let pills = ``;
+      DOCS.forEach((doc, i) => {
+        const cls = `doc-pill` + (i === activeDocIdx ? ` active` : ``) + (docState[i].solved ? ` done` : ``);
+        pills += `<button class="${cls}" onclick="selectDoc(${i})">${docState[i].solved ? `✅ ` : ``}${doc.shortLabel}</button>`;
+      });
+
+      let vBtns = ``;
+      VERDICT_OPTIONS.forEach(opt => {
+        let cls = `v-btn`;
+        if (st.picked === opt.key) cls += (opt.key === d.correctVerdict ? ` ok` : ` bad`);
+        vBtns += `<button class="${cls}" ${st.solved ? `disabled` : ``} onclick="pickVerdict('${opt.key}')">${opt.text}</button>`;
+      });
+
+      const allDone = docState.every(s => s.solved);
+
+      return `
+        <div class="edo-layout">
+          <div class="edo-left">
+            <div class="doc-switcher">${pills}</div>
+
+            <div class="edo-doc-card">
+              <div class="edo-doc-title">${d.title}</div>
+              <div class="edo-org">🏢 ${d.supplier}</div>
+              <div class="edo-sum">${d.sumLine}</div>
+              <div class="edo-meta">${d.fileInfo}</div>
+              <div class="edo-history">
+                <div><strong>История документооборота:</strong></div>
+                <div style="margin-top:4px;"><strong>${d.signerName}</strong> подписал(а) и отправил(а) документ (${d.signedAt})</div>
+                <div class="check-green" style="margin-top:3px;">✔ Сертификат физлица • ✔ МЧД в кэше ЭДО</div>
+              </div>
+            </div>
+
+            <div class="verdict-box">
+              <div class="verdict-h">Ваш вердикт по документу № ${d.id} (после проверки МЧД и УКЭП):</div>
+              <div class="v-opts">${vBtns}</div>
+              ${st.err ? `<div class="fb err"><strong>⚠️ Перепроверьте детали!</strong> ${d.errFb}</div>` : ``}
+              ${st.solved ? `
+                <div class="fb ok">
+                  <strong>✅ Точно в цель!</strong> ${d.okFb}
+                  ${!allDone ? `<div style="margin-top:8px;"><button class="btn-small-edo" onclick="nextUnsolvedDoc()">К следующему документу →</button></div>` : `<div style="margin-top:8px; font-weight:800;">🎉 Все 4 документа проверены — забирайте кодовое слово наверху!</div>`}
+                </div>
+              ` : ``}
+            </div>
+          </div>
+
+          <div class="edo-right">
+            <div class="panel-top-h">Электронная подпись и доверенность</div>
+
+            <div class="sig-card">
+              <h4>Электронная подпись</h4>
+              <div><strong>${d.signerName}</strong></div>
+              <div style="color:#64748b; font-size:12px;">Сертификат физлица</div>
+              <div style="color:#059669; font-weight:700; font-size:12.5px; margin-top:4px;">✔ Подпись приложена ${d.signedAt}</div>
+              <table class="sig-table">
+                <tr><td>Серийный номер</td><td><code>${d.certSerial}</code></td></tr>
+                <tr><td>Начало действия</td><td>${d.certFrom}</td></tr>
+                <tr><td>Дата окончания</td><td><strong>${d.certTo}</strong></td></tr>
+              </table>
+            </div>
+
+            <div class="sig-card">
+              <h4>Доверенность (МЧД)</h4>
+              <div><strong>${d.supplier}</strong></div>
+              <div style="color:#475569; font-size:12.3px;">Выдана для ${d.signerName}</div>
+              <div style="color:#475569; font-size:12.3px;">Заявлена до ${d.mchdToLabel}</div>
+              <table class="sig-table">
+                <tr>
+                  <td>Номер доверенности</td>
+                  <td>
+                    <div class="guid-row">
+                      <span class="guid-code">${d.guid}</span>
+                      <button class="btn-small-edo" onclick="copyGuid('${d.guid}')" style="padding:3px 7px; font-size:11px;">📋 Копировать</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr><td>ИНН доверенного лица</td><td>${d.signerInn}</td></tr>
+              </table>
+              <button class="btn-link-fns" onclick="goToFnsWithGuid('${d.guid}')">↗ Проверить эту МЧД на m4d.nalog.gov.ru</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFns() {
+      let resHtml = ``;
+      if (fnsNotFound) {
+        resHtml = `<div class="fb err">Доверенность с таким номером не найдена в Едином реестре. Скопируйте точный номер GUID во вкладке «Входящий ЭДО» и нажмите «Вставить из буфера»!</div>`;
+      } else if (fnsResultDoc) {
+        const f = fnsResultDoc.fnsData;
+        const isRev = f.status === `revoked`;
+        resHtml = `
+          <div class="mchd-result-card ${isRev ? `revoked-card` : `active-card`}">
+            <div class="mchd-res-top">
+              <div>
+                <div style="font-size:12px; opacity:0.85; font-weight:700;">Номер доверенности</div>
+                <div class="mchd-guid-big">${fnsResultDoc.guid}</div>
+                <div style="font-size:12.5px; margin-top:4px; font-weight:700;">Версия формата: ${f.format} • Для взаимодействия с контрагентами</div>
+              </div>
+              <div class="status-pill-fns ${isRev ? `st-bad` : `st-ok`}">
+                ${isRev ? `⛔ ` : `✔ `}${f.statusText}
+              </div>
+            </div>
+
+            <div class="mchd-dates">
+              <div class="date-chip">📅 Совершение: ${f.since}</div>
+              <div class="date-chip">⏳ Окончание: ${f.until}</div>
+            </div>
+
+            <ul class="mchd-bullets">
+              <li>• Текстовые полномочия • Индивидуальные полномочия</li>
+              <li>• ${f.delegation} • Допускается право отзыва доверенности</li>
+            </ul>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <button class="btn-fns-blue" onclick="togglePowers()">
+                ${fnsShowPowers ? `▲ Скрыть текст полномочий` : `🔍 Посмотреть текст полномочий`}
+              </button>
+              <button class="btn-fns-paste" onclick="switchTab('edo')">← Вернуться в ЭДО и вынести вердикт</button>
+            </div>
+
+            ${fnsShowPowers ? `
+              <div class="mchd-powers-box">
+                <strong>📄 Сведения о полномочиях в МЧД (${fnsResultDoc.supplier}):</strong><br>
+                ${f.powers}
+              </div>
+            ` : ``}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="fns-layout">
+          <div class="fns-side">
+            <div class="fns-emblem">ФНС</div>
+            <div class="fns-nav-item active">📄 МЧД</div>
+            <div class="fns-nav-item">✒️ Подписание</div>
+            <div class="fns-nav-item">🔑 Проверка ЭП</div>
+          </div>
+
+          <div class="fns-main">
+            <div class="fns-top-title">Единое блокчейн хранилище машиночитаемых доверенностей (МЧД) — распределённый реестр ФНС России</div>
+
+            <div class="fns-search-card">
+              <div style="font-size:14px; font-weight:700; color:#0f172a; margin-bottom:4px;">🔍 Проверить статус доверенности (Шаг 1 → Шаг 2)</div>
+              <div style="font-size:12.5px; color:#64748b;">Введите уникальный номер доверенности (GUID) из правой панели ЭДО и нажмите «Просмотр результата».</div>
+              <div class="fns-input-row">
+                <input class="fns-input" id="fnsGuidInput" type="text" value="${fnsInputVal}" placeholder="Например: a4f1e2c8-9102-4466-829a-5fc14fd2c001">
+                <button class="btn-fns-paste" onclick="pasteIntoFns()">📋 Вставить из буфера</button>
+                <button class="btn-fns-blue" onclick="checkInFns()">2 Просмотр результата</button>
+              </div>
+            </div>
+
+            ${resHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyCodeBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Копировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      activeTab = `edo`;
+      activeDocIdx = 0;
+      clipboardGuid = ``;
+      fnsInputVal = ``;
+      fnsResultDoc = null;
+      fnsNotFound = false;
+      fnsShowPowers = false;
+      docState = DOCS.map(() => ({ solved: false, picked: null, err: false }));
+      render();
+    }
+
+    function render() {
+      updateChrome();
+      const root = document.getElementById(`viewRoot`);
+      root.innerHTML = activeTab === `edo` ? renderEdo() : renderFns();
+    }
+
+    render();
+  </script>
+</body>
+</html>
