@@ -44,7 +44,6 @@
       margin: 0 auto;
     }
 
-    /* Шапка Пульта */
     .header {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
       color: #ffffff;
@@ -103,7 +102,6 @@
       margin-bottom: 14px;
     }
 
-    /* Индикаторы 4 контуров */
     .consoles-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -156,7 +154,6 @@
     .c-tab.done .c-tab-status { color: #34d399; }
     .c-tab.done.active .c-tab-status { color: #047857; }
 
-    /* Победный баннер */
     .victory {
       display: none;
       background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
@@ -209,7 +206,6 @@
       color: #34d399;
     }
 
-    /* Рабочая панель */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -232,7 +228,6 @@
       margin-bottom: 16px;
     }
 
-    /* Консоль 1: 1С vs Файл + Телефон СМС */
     .split-2 {
       display: grid;
       grid-template-columns: 1.08fr 0.92fr;
@@ -298,7 +293,6 @@
       color: #064e3b;
     }
 
-    /* Вопросы и опции */
     .q-card {
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -351,7 +345,6 @@
       color: #7f1d1d;
     }
 
-    /* Консоль 2: таблица ЛК ФНС */
     .tbl-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -383,7 +376,6 @@
     table.fns-tbl tr.found td { background: #dcfce7; color: #064e3b; font-weight: 700; }
     table.fns-tbl tr.wrong td { background: #fee2e2; color: #7f1d1d; }
 
-    /* Консоль 3 и 4: карточки МЧД и ЭДО */
     .audit-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -472,7 +464,6 @@
     .mini-fb.ok { background: #dcfce7; color: #064e3b; }
     .mini-fb.err { background: #fee2e2; color: #7f1d1d; }
 
-    /* Сообщения и кнопки */
     .fb {
       margin-top: 10px;
       padding: 11px 14px;
@@ -535,7 +526,7 @@
       <div class="victory-row">
         <div>
           <h2>🏆 Все 4 цифровых контура ООО «тчк баланса» под защитой!</h2>
-          <p>Деньги на счёте 51 спасены от трояна, «зеркальный» НДС 22% на 30 млн ₽ перехвачен, лишние МЧД отозваны, а 5-летний архив ЭДО собран по ФСБУ 27/2021!</p>
+          <p>Деньги на счёте 51 спасены от трояна, зеркальный НДС 22% на 30 млн ₽ перехвачен, лишние МЧД отозваны, а 5-летний архив ЭДО собран по ФСБУ 27/2021!</p>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
           <div class="code-box">
@@ -690,7 +681,6 @@
     let activeConsole = 0;
     let done = [false, false, false, false];
 
-    // Состояния 4 консолей
     let s1 = C1_QS.map(() => ({ ok: false, pick: null, err: false }));
     let s2 = { rowFound: false, wrongRow: null, actOk: false, actPick: null, actErr: false };
     let s3 = MCHD_CARDS.map(() => ({ ok: false, pick: null, err: false }));
@@ -727,7 +717,6 @@
       }
     }
 
-    // Консоль 1
     function pickC1(qi, oi) {
       if (s1[qi].ok) return;
       s1[qi].pick = oi;
@@ -765,7 +754,7 @@
 
         <div class="split-2">
           <div class="code-term">
-            <div class="term-title">📄 Перехваченный файл C:\Temp\1c_to_kl.txt</div>
+            <div class="term-title">📄 Перехваченный файл C:\\Temp\\1c_to_kl.txt</div>
             СекцияДокумент=Платежное поручение<br>
             Сумма=610000.00<br>
             Назначение=Оплата кирпича (в т.ч. НДС 22%)<br>
@@ -794,7 +783,6 @@
       `;
     }
 
-    // Консоль 2
     function clickFnsRow(id) {
       const row = FNS_ROWS.find(r => r.id === id);
       if (!row) return;
@@ -883,7 +871,6 @@
       `;
     }
 
-    // Консоль 3 (МЧД)
     function pickMchd(ci, actionRevoke) {
       if (s3[ci].ok) return;
       s3[ci].pick = actionRevoke;
@@ -930,7 +917,6 @@
       `;
     }
 
-    // Консоль 4 (ЭДО + Архив)
     function pickEdo(ci, actionReject) {
       if (s4Cards[ci].ok) return;
       s4Cards[ci].pick = actionReject;
