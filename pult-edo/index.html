@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пульт контроля Банка, ТКС, МЧД и ЭДО — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    /* Шапка Пульта */
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      border-bottom: 4px solid var(--blue);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .badge {
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .header-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    /* Индикаторы 4 контуров */
+    .consoles-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    @media (max-width: 720px) {
+      .consoles-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .c-tab {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #e2e8f0;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .c-tab:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .c-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      border-color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .c-tab-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .c-tab-status {
+      font-size: 11.2px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .c-tab.active .c-tab-status { color: #b45309; }
+    .c-tab.done .c-tab-status { color: #34d399; }
+    .c-tab.done.active .c-tab-status { color: #047857; }
+
+    /* Победный баннер */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.28);
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 {
+      font-size: 20px;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+
+    .victory p {
+      font-size: 13.8px;
+      color: #d1fae5;
+      max-width: 540px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 8px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #34d399;
+    }
+
+    /* Рабочая панель */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .panel-h {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .panel-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Консоль 1: 1С vs Файл + Телефон СМС */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 740px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .code-term {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.6px;
+      line-height: 1.55;
+      border: 1px solid #334155;
+    }
+
+    .term-title {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    .hl-ok { color: #34d399; font-weight: 700; }
+    .hl-bad { color: #f87171; font-weight: 700; background: rgba(239, 68, 68, 0.2); padding: 0 4px; border-radius: 3px; }
+
+    .phone-box {
+      background: #f8fafc;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sms-bubble {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #7f1d1d;
+    }
+
+    .reg-mini {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #064e3b;
+    }
+
+    /* Вопросы и опции */
+    .q-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    .q-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 9px;
+    }
+
+    .opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px 13px;
+      text-align: left;
+      font-size: 13.8px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .opt-btn.ok {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .opt-btn.bad {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #7f1d1d;
+    }
+
+    /* Консоль 2: таблица ЛК ФНС */
+    .tbl-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    table.fns-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.fns-tbl th {
+      background: #f1f5f9;
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--navy);
+    }
+
+    table.fns-tbl td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+
+    table.fns-tbl tr:hover td { background: #fef9c3; }
+    table.fns-tbl tr.found td { background: #dcfce7; color: #064e3b; font-weight: 700; }
+    table.fns-tbl tr.wrong td { background: #fee2e2; color: #7f1d1d; }
+
+    /* Консоль 3 и 4: карточки МЧД и ЭДО */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .audit-grid { grid-template-columns: 1fr; }
+    }
+
+    .audit-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .audit-card.card-done {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
+
+    .audit-card.card-err {
+      border-color: var(--red);
+      background: #fef2f2;
+    }
+
+    .audit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .audit-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+
+    .audit-body {
+      font-size: 13.2px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .audit-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 7px;
+      padding: 8px 9px;
+      font-size: 12.6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .btn-mini:hover:not(:disabled) { border-color: var(--navy); }
+    .btn-mini.pick-ok { background: var(--green); color: #052e16; border-color: var(--green); }
+    .btn-mini.pick-bad { background: var(--red); color: #ffffff; border-color: var(--red); }
+
+    .mini-fb {
+      font-size: 12.6px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+
+    .mini-fb.ok { background: #dcfce7; color: #064e3b; }
+    .mini-fb.err { background: #fee2e2; color: #7f1d1d; }
+
+    /* Сообщения и кнопки */
+    .fb {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.6px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+
+    .btn-main {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-main:hover { background: #334155; }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="header-top">
+        <div class="brand"><span class="brand-dot"></span> тчк баланса</div>
+        <div class="badge">Том 10 • Урок 4.6 • Контроль каналов 2027</div>
+      </div>
+      <h1>🎛️ Пульт контроля Клиент-Банка, ТКС, МЧД и ЭДО</h1>
+      <div class="header-sub">
+        Защитите все 4 внешних контура ООО «тчк баланса»: перехватите подмену в <code>1c_to_kl.txt</code>, остановите «зеркальную» уточнёнку по НДС 22%, очистите реестр МЧД и отсейте опасный входящий ЭДО!
+      </div>
+      <div class="consoles-bar" id="consolesBar"></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 Все 4 цифровых контура ООО «тчк баланса» под защитой!</h2>
+          <p>Деньги на счёте 51 спасены от трояна, «зеркальный» НДС 22% на 30 млн ₽ перехвачен, лишние МЧД отозваны, а 5-летний архив ЭДО собран по ФСБУ 27/2021!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">ПУЛЬТ-ЭДО-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-main" onclick="resetAll()" style="margin-top:0; background:rgba(255,255,255,0.14); font-size:12px; padding:6px 12px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="mainPanel"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const CONSOLES = [
+      { id: 0, title: `1. Клиент-Банк и 1С`, short: `1c_to_kl.txt + СМС` },
+      { id: 1, title: `2. ЛК ФНС и ТКС`, short: `Угон НДС 22%` },
+      { id: 2, title: `3. Реестр МЧД`, short: `ФНС 5.03 + СФР` },
+      { id: 3, title: `4. Входящий ЭДО`, short: `УПД 5.03 + Архив` }
+    ];
+
+    const C1_QS = [
+      {
+        title: `1. Директор видит расхождение в СМС (15 док. на 3 400 000 ₽ вместо 14 на 1 900 000 ₽), а в файле 1c_to_kl.txt сменились счёт и ИНН поставщика. Ваши действия?`,
+        opts: [
+          { text: `Подписать пакет по СМС, а лишнюю 15-ю платёжку потом просто сторнировать в 1С бухгалтерской справкой.`, ok: false },
+          { text: `Отменить подпись, НЕ вводить СМС-код, проверить ПК на троян и перейти на прямой обмен 1С:ДиректБанк.`, ok: true },
+          { text: `Повторно выгрузить тот же файл 1c_to_kl.txt на том же компьютере и попросить директора ввести код ещё раз.`, ok: false }
+        ],
+        errFb: `Никогда не вводите СМС-код при расхождении количества или суммы пакета! На ПК сидит банковский троян — отменяем подпись, лечим ПК и уходим от открытого файла 1c_to_kl.txt на защищённый 1С:ДиректБанк!`
+      },
+      {
+        title: `2. При каком условии по Закону № 161-ФЗ и Приказу ЦБ № ОД-2506 у компании есть реальные шансы взыскать украденный платёж именно с банка?`,
+        opts: [
+          { text: `В любом случае — банк автоматически возмещает юрлицу любые кражи вирусами, даже если платёжка подписана УКЭП.`, ok: false },
+          { text: `Только если компания заранее застраховала расчётный счёт 51 от компьютерных вирусов в системе АСВ.`, ok: false },
+          { text: `Если банк пропустил платёж на счёт, уже включённый в базу данных ФинЦЕРТ ЦБ РФ о мошеннических счетах.`, ok: true }
+        ],
+        errFb: `Помните реальность судов (ст. 854 ГК РФ и 161-ФЗ): при подписи живой УКЭП клиента банк отвечает, если нарушил антифрод-правила (например, пропустил перевод на реквизиты из базы ФинЦЕРТ ЦБ РФ!). АСВ от вирусов не страхует!`
+      }
+    ];
+
+    const FNS_ROWS = [
+      { id: 1, decl: `НДС 22% (4 кв. 2026)`, corr: `0 (первичная)`, op: `Наш оператор ТКС`, turn: `Прод: 24,4 млн / Пок: 20,0 млн`, pay: `4 400 000 ₽`, sign: `Ivanova_AP (МЧД № 102)`, bad: false },
+      { id: 2, decl: `Налог на прибыль (2026)`, corr: `0 (первичная)`, op: `Наш оператор ТКС`, turn: `Прибыль 25%`, pay: `875 000 ₽`, sign: `Ivanova_AP (МЧД № 102)`, bad: false },
+      { id: 3, decl: `НДС 22% (4 кв. 2026)`, corr: `1 (уточнённая!)`, op: `СТОРОННИЙ ОПЕРАТОР`, turn: `Прод: +30 млн / Пок: +30 млн`, pay: `4 400 000 ₽`, sign: `Бывший аутсорсер (МЧД № 044, код 01)`, bad: true },
+      { id: 4, decl: `6-НДФЛ (2026)`, corr: `0 (первичная)`, op: `Наш оператор ТКС`, turn: `Штат 32 чел.`, pay: `1 120 000 ₽`, sign: `Ivanova_AP (МЧД № 102)`, bad: false }
+    ];
+
+    const C2_ACTION = {
+      title: `Вы нашли «зеркальную» чужую уточнёнку № 1 (+30 млн / +30 млн — налог на ЕНС не изменился, но от нашего имени продали бумажный НДС!). Ваш 60-минутный план спасения?`,
+      opts: [
+        { text: `Ничего не делать — раз налог к уплате остался 4 400 000 ₽, претензий к ООО «тчк баланса» не возникнет.`, ok: false },
+        { text: `Сдать свою достоверную Корр. № 2 (п. 9.1 ст. 88 НК), отозвать МЧД № 044, подать в ИФНС непричастность и КУСП в полицию.`, ok: true },
+        { text: `Подождать 3 месяца конца камералки и потребовать от ИФНС сразу выдать IP-адрес злоумышленника без полиции.`, ok: false }
+      ],
+      errFb: `Бездействие при «зеркальной» подсадке на 30 млн ₽ приведёт к выездной проверке, а ИФНС по позиции ВС РФ (№ 303-ЭС22-20118) не обязана раскрывать IP-адрес самой компании без запроса полиции (КУСП)! Немедленно подаём Корр. № 2 + отзыв МЧД + ИФНС + КУСП!`
+    };
+
+    const MCHD_CARDS = [
+      {
+        id: 1,
+        badge: `ФНС • Формат 5.03`,
+        title: `МЧД № 118 — Помощник Смирнова Е.В. (первичка)`,
+        desc: `Коды полномочий: <strong>01 (Полные полномочия)</strong> • Галочка «С правом передоверия»: <strong>ВКЛ</strong> • Срок действия: <strong>5 лет</strong>.`,
+        shouldRevoke: true,
+        okFb: `Точно! Помощнику по первичке категорически нельзя выдавать всемогущий код 01 на 5 лет с передоверием — отзываем и меняем на узкие коды 03 + 04 без передоверия на 1 год!`,
+        errFb: `Опасно оставлять! С кодом 01 и передоверием помощник может распоряжаться деньгами на ЕНС, сдавать любые уточнёнки и выпускать дочерние МЧД!`
+      },
+      {
+        id: 2,
+        badge: `СФР • Формат v2.0`,
+        title: `МЧД № 205 — Кадровик Орлова Т.Н.`,
+        desc: `Коды полномочий: <strong>ЕФС-1 (кадры/стаж) и СЭДО (больничные)</strong> • Без передоверия • Срок: <strong>1 год</strong>.`,
+        shouldRevoke: false,
+        okFb: `Браво, вы не попались на подвох 2027 года! Травматизм ушёл в ФНС, но кадровый ЕФС-1 и проактивные больничные СЭДО остались в СФР — эта узкая МЧД настроена идеально!`,
+        errFb: `Стоп, это подвох! Отзывать её нельзя: в 2027 году ЕФС-1 (приёмы/увольнения за 1 день!) и больничные СЭДО по-прежнему сдаются именно в СФР по отдельной узкой МЧД!`
+      },
+      {
+        id: 3,
+        badge: `ФНС • Формат 5.03`,
+        title: `МЧД № 044 — Бывший аутсорсер (ушли 4 мес. назад)`,
+        desc: `Коды полномочий: <strong>02 (Отчётность) + 21 (Распоряжение сальдо ЕНС!)</strong> • Статус в реестре: <strong>Действует</strong>.`,
+        shouldRevoke: true,
+        okFb: `Мгновенно отзываем на m4d.nalog.gov.ru! Неотозванная МЧД бывшего аутсорсера (да ещё и с денежным кодом 21 по ЕНС!) — готовая дверь для угона отчётности и денег!`,
+        errFb: `Критическая дыра! Договор расторгнут 4 месяца назад, а у чужой фирмы всё ещё активен доступ к отчётности и деньгам на ЕНС (код 21) — срочно отзывать!`
+      },
+      {
+        id: 4,
+        badge: `ФНС • Формат 5.03`,
+        title: `МЧД № 102 — Штатный главбух Иванова А.П.`,
+        desc: `Работает своей <strong>личной УКЭП физлица</strong> (без токена директора!) • Коды: <strong>02, 03, 04, 07</strong> (без 01, без 21 и без передоверия) • Срок: <strong>1 год</strong>.`,
+        shouldRevoke: false,
+        okFb: `Второй подвох пройден! Это эталонная настройка по 63-ФЗ: личная УКЭП физлица + узкая МЧД без денежного кода 21, без передоверия и на 1 год. Оставляем!`,
+        errFb: `Не спешите отзывать — это образцовая безопасная МЧД! Главбух не держит флешку директора, а работает своей УКЭП физлица с точными кодами без кода 21 и без передоверия.`
+      }
+    ];
+
+    const EDO_CARDS = [
+      {
+        id: 1,
+        badge: `УПД формат 5.03 • НДС 22%`,
+        title: `Поставка кирпича — 610 000 ₽`,
+        desc: `Подписант: <strong>Гендиректор поставщика (совпадает с ЕГРЮЛ)</strong> • Метка времени: <strong>CAdES-X Long</strong> • Сумма и объём сверены со складом.`,
+        shouldReject: false,
+        okFb: `Чистый документ! Действующий формат УПД 5.03 (НДС 22%), подпись директора, усовершенствованная метка времени на 5+ лет — подписываем!`,
+        errFb: `Здесь подвоха нет: документ оформлен безупречно по стандартам 2027 года (УПД 5.03, НДС 22%, метка CAdES-X Long, директор из ЕГРЮЛ) — его нужно принять!`
+      },
+      {
+        id: 2,
+        badge: `УПД формат 5.03 • НДС 22%`,
+        title: `Партия арматуры — 3 660 000 ₽`,
+        desc: `Статус ЭДО: <strong>🟢 «УКЭП и МЧД действительны»</strong> • Но в тексте МЧД менеджера стоит лимит: <strong>«подписание сделок не более 500 000 ₽»</strong>!`,
+        shouldReject: true,
+        okFb: `Орлиный глаз! Зелёная галочка ЭДО не проверяет текстовые лимиты суммы внутри МЧД — менеджер превысил полномочия в 7 раз! Отклоняем и просим подпись директора!`,
+        errFb: `Ловушка! Несмотря на зелёную отметку ЭДО, менеджер вышел за лимит своей МЧД (500 тыс. ₽ при сумме УПД 3,66 млн ₽) — риск оспаривания сделки и вычета НДС 660 тыс. ₽!`
+      },
+      {
+        id: 3,
+        badge: `Старый XML ТОРГ-12 • Январь 2027`,
+        title: `Сухие смеси — 420 000 ₽`,
+        desc: `Поставщик прислал формализованный документ в <strong>старом формате электронной ТОРГ-12</strong> (без УПД 5.03).`,
+        shouldReject: true,
+        okFb: `Точно! Старые формализованные форматы ТОРГ-12 и актов в ЭДО отменены Приказом ФНС № ЕД-7-26/28@ с 1 января 2026 года — просим перевыставить УПД 5.03!`,
+        errFb: `Нельзя принимать! Формализованный формат ТОРГ-12 в ЭДО отменён ФНС с 2026 года — в 2027 году просим поставщика перевыставить УПД формата 5.03!`
+      },
+      {
+        id: 4,
+        badge: `Неформализованный PDF`,
+        title: `Файл «Сверка_итоги.pdf»`,
+        desc: `Пришёл в пачке с УПД. При открытии внизу мелким шрифтом: <strong>«Стороны признают долг 1 400 000 ₽ и неустойку 5% в день»</strong>!`,
+        shouldReject: true,
+        okFb: `Спасли 1,4 млн ₽! Вот почему нельзя жать «Подписать всё» не глядя на неформализованные PDF — подписанный УКЭП PDF имеет силу полноценного договора!`,
+        errFb: `Ни в коем случае не подписывать! Неформализованный PDF с вашей УКЭП в суде равен договору с синей печатью — вы бы признали фиктивный долг 1,4 млн ₽!`
+      }
+    ];
+
+    const ARCHIVE_Q = {
+      title: `Финальный вопрос по Консоли 4: что именно нужно сохранить на российский сервер в 5-летний архив по ФСБУ 27/2021?`,
+      opts: [
+        { text: `Только печатные формы PDF с красивыми синими штампиками подписи либо бумажные распечатки в папках.`, ok: false },
+        { text: `Полный контейнер: исходные файлы .xml (УПД 5.03), откреплённые подписи .sig с меткой времени, МЧД и УУД.`, ok: true },
+        { text: `Ничего сохранять не нужно — операторы ЭДО обязаны бесплатно хранить архив вечно даже после ухода клиента.`, ok: false }
+      ],
+      errFb: `Синий штамп в PDF и бумажная распечатка — не оригиналы! По ФСБУ 27/2021 электронный оригинал (.xml + .sig с меткой времени + МЧД + УУД) обязан храниться в электронном виде в РФ минимум 5 лет!`
+    };
+
+    let activeConsole = 0;
+    let done = [false, false, false, false];
+
+    // Состояния 4 консолей
+    let s1 = C1_QS.map(() => ({ ok: false, pick: null, err: false }));
+    let s2 = { rowFound: false, wrongRow: null, actOk: false, actPick: null, actErr: false };
+    let s3 = MCHD_CARDS.map(() => ({ ok: false, pick: null, err: false }));
+    let s4Cards = EDO_CARDS.map(() => ({ ok: false, pick: null, err: false }));
+    let s4Arch = { ok: false, pick: null, err: false };
+
+    function updateStatus() {
+      done[0] = s1.every(x => x.ok);
+      done[1] = s2.rowFound && s2.actOk;
+      done[2] = s3.every(x => x.ok);
+      done[3] = s4Cards.every(x => x.ok) && s4Arch.ok;
+
+      const bar = document.getElementById(`consolesBar`);
+      bar.innerHTML = ``;
+      CONSOLES.forEach(c => {
+        const btn = document.createElement(`button`);
+        btn.className = `c-tab` + (activeConsole === c.id ? ` active` : ``) + (done[c.id] ? ` done` : ``);
+        btn.innerHTML = `
+          <span class="c-tab-title">${c.title}</span>
+          <span class="c-tab-status">${done[c.id] ? `✅ Контур защищён` : `⚠️ ` + c.short}</span>
+        `;
+        btn.onclick = () => {
+          activeConsole = c.id;
+          render();
+        };
+        bar.appendChild(btn);
+      });
+
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (done.every(Boolean)) {
+        vBanner.classList.add(`show`);
+      } else {
+        vBanner.classList.remove(`show`);
+      }
+    }
+
+    // Консоль 1
+    function pickC1(qi, oi) {
+      if (s1[qi].ok) return;
+      s1[qi].pick = oi;
+      if (C1_QS[qi].opts[oi].ok) {
+        s1[qi].ok = true;
+        s1[qi].err = false;
+      } else {
+        s1[qi].err = true;
+      }
+      render();
+    }
+
+    function renderC1() {
+      let qHtml = ``;
+      C1_QS.forEach((q, qi) => {
+        const st = s1[qi];
+        let oHtml = ``;
+        q.opts.forEach((o, oi) => {
+          let cls = `opt-btn`;
+          if (st.pick === oi) cls += o.ok ? ` ok` : ` bad`;
+          oHtml += `<button class="${cls}" ${st.ok ? `disabled` : ``} onclick="pickC1(${qi}, ${oi})">${o.text}</button>`;
+        });
+        qHtml += `
+          <div class="q-card">
+            <div class="q-title">${st.ok ? `✅ ` : ``}${q.title}</div>
+            <div class="opts">${oHtml}</div>
+            ${st.err ? `<div class="fb err">${q.errFb}</div>` : ``}
+          </div>
+        `;
+      });
+
+      return `
+        <div class="panel-h">🏦 Консоль 1: Перехват подмены на стыке 1С и Клиент-Банка</div>
+        <div class="panel-sub">Сравните данные выгрузки из 1С с тем, что реально улетело в файл <code>1c_to_kl.txt</code> и пришло директору в СМС!</div>
+
+        <div class="split-2">
+          <div class="code-term">
+            <div class="term-title">📄 Перехваченный файл C:\Temp\1c_to_kl.txt</div>
+            СекцияДокумент=Платежное поручение<br>
+            Сумма=610000.00<br>
+            Назначение=Оплата кирпича (в т.ч. НДС 22%)<br>
+            Получатель=ООО «КирпичЗавод»<br>
+            <span style="color:#94a3b8;">// В 1С было ИНН 7701234567, р/с ...12345</span><br>
+            ПолучательИНН=<span class="hl-bad">7799887766</span><br>
+            ПолучательСчет=<span class="hl-bad">40702810999999988888</span><br>
+            ПолучательБИК=<span class="hl-bad">044525999</span>
+          </div>
+          <div class="phone-box">
+            <div style="font-size:12.5px; font-weight:800; color:#0f172a;">📱 Независимый телефон директора (СМС-контроль)</div>
+            <div class="reg-mini">
+              <strong>Реестр платежей в 1С (план):</strong><br>
+              Количество: <strong>14 платёжек</strong> • Итого: <strong>1 900 000 ₽</strong>
+            </div>
+            <div class="sms-bubble">
+              <strong>СМС от Банка (факт перед подписью!):</strong><br>
+              Код 8492: Подпись пакета <strong>15 док.</strong> на сумму <strong>3 400 000 ₽</strong> (+1 лишняя платёжка на 1,5 млн ₽!)
+            </div>
+          </div>
+        </div>
+
+        ${qHtml}
+
+        ${done[0] ? `<div class="fb ok"><strong>✅ Консоль 1 защищена!</strong> Троян пойман, деньги спасены! <br><button class="btn-main" onclick="activeConsole=1; render();">Перейти к Консоли 2 (ЛК ФНС) →</button></div>` : ``}
+      `;
+    }
+
+    // Консоль 2
+    function clickFnsRow(id) {
+      const row = FNS_ROWS.find(r => r.id === id);
+      if (!row) return;
+      if (row.bad) {
+        s2.rowFound = true;
+        s2.wrongRow = null;
+      } else {
+        s2.wrongRow = id;
+      }
+      render();
+    }
+
+    function pickC2Act(oi) {
+      if (s2.actOk) return;
+      s2.actPick = oi;
+      if (C2_ACTION.opts[oi].ok) {
+        s2.actOk = true;
+        s2.actErr = false;
+      } else {
+        s2.actErr = true;
+      }
+      render();
+    }
+
+    function renderC2() {
+      let rows = ``;
+      FNS_ROWS.forEach(r => {
+        let cls = ``;
+        if (r.bad && s2.rowFound) cls = `found`;
+        else if (s2.wrongRow === r.id) cls = `wrong`;
+        rows += `
+          <tr class="${cls}" onclick="clickFnsRow(${r.id})">
+            <td>${r.decl}</td>
+            <td><strong>${r.corr}</strong></td>
+            <td>${r.op}</td>
+            <td>${r.turn}</td>
+            <td>${r.pay}</td>
+            <td>${r.sign}</td>
+          </tr>
+        `;
+      });
+
+      let actHtml = ``;
+      if (s2.rowFound) {
+        let oHtml = ``;
+        C2_ACTION.opts.forEach((o, oi) => {
+          let cls = `opt-btn`;
+          if (s2.actPick === oi) cls += o.ok ? ` ok` : ` bad`;
+          oHtml += `<button class="${cls}" ${s2.actOk ? `disabled` : ``} onclick="pickC2Act(${oi})">${o.text}</button>`;
+        });
+        actHtml = `
+          <div class="q-card">
+            <div class="q-title">${s2.actOk ? `✅ ` : ``}${C2_ACTION.title}</div>
+            <div class="opts">${oHtml}</div>
+            ${s2.actErr ? `<div class="fb err">${C2_ACTION.errFb}</div>` : ``}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="panel-h">📡 Консоль 2: Личный кабинет ФНС — «Представленная отчётность»</div>
+        <div class="panel-sub">Найдите и кликните в таблице на <strong>чужую фейковую декларацию</strong> (осторожно: сумма к уплате в бюджет не изменилась!).</div>
+
+        <div class="tbl-wrap">
+          <table class="fns-tbl">
+            <thead>
+              <tr>
+                <th>Декларация</th>
+                <th>Корр.</th>
+                <th>Оператор ТКС</th>
+                <th>Показатели</th>
+                <th>К уплате</th>
+                <th>Подписант / МЧД</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+
+        ${s2.wrongRow ? `<div class="fb err">Это штатный первичный отчёт главбуха Ивановой А.П. Ищите уточнёнку от стороннего оператора со «зеркальной» подсадкой!</div>` : ``}
+        ${s2.rowFound && !s2.actOk ? `<div class="fb ok">🎯 Поймали! Фейковая Корр. № 1 с +30 млн продаж и +30 млн покупок отправлена через стороннего оператора по старой МЧД № 044! Выберите план спасения ниже:</div>` : ``}
+
+        ${actHtml}
+
+        ${done[1] ? `<div class="fb ok"><strong>✅ Консоль 2 защищена!</strong> Угон декларации по НДС 22% остановлен! <br><button class="btn-main" onclick="activeConsole=2; render();">Перейти к Консоли 3 (Реестр МЧД) →</button></div>` : ``}
+      `;
+    }
+
+    // Консоль 3 (МЧД)
+    function pickMchd(ci, actionRevoke) {
+      if (s3[ci].ok) return;
+      s3[ci].pick = actionRevoke;
+      if (MCHD_CARDS[ci].shouldRevoke === actionRevoke) {
+        s3[ci].ok = true;
+        s3[ci].err = false;
+      } else {
+        s3[ci].err = true;
+      }
+      render();
+    }
+
+    function renderC3() {
+      let cards = ``;
+      MCHD_CARDS.forEach((c, i) => {
+        const st = s3[i];
+        const cardCls = `audit-card` + (st.ok ? ` card-done` : (st.err ? ` card-err` : ``));
+        const keepCls = `btn-mini` + (st.pick === false ? (st.ok ? ` pick-ok` : ` pick-bad`) : ``);
+        const revCls = `btn-mini` + (st.pick === true ? (st.ok ? ` pick-ok` : ` pick-bad`) : ``);
+        cards += `
+          <div class="${cardCls}">
+            <div>
+              <div class="audit-head"><span>${c.badge}</span><span>${st.ok ? `✅ Проверено` : `На проверке`}</span></div>
+              <div class="audit-title">${c.title}</div>
+              <div class="audit-body" style="margin-top:5px;">${c.desc}</div>
+            </div>
+            <div>
+              <div class="audit-btns">
+                <button class="${keepCls}" ${st.ok ? `disabled` : ``} onclick="pickMchd(${i}, false)">✅ Оставить активной</button>
+                <button class="${revCls}" ${st.ok ? `disabled` : ``} onclick="pickMchd(${i}, true)">⛔ Отозвать / Заменить</button>
+              </div>
+              ${st.ok ? `<div class="mini-fb ok" style="margin-top:8px;">${c.okFb}</div>` : ``}
+              ${st.err ? `<div class="mini-fb err" style="margin-top:8px;">${c.errFb}</div>` : ``}
+            </div>
+          </div>
+        `;
+      });
+
+      return `
+        <div class="panel-h">🔑 Консоль 3: Техосмотр реестра МЧД (m4d.nalog.gov.ru + СФР)</div>
+        <div class="panel-sub">Проверьте 4 активные доверенности ООО «тчк баланса»: <strong>2 опасные нужно отозвать/заменить, а 2 — абсолютно законны и нужны в 2027 году!</strong></div>
+        <div class="audit-grid">${cards}</div>
+        ${done[2] ? `<div class="fb ok"><strong>✅ Консоль 3 защищена!</strong> Реестр МЧД в ФНС и СФР приведён в идеальный порядок! <br><button class="btn-main" onclick="activeConsole=3; render();">Перейти к финальной Консоли 4 (ЭДО и Архив) →</button></div>` : ``}
+      `;
+    }
+
+    // Консоль 4 (ЭДО + Архив)
+    function pickEdo(ci, actionReject) {
+      if (s4Cards[ci].ok) return;
+      s4Cards[ci].pick = actionReject;
+      if (EDO_CARDS[ci].shouldReject === actionReject) {
+        s4Cards[ci].ok = true;
+        s4Cards[ci].err = false;
+      } else {
+        s4Cards[ci].err = true;
+      }
+      render();
+    }
+
+    function pickArchive(oi) {
+      if (s4Arch.ok) return;
+      s4Arch.pick = oi;
+      if (ARCHIVE_Q.opts[oi].ok) {
+        s4Arch.ok = true;
+        s4Arch.err = false;
+      } else {
+        s4Arch.err = true;
+      }
+      render();
+    }
+
+    function renderC4() {
+      let cards = ``;
+      EDO_CARDS.forEach((c, i) => {
+        const st = s4Cards[i];
+        const cardCls = `audit-card` + (st.ok ? ` card-done` : (st.err ? ` card-err` : ``));
+        const signCls = `btn-mini` + (st.pick === false ? (st.ok ? ` pick-ok` : ` pick-bad`) : ``);
+        const rejCls = `btn-mini` + (st.pick === true ? (st.ok ? ` pick-ok` : ` pick-bad`) : ``);
+        cards += `
+          <div class="${cardCls}">
+            <div>
+              <div class="audit-head"><span>${c.badge}</span><span>${st.ok ? `✅ Проверено` : `Входящий`}</span></div>
+              <div class="audit-title">${c.title}</div>
+              <div class="audit-body" style="margin-top:5px;">${c.desc}</div>
+            </div>
+            <div>
+              <div class="audit-btns">
+                <button class="${signCls}" ${st.ok ? `disabled` : ``} onclick="pickEdo(${i}, false)">✅ Подписать УКЭП</button>
+                <button class="${rejCls}" ${st.ok ? `disabled` : ``} onclick="pickEdo(${i}, true)">⛔ Отклонить</button>
+              </div>
+              ${st.ok ? `<div class="mini-fb ok" style="margin-top:8px;">${c.okFb}</div>` : ``}
+              ${st.err ? `<div class="mini-fb err" style="margin-top:8px;">${c.errFb}</div>` : ``}
+            </div>
+          </div>
+        `;
+      });
+
+      let aOpts = ``;
+      ARCHIVE_Q.opts.forEach((o, oi) => {
+        let cls = `opt-btn`;
+        if (s4Arch.pick === oi) cls += o.ok ? ` ok` : ` bad`;
+        aOpts += `<button class="${cls}" ${s4Arch.ok ? `disabled` : ``} onclick="pickArchive(${oi})">${o.text}</button>`;
+      });
+
+      return `
+        <div class="panel-h">📂 Консоль 4: Входящий ЭДО (без кнопки «Подписать всё!») и 5-летний архив</div>
+        <div class="panel-sub">Проверьте глазами каждый из 4 входящих документов перед подписанием и выберите правильный состав локального архива ФСБУ 27/2021.</div>
+        <div class="audit-grid">${cards}</div>
+        <div class="q-card">
+          <div class="q-title">${s4Arch.ok ? `✅ ` : ``}${ARCHIVE_Q.title}</div>
+          <div class="opts">${aOpts}</div>
+          ${s4Arch.err ? `<div class="fb err">${ARCHIVE_Q.errFb}</div>` : ``}
+        </div>
+        ${done[3] ? `<div class="fb ok"><strong>✅ Консоль 4 защищена!</strong> ${done.every(Boolean) ? `Все 4 контура в зелёной зоне — забирайте кодовое слово наверху! 🏆` : `Закройте оставшиеся консоли со значком ⚠️, чтобы открыть кодовое слово!`}</div>` : ``}
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      activeConsole = 0;
+      done = [false, false, false, false];
+      s1 = C1_QS.map(() => ({ ok: false, pick: null, err: false }));
+      s2 = { rowFound: false, wrongRow: null, actOk: false, actPick: null, actErr: false };
+      s3 = MCHD_CARDS.map(() => ({ ok: false, pick: null, err: false }));
+      s4Cards = EDO_CARDS.map(() => ({ ok: false, pick: null, err: false }));
+      s4Arch = { ok: false, pick: null, err: false };
+      render();
+    }
+
+    function render() {
+      updateStatus();
+      const panel = document.getElementById(`mainPanel`);
+      if (activeConsole === 0) panel.innerHTML = renderC1();
+      else if (activeConsole === 1) panel.innerHTML = renderC2();
+      else if (activeConsole === 2) panel.innerHTML = renderC3();
+      else panel.innerHTML = renderC4();
+    }
+
+    render();
+  </script>
+</body>
+</html>
