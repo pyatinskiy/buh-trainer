@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Симулятор формы КНД 1110058 (Налоговая тайна) — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #e2e8f0;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --fns-ink: #1d4ed8;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Шапка симулятора */
+    .top-bar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      border-bottom: 4px solid #3b82f6;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.25);
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      color: #bfdbfe;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .top-bar h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .case-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .case-tabs { grid-template-columns: 1fr; }
+    }
+
+    .case-tab {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 9px;
+      padding: 9px 12px;
+      text-align: left;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .case-tab:hover { background: rgba(255, 255, 255, 0.15); }
+    .case-tab.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .case-tab.done .ct-st { color: #34d399; }
+    .case-tab.done.active .ct-st { color: var(--green-dark); }
+
+    .ct-name { display: block; font-size: 13px; font-weight: 800; }
+    .ct-st { display: block; font-size: 11.2px; color: #fbbf24; font-weight: 700; margin-top: 2px; }
+    .case-tab.active .ct-st { color: #b45309; }
+
+    /* Победный баннер */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      border: 2px solid var(--green);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .victory h2 { font-size: 19px; color: #34d399; margin-bottom: 3px; }
+    .victory p { font-size: 13.5px; color: #d1fae5; max-width: 520px; }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 7px 13px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    /* Задание кейса */
+    .task-card {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 5px solid var(--amber);
+      border-radius: 9px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: #78350f;
+    }
+
+    .task-card strong { color: #451a03; }
+
+    /* Вкладки страниц бланка (Стр. 001 / 002 / 003) */
+    .page-switch {
+      display: flex;
+      gap: 6px;
+      margin-bottom: -1px;
+      position: relative;
+      z-index: 2;
+      flex-wrap: wrap;
+    }
+
+    .pg-tab {
+      background: #cbd5e1;
+      color: #334155;
+      border: 1px solid #94a3b8;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pg-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #64748b;
+    }
+
+    .pg-tab.dimmed {
+      opacity: 0.55;
+    }
+
+    /* Реалистичный бланк ФНС КНД 1110058 */
+    .fns-sheet {
+      background: #ffffff;
+      border: 1.5px solid #64748b;
+      border-radius: 0 10px 10px 10px;
+      padding: 20px 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+      margin-bottom: 14px;
+    }
+
+    .fns-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .barcode-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bars {
+      width: 110px;
+      height: 30px;
+      background: repeating-linear-gradient(90deg, #000 0, #000 3px, #fff 3px, #fff 5px, #000 5px, #000 6px, #fff 6px, #fff 9px);
+      margin-bottom: 2px;
+    }
+
+    .inn-kpp-block {
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cell-strip {
+      display: inline-flex;
+      gap: 2px;
+      vertical-align: middle;
+    }
+
+    .cell {
+      width: 20px;
+      height: 22px;
+      border: 1px dashed #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--fns-ink);
+      background: #f8fafc;
+    }
+
+    .fns-app-note {
+      text-align: right;
+      font-size: 10.5px;
+      color: #475569;
+      line-height: 1.3;
+    }
+
+    .knd-title {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .knd-code {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      text-align: left;
+      margin-bottom: 4px;
+    }
+
+    .knd-title h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    /* Строки полей на бланке */
+    .field-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .f-row {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+    }
+
+    @media (max-width: 680px) {
+      .f-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+
+    .f-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .f-sub {
+      font-size: 11.2px;
+      color: #64748b;
+      font-weight: 400;
+      display: block;
+      margin-top: 2px;
+    }
+
+    select.fns-sel, input.fns-inp {
+      width: 100%;
+      border: 1.5px solid #94a3b8;
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--fns-ink);
+      background: #ffffff;
+      font-family: inherit;
+    }
+
+    select.fns-sel:focus, input.fns-inp:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .static-org {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--fns-ink);
+      background: #eff6ff;
+      border: 1px dashed #60a5fa;
+      padding: 7px 10px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .sheet-actions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-send:hover { filter: brightness(1.07); }
+
+    .btn-nav {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-nav:hover { background: #e2e8f0; }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Протокол АИС Налог-3 */
+    .proto {
+      margin-top: 14px;
+      border-radius: 9px;
+      padding: 13px 16px;
+      font-size: 13.8px;
+    }
+
+    .proto.ok {
+      background: var(--green-soft);
+      border: 1px solid #86efac;
+      border-left: 5px solid var(--green);
+      color: #064e3b;
+    }
+
+    .proto.err {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-left: 5px solid var(--red);
+      color: #7f1d1d;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="top-bar">
+      <div class="top-meta">
+        <div class="brand"><span class="brand-dot"></span> тчк баланса</div>
+        <div class="badge">Форма по КНД 1110058 • Налоговая тайна 2027</div>
+      </div>
+      <h1>📄 Симулятор заполнения КНД 1110058 (ст. 102 НК РФ)</h1>
+      <div class="case-tabs" id="caseTabs"></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 Все 3 формы КНД 1110058 прошли контроль АИС «Налог-3»!</h2>
+          <p>Вы точно раскрыли НДС-разрывы только одному застройщику, спасли госаккредитацию IT-компании кодом 20006 и вовремя отозвали старое согласие бывшего партнёра!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">КНД-1110058-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-nav" onclick="resetAll()" style="font-size:12px; padding:5px 11px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="task-card" id="taskCard"></div>
+
+    <div class="page-switch" id="pageSwitch"></div>
+
+    <div class="fns-sheet" id="fnsSheet"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const CASES = [
+      {
+        id: 0,
+        tabTitle: `Кейс 1: Запрос застройщика`,
+        orgName: `ООО «тчк баланса»`,
+        inn: `7701001001`,
+        kpp: `770101001`,
+        ifns: `7701`,
+        director: `ПЕТРОВ ИВАН ПЕТРОВИЧ`,
+        taskHtml: `<strong>Задача 1 (ООО «тчк баланса»):</strong> крупный покупатель-застройщик <strong>ООО «МегаСтрой» (ИНН 7709112233)</strong> перед контрактом на поставку кирпича просит раскрыть <strong>ТОЛЬКО сведения о наличии несформированного источника вычета по НДС</strong> — строго <strong>одному этому заказчику</strong> (не конкурентам!), за период <strong>2026–2027 гг.</strong> и с ограниченным сроком действия <strong>по 31.12.2027</strong> (не бессрочно!). Заполните все 3 страницы КНД 1110058.`,
+        expected: {
+          docSign: `1`,
+          presSign: `2`,
+          period: `2026-2027`,
+          term: `limited`,
+          code: `20009`,
+          recipInn: `7709112233`
+        },
+        okMsg: `Протокол АИС «Налог-3»: ПРИНЯТО! Вы ювелирно ограничили доступ: только код 20009 (разрывы НДС), только конкретному ИНН 7709112233 (Признак 2 + Стр. 003) и строго до 31.12.2027 — конкуренты ничего не увидят!`
+      },
+      {
+        id: 1,
+        tabTitle: `Кейс 2: IT-аккредитация Минцифры`,
+        orgName: `ООО «тчк-Софт» (IT-компания)`,
+        inn: `7708123450`,
+        kpp: `770801001`,
+        ifns: `7708`,
+        director: `ЛЬВОВ АЛЕКСАНДР ВЛАДИМИРОВИЧ`,
+        taskHtml: `<strong>Задача 2 (Спасаем IT-льготы 2027 года!):</strong> аккредитованная IT-компания <strong>ООО «тчк-Софт»</strong> проходит ежегодную проверку Минцифры, чтобы сохранить ставку налога на прибыль 5% (вместо 25%) и пониженные взносы! Прошлый бухгалтер ошибся в коде и признаке. Заполните КНД 1110058 правильно: <strong>общедоступное согласие</strong> за период <strong>2026–2027</strong>, сроком по <strong>31.12.2027</strong> и со специальным кодом комплекта для IT-аккредитации!`,
+        expected: {
+          docSign: `1`,
+          presSign: `1`,
+          period: `2026-2027`,
+          term: `limited`,
+          code: `20006`,
+          recipInn: ``
+        },
+        okMsg: `Протокол АИС «Налог-3»: ПРИНЯТО! Минцифры успешно получит данные из ФНС по комплекту 20006 (Признак 1 — общедоступные) за 2026–2027 гг. — госаккредитация и IT-льготы компании на 2027 год спасены!`
+      },
+      {
+        id: 2,
+        tabTitle: `Кейс 3: Отзыв старого согласия`,
+        orgName: `ООО «тчк баланса»`,
+        inn: `7701001001`,
+        kpp: `770101001`,
+        ifns: `7701`,
+        director: `ПЕТРОВ ИВАН ПЕТРОВИЧ`,
+        taskHtml: `<strong>Задача 3 (Закрываем доступ бывшему партнёру!):</strong> ООО «тчк баланса» расторгло контракт со старым дилером <strong>ООО «Дилер-Юг» (ИНН 7705554433)</strong>, которому ранее выдавало адресное согласие по разрывам НДС (код <strong>20009</strong>) за период <strong>2026–2027</strong>. Срочно подайте форму КНД 1110058 на <strong>ОТЗЫВ</strong> этого согласия!`,
+        expected: {
+          docSign: `2`,
+          presSign: `2`,
+          period: `2026-2027`,
+          term: `revoke`,
+          code: `20009`,
+          recipInn: `7705554433`
+        },
+        okMsg: `Протокол АИС «Налог-3»: ПРИНЯТО! Старое адресное согласие по коду 20009 для ИНН 7705554433 официально отозвано (Признак документа 2) — бывший дилер больше не видит вашу налоговую тайну!`
+      }
+    ];
+
+    let activeCase = 0;
+    let activePage = 1; // 1 | 2 | 3
+
+    let forms = CASES.map(() => ({
+      docSign: ``,
+      presSign: ``,
+      period: ``,
+      term: ``,
+      code: ``,
+      recipInn: ``,
+      solved: false,
+      protoHtml: ``,
+      protoOk: false
+    }));
+
+    function renderCells(str, len) {
+      let out = `<span class="cell-strip">`;
+      for (let i = 0; i < len; i++) {
+        out += `<span class="cell">${str[i] ? str[i] : ``}</span>`;
+      }
+      out += `</span>`;
+      return out;
+    }
+
+    function updateField(name, val) {
+      forms[activeCase][name] = val;
+      if (name === `presSign` && val === `1`) {
+        forms[activeCase].recipInn = ``;
+      }
+      render();
+    }
+
+    function validateCase() {
+      const c = CASES[activeCase];
+      const f = forms[activeCase];
+      const exp = c.expected;
+      let errs = [];
+
+      if (f.docSign !== exp.docSign) {
+        errs.push(exp.docSign === `2`
+          ? `• <strong>Стр. 001 (Признак документа):</strong> для отзыва старого согласия нужно поставить код <strong>«2 — отзыв согласия»</strong>!`
+          : `• <strong>Стр. 001 (Признак документа):</strong> для подачи нового согласия выберите <strong>«1 — представление согласия»</strong>!`);
+      }
+      if (f.presSign !== exp.presSign) {
+        errs.push(exp.presSign === `1`
+          ? `• <strong>Стр. 001 (Признак представления):</strong> для IT-аккредитации Минцифры требуется <strong>«1 — признание сведений общедоступными»</strong> (иначе ведомство не увидит сведения)!`
+          : `• <strong>Стр. 001 (Признак представления):</strong> чтобы данные увидел ТОЛЬКО один конкретный контрагент (а не все конкуренты!), выберите <strong>«2 — представление сведений иному лицу»</strong> и заполните Стр. 003!`);
+      }
+      if (f.period !== exp.period) {
+        errs.push(`• <strong>Стр. 001 (Период сведений):</strong> укажите период <strong>«с 2026 по 2027 год»</strong>!`);
+      }
+      if (f.term !== exp.term) {
+        if (exp.term === `limited`) {
+          errs.push(`• <strong>Стр. 001 (Срок действия):</strong> не оставляйте согласие бессрочным! Укажите ограниченный срок <strong>«с 01.01.2027 по 31.12.2027»</strong>.`);
+        } else {
+          errs.push(`• <strong>Стр. 001 (Срок действия):</strong> при отзыве укажите дату прекращения действия согласия (текущую дату отзыва).`);
+        }
+      }
+      if (f.code !== exp.code) {
+        if (exp.code === `20006`) {
+          errs.push(`• <strong>Стр. 002 (Код комплекта сведений):</strong> для аккредитованных IT-компаний (Минцифры) нужен именно специальный код комплекта <strong>«20006»</strong> — ошибка в коде лишит компанию аккредитации!`);
+        } else {
+          errs.push(`• <strong>Стр. 002 (Код комплекта сведений):</strong> не раскрывайте «все сведения»! Для проверки/отзыва по разрывам НДС выберите точечный код комплекта <strong>«20009»</strong>.`);
+        }
+      }
+      if (exp.presSign === `2` && f.recipInn.trim() !== exp.recipInn) {
+        errs.push(`• <strong>Стр. 003 (Получатель сведений):</strong> при Признаке представления «2» обязательно укажите на Странице 3 точный ИНН контрагента <strong>${exp.recipInn}</strong>!`);
+      }
+
+      if (errs.length === 0) {
+        f.solved = true;
+        f.protoOk = true;
+        f.protoHtml = `✅ <strong>${c.okMsg}</strong>`;
+      } else {
+        f.protoOk = false;
+        f.protoHtml = `⛔ <strong>Отказ входного контроля АИС «Налог-3» / Риск безопасности:</strong><br>` + errs.join(`<br>`);
+      }
+      render();
+    }
+
+    function renderTop() {
+      const tabs = document.getElementById(`caseTabs`);
+      tabs.innerHTML = ``;
+      CASES.forEach((c, i) => {
+        const done = forms[i].solved;
+        const btn = document.createElement(`button`);
+        btn.className = `case-tab` + (i === activeCase ? ` active` : ``) + (done ? ` done` : ``);
+        btn.innerHTML = `
+          <span class="ct-name">${c.tabTitle}</span>
+          <span class="ct-st">${done ? `✅ Принято ФНС` : `📝 Заполнить КНД 1110058`}</span>
+        `;
+        btn.onclick = () => {
+          activeCase = i;
+          activePage = 1;
+          render();
+        };
+        tabs.appendChild(btn);
+      });
+
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (forms.every(f => f.solved)) vBanner.classList.add(`show`);
+      else vBanner.classList.remove(`show`);
+    }
+
+    function renderPageSwitch() {
+      const f = forms[activeCase];
+      const needP3 = f.presSign === `2`;
+      document.getElementById(`pageSwitch`).innerHTML = `
+        <button class="pg-tab ${activePage === 1 ? `active` : ``}" onclick="activePage=1; render();">Стр. 001 • Титульный лист</button>
+        <button class="pg-tab ${activePage === 2 ? `active` : ``}" onclick="activePage=2; render();">Стр. 002 • Коды сведений</button>
+        <button class="pg-tab ${activePage === 3 ? `active` : ``} ${!needP3 ? `dimmed` : ``}" onclick="activePage=3; render();">Стр. 003 • Иное лицо (ИНН)${needP3 ? ` *` : ``}</button>
+      `;
+    }
+
+    function renderSheet() {
+      const c = CASES[activeCase];
+      const f = forms[activeCase];
+      const barcodeNum = activePage === 1 ? `8650 4010` : (activePage === 2 ? `8650 4027` : `8650 4034`);
+      const pageNum = `00` + activePage;
+
+      let bodyHtml = ``;
+
+      if (activePage === 1) {
+        bodyHtml = `
+          <div class="knd-code">Форма по КНД 1110058</div>
+          <div class="knd-title">
+            <h2>Согласие налогоплательщика (плательщика страховых взносов) на представление сведений, составляющих налоговую тайну, иному лицу или признание таких сведений общедоступными</h2>
+          </div>
+
+          <div class="field-grid">
+            <div class="f-row">
+              <div class="f-lbl">Организация / Код ИФНС</div>
+              <div class="static-org">${c.orgName} • Код ИФНС: ${c.ifns} • Руководитель: ${c.director}</div>
+            </div>
+
+            <div class="f-row">
+              <div class="f-lbl">Признак документа<span class="f-sub">Подаём новое согласие или отзываем старое?</span></div>
+              <select class="fns-sel" onchange="updateField('docSign', this.value)">
+                <option value="" ${f.docSign === `` ? `selected` : ``}>— Выберите код —</option>
+                <option value="1" ${f.docSign === `1` ? `selected` : ``}>1 — представление согласия</option>
+                <option value="2" ${f.docSign === `2` ? `selected` : ``}>2 — отзыв согласия</option>
+              </select>
+            </div>
+
+            <div class="f-row">
+              <div class="f-lbl">Признак представления сведений<span class="f-sub">Открыть всем или только 1 конкретному лицу?</span></div>
+              <select class="fns-sel" onchange="updateField('presSign', this.value)">
+                <option value="" ${f.presSign === `` ? `selected` : ``}>— Выберите код —</option>
+                <option value="1" ${f.presSign === `1` ? `selected` : ``}>1 — признание сведений общедоступными (видят все / ведомства)</option>
+                <option value="2" ${f.presSign === `2` ? `selected` : ``}>2 — представление сведений иному лицу (строго по ИНН на Стр. 003!)</option>
+              </select>
+            </div>
+
+            <div class="f-row">
+              <div class="f-lbl">Период, за который представляются сведения<span class="f-sub">Отчётные годы, охватываемые согласием</span></div>
+              <select class="fns-sel" onchange="updateField('period', this.value)">
+                <option value="" ${f.period === `` ? `selected` : ``}>— Выберите период —</option>
+                <option value="2020-2024" ${f.period === `2020-2024` ? `selected` : ``}>с 2020 по 2024 год (старые годы)</option>
+                <option value="2026-2027" ${f.period === `2026-2027` ? `selected` : ``}>с 2026 по 2027 год (актуальный период)</option>
+                <option value="2027-2027" ${f.period === `2027-2027` ? `selected` : ``}>только за 2027 год (без 2026 года)</option>
+              </select>
+            </div>
+
+            <div class="f-row">
+              <div class="f-lbl">Срок действия согласия<span class="f-sub">Помните: пустая дата «по» делает согласие бессрочным!</span></div>
+              <select class="fns-sel" onchange="updateField('term', this.value)">
+                <option value="" ${f.term === `` ? `selected` : ``}>— Выберите срок —</option>
+                <option value="forever" ${f.term === `forever` ? `selected` : ``}>с 01.01.2027 по [пусто — БЕССРОЧНО!]</option>
+                <option value="limited" ${f.term === `limited` ? `selected` : ``}>с 01.01.2027 по 31.12.2027 (ограниченный срок)</option>
+                <option value="revoke" ${f.term === `revoke` ? `selected` : ``}>Дата прекращения действия (при отзыве согласия)</option>
+              </select>
+            </div>
+          </div>
+        `;
+      } else if (activePage === 2) {
+        bodyHtml = `
+          <div class="knd-title">
+            <h2>Коды сведений, составляющих налоговую тайну (ст. 102 НК РФ) — Страница 002</h2>
+          </div>
+
+          <div class="field-grid">
+            <div class="f-row">
+              <div class="f-lbl">Код комплекта сведений<span class="f-sub">Выбирайте строго точечный код под задачу!</span></div>
+              <select class="fns-sel" onchange="updateField('code', this.value)">
+                <option value="" ${f.code === `` ? `selected` : ``}>— Выберите код комплекта —</option>
+                <option value="ALL" ${f.code === `ALL` ? `selected` : ``}>[ВСЕ СВЕДЕНИЯ] — раскрыть все декларации и книги покупок!</option>
+                <option value="20006" ${f.code === `20006` ? `selected` : ``}>20006 — специальный комплект для аккредитованных IT-организаций (Минцифры)</option>
+                <option value="20009" ${f.code === `20009` ? `selected` : ``}>20009 — сведения о наличии несформированного источника по цепочке НДС</option>
+                <option value="1400" ${f.code === `1400` ? `selected` : ``}>1400 — иные неконкретизированные сведения</option>
+              </select>
+            </div>
+
+            <div class="f-row">
+              <div class="f-lbl">Визуализация в клеточках ФНС</div>
+              <div>${renderCells(f.code === `ALL` ? `ВСЁ!!` : f.code, 5)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="knd-title">
+            <h2>Сведения о лице, которому представляются данные (Страница 003)</h2>
+          </div>
+
+          ${f.presSign === `1`
+            ? `<div class="proto ok">Вы выбрали <strong>Признак представления «1» (общедоступные сведения)</strong> — Страница 003 в этом случае не заполняется! Вернитесь на Стр. 001 или Стр. 002 и отправьте форму.</div>`
+            : `
+              <div class="field-grid">
+                <div class="f-row">
+                  <div class="f-lbl">ИНН организации-получателя<span class="f-sub">Заполняется строго при Признаке представления «2»</span></div>
+                  <select class="fns-sel" onchange="updateField('recipInn', this.value)">
+                    <option value="" ${f.recipInn === `` ? `selected` : ``}>— Выберите контрагента-получателя —</option>
+                    <option value="7709112233" ${f.recipInn === `7709112233` ? `selected` : ``}>7709112233 — ООО «МегаСтрой» (застройщик)</option>
+                    <option value="7705554433" ${f.recipInn === `7705554433` ? `selected` : ``}>7705554433 — ООО «Дилер-Юг» (бывший дилер)</option>
+                    <option value="7701001001" ${f.recipInn === `7701001001` ? `selected` : ``}>7701001001 — ООО «тчк баланса» (ошибка: наш собственный ИНН!)</option>
+                  </select>
+                </div>
+                <div class="f-row">
+                  <div class="f-lbl">ИНН в клеточках Стр. 003</div>
+                  <div>${renderCells(f.recipInn, 10)}</div>
+                </div>
+              </div>
+            `
+          }
+        `;
+      }
+
+      const nextCaseIdx = forms.findIndex((x, i) => !x.solved && i !== activeCase);
+
+      document.getElementById(`fnsSheet`).innerHTML = `
+        <div class="fns-head">
+          <div class="barcode-box">
+            <div class="bars"></div>
+            <span>${barcodeNum}</span>
+          </div>
+          <div class="inn-kpp-block">
+            <div>ИНН &nbsp;${renderCells(c.inn, 10)}</div>
+            <div>КПП &nbsp;${renderCells(c.kpp, 9)} &nbsp; Стр. ${renderCells(pageNum, 3)}</div>
+          </div>
+          <div class="fns-app-note">
+            Приложение № 1<br>к письму ФНС России<br>от 09.06.2026 № АБ-36-19/4921@
+          </div>
+        </div>
+
+        ${bodyHtml}
+
+        <div class="sheet-actions">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${activePage > 1 ? `<button class="btn-nav" onclick="activePage--; render();">← Предыдущая стр.</button>` : ``}
+            ${activePage < 3 ? `<button class="btn-nav" onclick="activePage++; render();">Следующая стр. →</button>` : ``}
+          </div>
+          <button class="btn-send" onclick="validateCase()">📤 Проверить и отправить в ФНС (ТКС)</button>
+        </div>
+
+        ${f.protoHtml ? `
+          <div class="proto ${f.protoOk ? `ok` : `err`}">
+            ${f.protoHtml}
+            ${f.solved && nextCaseIdx !== -1 ? `<div style="margin-top:9px;"><button class="btn-green" onclick="activeCase=${nextCaseIdx}; activePage=1; render();">Перейти к следующему кейсу →</button></div>` : ``}
+          </div>
+        ` : ``}
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      activeCase = 0;
+      activePage = 1;
+      forms = CASES.map(() => ({
+        docSign: ``,
+        presSign: ``,
+        period: ``,
+        term: ``,
+        code: ``,
+        recipInn: ``,
+        solved: false,
+        protoHtml: ``,
+        protoOk: false
+      }));
+      render();
+    }
+
+    function render() {
+      renderTop();
+      document.getElementById(`taskCard`).innerHTML = CASES[activeCase].taskHtml;
+      renderPageSwitch();
+      renderSheet();
+    }
+
+    render();
+  </script>
+</body>
+</html>
