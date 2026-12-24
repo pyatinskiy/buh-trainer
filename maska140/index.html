@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Цензор-140: обезличивание документов перед ИИ — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px 20px;
+      border-bottom: 4px solid var(--green);
+      margin-bottom: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+    }
+
+    .hdr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .badge {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #34d399;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .doc-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .doc-tabs { grid-template-columns: 1fr; }
+    }
+
+    .doc-tab {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 9px;
+      padding: 9px 12px;
+      text-align: left;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .doc-tab:hover { background: rgba(255, 255, 255, 0.14); }
+    .doc-tab.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .doc-tab.done .dt-st { color: #34d399; }
+    .doc-tab.done.active .dt-st { color: var(--green-dark); }
+
+    .dt-name { display: block; font-size: 13px; font-weight: 800; }
+    .dt-st { display: block; font-size: 11.2px; color: #fbbf24; font-weight: 700; margin-top: 2px; }
+    .doc-tab.active .dt-st { color: #b45309; }
+
+    /* Победный баннер */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 { font-size: 19px; color: #34d399; margin-bottom: 4px; }
+    .victory p { font-size: 13.5px; color: #d1fae5; max-width: 530px; }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 7px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    /* Рабочая карточка документа */
+    .work-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .prompt-goal {
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13.8px;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+    }
+
+    .paper-doc {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-size: 14.5px;
+      line-height: 1.85;
+      margin-bottom: 14px;
+    }
+
+    .paper-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 7px;
+      margin-bottom: 12px;
+    }
+
+    /* Кликабельные элементы документа (до и после чёрной цензурной плашки!) */
+    .tok {
+      display: inline-block;
+      background: #fffbeb;
+      border: 1.5px dashed #d97706;
+      color: #0f172a;
+      padding: 0 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.14s ease;
+      margin: 1px 0;
+    }
+
+    .tok:hover {
+      background: #fef08a;
+      transform: translateY(-1px);
+    }
+
+    .tok.masked {
+      background: #0f172a;
+      border: 1.5px solid #0f172a;
+      color: #34d399;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      padding: 1px 8px;
+    }
+
+    .tok.masked:hover {
+      background: #334155;
+    }
+
+    /* Таблицы внутри ОСВ и ЗУП */
+    table.doc-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 8px;
+      background: #ffffff;
+    }
+
+    table.doc-tbl th {
+      background: #e2e8f0;
+      color: #0f172a;
+      text-align: left;
+      padding: 8px 9px;
+      border: 1px solid #cbd5e1;
+    }
+
+    table.doc-tbl td {
+      padding: 8px 9px;
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+
+    .num-scaled {
+      color: #1d4ed8;
+      font-weight: 800;
+    }
+
+    /* Панель тумблера x 0,43 */
+    .scale-bar {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .scale-info {
+      font-size: 13.6px;
+      color: #1e293b;
+      max-width: 620px;
+    }
+
+    .scale-toggle {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .t-btn {
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      color: #334155;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.8px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .t-btn.on {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-check:hover { filter: brightness(1.07); }
+
+    .btn-dark {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .fb {
+      margin-top: 13px;
+      border-radius: 9px;
+      padding: 13px 15px;
+      font-size: 13.6px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 5px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 5px solid var(--red); color: #7f1d1d; }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="hdr-top">
+        <div class="brand"><span class="brand-dot"></span> тчк баланса</div>
+        <div class="badge">Том 10 • Приказ РКН № 140</div>
+      </div>
+      <h1>🎭 Цензор-140: обезличь 3 файла перед отправкой в публичный ИИ</h1>
+      <div class="doc-tabs" id="docTabs"></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 Все 3 файла стерильно обезличены — ни байта утечки!</h2>
+          <p>Вы убрали прямые и косвенные идентификаторы (кадастр и должность гендиректора!), оставили ИИ налоговую суть, включили × 0,43 там, где нужно, и НЕ сломали 5 ступеней НДФЛ!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">МАСКА-140-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-dark" onclick="resetAll()" style="background:rgba(255,255,255,0.14); font-size:12px; padding:5px 11px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="work-card" id="workCard"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const DOCS = [
+      {
+        id: 0,
+        tabName: `1. Договор поставки`,
+        goal: `<strong>Задача для ИИ:</strong> «Проверь этот договор на налоговые риски по НДС 22%, дате перехода контроля (ФСБУ 9/2025) и размеру неустойки».<br><strong>Ваше действие:</strong> кликните, чтобы замазать ВСЕ 5 прямых и косвенных идентификаторов, но оставьте открытой суть условий!`,
+        hasScale: false,
+        tokens: {
+          d1: { raw: `ООО «тчк баланса» (ИНН 7701001001)`, mask: `[Покупатель_А]`, shouldMask: true, why: `название и ИНН нашей компании` },
+          d2: { raw: `ООО «КирпичЗавод» (ИНН 7701234567)`, mask: `[Поставщик_Б]`, shouldMask: true, why: `название и ИНН поставщика` },
+          d3: { raw: `генерального директора Петрова Ивана Петровича`, mask: `[Руководитель_1]`, shouldMask: true, why: `ФИО физлица (ПДн по 152-ФЗ)` },
+          d4: { raw: `в том числе НДС по ставке 22%`, mask: `[ЗАМАЗАНО]`, shouldMask: false, why: `ставка НДС 22% — это суть задачи для ИИ, её замазывать нельзя!` },
+          d5: { raw: `переход права собственности и контроля — на дату УПД 5.03`, mask: `[ЗАМАЗАНО]`, shouldMask: false, why: `условие перехода контроля нужно ИИ для анализа ФСБУ 9/2025!` },
+          d6: { raw: `кадастровый номер склада 77:01:0004012:1985`, mask: `[Объект_скрыт]`, shouldMask: true, why: `уникальный кадастровый номер — косвенный идентификатор компании!` },
+          d7: { raw: `неустойка 0,5% за каждый день просрочки`, mask: `[ЗАМАЗАНО]`, shouldMask: false, why: `размер неустойки нужен ИИ для оценки рисков договора!` },
+          d8: { raw: `р/с 40702810100000012345 в ПАО Сбербанк`, mask: `[Реквизиты_скрыты]`, shouldMask: true, why: `банковские реквизиты компании` }
+        },
+        okMsg: `Договор идеально обезличен! Вы убрали не только ФИО, ИНН и расчётный счёт, но и коварный косвенный идентификатор — уникальный кадастровый номер склада — сохранив при этом все налоговые условия для ИИ!`
+      },
+      {
+        id: 1,
+        tabName: `2. ОСВ (62.02 / 76.АВ)`,
+        goal: `<strong>Задача для ИИ:</strong> «Проверь соответствие счёта 76.АВ ставке 22/122 от авансов на счёте 62.02 и посчитай валовую маржу (%) по товарам».<br><strong>Ваше действие:</strong> замажьте все 4 идентификатора + решите, нужно ли включить <strong>маскировку масштаба (× 0,43)</strong>, чтобы спрятать реальную выручку!`,
+        hasScale: true,
+        expectedScale: true,
+        scaleHint: `Для проверки пропорции 22/122 на счёте 76.АВ и валовой маржи (%) линейное умножение всех сумм на × 0,43 НЕ искажает расчёт, зато полностью прячет реальную выручку ООО «тчк баланса» — здесь тумблер нужно ВКЛЮЧИТЬ!`,
+        tokens: {
+          o1: { raw: `Организация: ООО «тчк баланса» (ИНН 7701001001)`, mask: `[Организация_Х]`, shouldMask: true, why: `шапка с названием и ИНН организации` },
+          o2: { raw: `Счёт 62.02 / Счёт 76.АВ (ставка 22/122)`, mask: `[ЗАМАЗАНО]`, shouldMask: false, why: `номера счетов и ставка 22/122 нужны ИИ для проверки!` },
+          o3: { raw: `ООО «МегаСтрой-Застройщик» (Дог. № 44-К)`, mask: `[Покупатель_01]`, shouldMask: true, why: `реальное название клиента и номер договора (коммерческая тайна)` },
+          o4: { raw: `Кирпич облицовочный М150 красный (закупка 18 ₽)`, mask: `[Товар_А]`, shouldMask: true, why: `точная номенклатура и закупочная цена (КТ со счёта 41)` },
+          o5: { raw: `Телефон менеджера: +7 (916) 555-12-34`, mask: `[УДАЛЕНО: 152-ФЗ]`, shouldMask: true, why: `мобильный телефон сотрудника (ПДн по 152-ФЗ)` },
+          o6: { raw: `Режим: ОСНО (НДС 22%, прибыль 25%)`, mask: `[ЗАМАЗАНО]`, shouldMask: false, why: `режим налогообложения нужен ИИ для корректного анализа!` }
+        },
+        okMsg: `Блестяще! Все 4 утечки закрыты, а тумблер × 0,43 спрятал реальную выручку 10 млн ₽ (4,3 млн ₽) и аванс 1 220 000 ₽ (524 600 ₽), сохранив идеальную пропорцию 22/122 (94 600 ₽) и валовую маржу 28%!`
+      },
+      {
+        id: 2,
+        tabName: `3. Выгрузка 1С:ЗУП (НДФЛ)`,
+        goal: `<strong>Задача для ИИ:</strong> «Проверь правильность расчёта 5-ступенчатой шкалы НДФЛ (пороги 2,4 / 5 / 20 / 50 млн ₽) по годовым доходам сотрудников».<br><strong>Ваше действие:</strong> замажьте все 5 прямых/косвенных ПДн и спецкатегорию — и <strong>осторожно с тумблером × 0,43!</strong>`,
+        hasScale: true,
+        expectedScale: false,
+        scaleHint: `СТОП! В задаче по 5 ступеням НДФЛ действуют жёсткие рублевые пороги (2,4 млн ₽ и выше)! Если включить × 0,43, реальный доход 3 200 000 ₽ (ставка 15%) сожмётся до 1 376 000 ₽ (ставка 13%) — и расчёт НДФЛ сломается! Тумблер × 0,43 здесь нужно ВЫКЛЮЧИТЬ!`,
+        tokens: {
+          z1: { raw: `Петров Иван Петрович`, mask: `[Сотрудник_001]`, shouldMask: true, why: `ФИО работника (прямые ПДн)` },
+          z2: { raw: `Ген. директор ООО «тчк баланса»`, mask: `[Должность_скрыта]`, shouldMask: true, why: `единственная должность + название ООО — косвенный идентификатор по ЕГРЮЛ!` },
+          z3: { raw: `СНИЛС 123-456-789 01`, mask: `[УДАЛЕНО: 152-ФЗ]`, shouldMask: true, why: `СНИЛС (прямые ПДн)` },
+          z4: { raw: `Сидорова Анна Викторовна`, mask: `[Сотрудник_002]`, shouldMask: true, why: `ФИО работника (прямые ПДн)` },
+          z5: { raw: `Больничный СЭДО: хроническая астма`, mask: `[УДАЛЕНО: спецкатегория!]`, shouldMask: true, why: `сведения о здоровье — спецкатегория ПДн (штраф 10–15 млн ₽!)` },
+          z6: { raw: `Шкала НДФЛ: 5 ступеней (13%–22%, порог 2,4 млн ₽)`, mask: `[ЗАМАЗАНО]`, shouldMask: false, why: `параметры шкалы НДФЛ нужны ИИ для проверки расчёта!` }
+        },
+        okMsg: `Высший пилотаж! Вы вычистили ФИО, СНИЛС, спецкатегорию «здоровье» и косвенный идентификатор «Ген. директор ООО», и НЕ сломали 5-ступенчатый порог 2,4 млн ₽, оставив тумблер × 0,43 выключенным!`
+      }
+    ];
+
+    let activeDoc = 0;
+
+    let docState = DOCS.map(() => ({
+      masked: {},
+      scaleOn: false,
+      solved: false,
+      fbHtml: ``,
+      fbOk: false
+    }));
+
+    function toggleTok(key) {
+      const st = docState[activeDoc];
+      st.masked[key] = !st.masked[key];
+      st.fbHtml = ``;
+      render();
+    }
+
+    function setScale(val) {
+      const st = docState[activeDoc];
+      st.scaleOn = val;
+      st.fbHtml = ``;
+      render();
+    }
+
+    function tokSpan(key) {
+      const t = DOCS[activeDoc].tokens[key];
+      const isM = !!docState[activeDoc].masked[key];
+      return `<span class="tok${isM ? ` masked` : ``}" onclick="toggleTok('${key}')">${isM ? t.mask : t.raw}</span>`;
+    }
+
+    function checkDoc() {
+      const d = DOCS[activeDoc];
+      const st = docState[activeDoc];
+      let errs = [];
+
+      Object.keys(d.tokens).forEach(k => {
+        const t = d.tokens[k];
+        const isM = !!st.masked[k];
+        if (t.shouldMask && !isM) {
+          errs.push(`• <strong>Осталась утечка:</strong> «${t.raw}» (${t.why}) — кликните, чтобы замазать!`);
+        }
+        if (!t.shouldMask && isM) {
+          errs.push(`• <strong>Лишняя цензура:</strong> «${t.raw}» — ${t.why} Кликните повторно, чтобы снять маску!`);
+        }
+      });
+
+      if (d.hasScale && st.scaleOn !== d.expectedScale) {
+        errs.push(`• <strong>Тумблер «Маскировка масштаба × 0,43»:</strong> ${d.scaleHint}`);
+      }
+
+      if (errs.length === 0) {
+        st.solved = true;
+        st.fbOk = true;
+        st.fbHtml = `✅ <strong>Файл безопасен и готов к загрузке в ИИ!</strong><br>${d.okMsg}`;
+      } else {
+        st.fbOk = false;
+        st.fbHtml = `⛔ <strong>Отправка в ИИ заблокирована сканером:</strong><br>` + errs.join(`<br>`);
+      }
+      render();
+    }
+
+    function nextDoc() {
+      const next = docState.findIndex((s, i) => !s.solved && i !== activeDoc);
+      if (next !== -1) {
+        activeDoc = next;
+        render();
+      }
+    }
+
+    function renderTabs() {
+      const root = document.getElementById(`docTabs`);
+      root.innerHTML = ``;
+      DOCS.forEach((d, i) => {
+        const solved = docState[i].solved;
+        const btn = document.createElement(`button`);
+        btn.className = `doc-tab` + (i === activeDoc ? ` active` : ``) + (solved ? ` done` : ``);
+        btn.innerHTML = `
+          <span class="dt-name">${d.tabName}</span>
+          <span class="dt-st">${solved ? `✅ Готов к ИИ` : `🔒 Требует обезличивания`}</span>
+        `;
+        btn.onclick = () => { activeDoc = i; render(); };
+        root.appendChild(btn);
+      });
+
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (docState.every(s => s.solved)) vBanner.classList.add(`show`);
+      else vBanner.classList.remove(`show`);
+    }
+
+    function renderWorkCard() {
+      const d = DOCS[activeDoc];
+      const st = docState[activeDoc];
+      let paperHtml = ``;
+
+      if (activeDoc === 0) {
+        paperHtml = `
+          <div class="paper-title">ДОГОВОР ПОСТАВКИ СТРОЙМАТЕРИАЛОВ (ФРАГМЕНТ)</div>
+          <p>
+            1. Стороны: ${tokSpan('d1')} в лице ${tokSpan('d3')} и ${tokSpan('d2')} заключили настоящий договор.<br>
+            2. Цена товара включает ${tokSpan('d4')}. По условиям договора ${tokSpan('d5')}.<br>
+            3. Поставка осуществляется на склад Покупателя (${tokSpan('d6')}).<br>
+            4. За нарушение сроков оплаты устанавливается ${tokSpan('d7')}.<br>
+            5. Банковские реквизиты для оплаты: ${tokSpan('d8')}.
+          </p>
+        `;
+      } else if (activeDoc === 1) {
+        const sc = st.scaleOn;
+        paperHtml = `
+          <div class="paper-title">ВЫГРУЗКА ОСВ ИЗ 1С:БУХГАЛТЕРИЯ (1-Й КВАРТАЛ 2027)</div>
+          <div style="margin-bottom:8px;">
+            ${tokSpan('o1')} • ${tokSpan('o6')}<br>
+            Контактный ответственный: ${tokSpan('o5')}
+          </div>
+          <table class="doc-tbl">
+            <thead>
+              <tr>
+                <th>Аналитика / Счёт</th>
+                <th>Детализация</th>
+                <th style="text-align:right;">Сумма в файл ИИ, ₽</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${tokSpan('o2')}</td>
+                <td>Аванс от ${tokSpan('o3')}</td>
+                <td style="text-align:right;" class="${sc ? `num-scaled` : ``}">${sc ? `524 600,00` : `1 220 000,00`}</td>
+              </tr>
+              <tr>
+                <td>Счёт 76.АВ (НДС с аванса)</td>
+                <td>Начисленный авансовый НДС</td>
+                <td style="text-align:right;" class="${sc ? `num-scaled` : ``}">${sc ? `94 600,00` : `220 000,00`}</td>
+              </tr>
+              <tr>
+                <td>Выручка (сч. 90.01 без НДС)</td>
+                <td>${tokSpan('o4')}</td>
+                <td style="text-align:right;" class="${sc ? `num-scaled` : ``}">${sc ? `4 300 000,00` : `10 000 000,00`}</td>
+              </tr>
+              <tr>
+                <td>Себестоимость (сч. 90.02)</td>
+                <td>Списание со счёта 41</td>
+                <td style="text-align:right;" class="${sc ? `num-scaled` : ``}">${sc ? `3 096 000,00` : `7 200 000,00`}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      } else {
+        const sc = st.scaleOn;
+        paperHtml = `
+          <div class="paper-title">РЕЕСТР ДОХОДОВ ИЗ 1С:ЗУП ДЛЯ ПРОВЕРКИ НДФЛ</div>
+          <div style="margin-bottom:8px;">Параметры проверки: ${tokSpan('z6')}</div>
+          <table class="doc-tbl">
+            <thead>
+              <tr>
+                <th>Сотрудник</th>
+                <th>Должность / Идентификатор</th>
+                <th>Примечание ЗУП</th>
+                <th style="text-align:right;">Доход за год, ₽</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${tokSpan('z1')}</td>
+                <td>${tokSpan('z2')}<br>${tokSpan('z3')}</td>
+                <td>Стандартных вычетов нет</td>
+                <td style="text-align:right;" class="${sc ? `num-scaled` : ``}">${sc ? `1 376 000` : `3 200 000`}</td>
+              </tr>
+              <tr>
+                <td>${tokSpan('z4')}</td>
+                <td>Менеджер (общая группа)</td>
+                <td>${tokSpan('z5')}</td>
+                <td style="text-align:right;" class="${sc ? `num-scaled` : ``}">${sc ? `817 000` : `1 900 000`}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      let scaleHtml = ``;
+      if (d.hasScale) {
+        scaleHtml = `
+          <div class="scale-bar">
+            <div class="scale-info">
+              <strong>🧮 Тумблер «Маскировка масштаба сумм (× 0,43)»:</strong><br>
+              Нужно ли умножить суммы этой таблицы на секретный коэффициент <code>0,43</code> перед загрузкой в ИИ?
+            </div>
+            <div class="scale-toggle">
+              <button class="t-btn ${!st.scaleOn ? `on` : ``}" onclick="setScale(false)">ВЫКЛ (реальные суммы)</button>
+              <button class="t-btn ${st.scaleOn ? `on` : ``}" onclick="setScale(true)">ВКЛ (× 0,43)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const hasNext = docState.some((s, i) => !s.solved && i !== activeDoc);
+
+      document.getElementById(`workCard`).innerHTML = `
+        <div class="prompt-goal">${d.goal}</div>
+        <div class="paper-doc">${paperHtml}</div>
+        ${scaleHtml}
+        <div class="actions-row">
+          <span style="font-size:12.5px; color:#64748b;">💡 Клик по жёлтому блоку — замазать. Повторный клик — снять маску.</span>
+          <button class="btn-check" onclick="checkDoc()">🛡️ Проверить безопасность перед отправкой в ИИ</button>
+        </div>
+        ${st.fbHtml ? `
+          <div class="fb ${st.fbOk ? `ok` : `err`}">
+            ${st.fbHtml}
+            ${st.solved && hasNext ? `<div style="margin-top:9px;"><button class="btn-dark" onclick="nextDoc()">Перейти к следующему файлу →</button></div>` : ``}
+          </div>
+        ` : ``}
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      activeDoc = 0;
+      docState = DOCS.map(() => ({
+        masked: {},
+        scaleOn: false,
+        solved: false,
+        fbHtml: ``,
+        fbOk: false
+      }));
+      render();
+    }
+
+    function render() {
+      renderTabs();
+      renderWorkCard();
+    }
+
+    render();
+  </script>
+</body>
+</html>
