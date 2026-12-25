@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Почини сломанный Excel-реестр сверки (ИИ-промпты) — тчк баланса</title>
+  <style>
+    :root {
+      --xl-green: #107c41;
+      --xl-dark: #185c37;
+      --navy: #0f172a;
+      --bg: #e2e8f0;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 12px;
+    }
+
+    .shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #94a3b8;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Верхняя зелёная полоса Microsoft Excel */
+    .xl-titlebar {
+      background: var(--xl-dark);
+      color: #ffffff;
+      padding: 9px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .xl-file {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+    }
+
+    .xl-ico {
+      background: #ffffff;
+      color: var(--xl-green);
+      font-weight: 900;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .xl-ribbon {
+      background: var(--xl-green);
+      color: #ffffff;
+      padding: 9px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .s-dot {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .s-dot.cur { background: #ffffff; color: var(--xl-dark); }
+    .s-dot.done { background: #34d399; color: #052e16; border-color: #34d399; }
+
+    /* Победный баннер */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      padding: 18px 20px;
+      border-bottom: 3px solid var(--green);
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 { font-size: 19px; color: #34d399; margin-bottom: 4px; }
+    .victory p { font-size: 13.5px; color: #d1fae5; max-width: 530px; }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 7px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    /* Рабочая область: Excel слева + Промпт-мастер справа */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      min-height: 590px;
+    }
+
+    @media (max-width: 840px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* Левая часть — живой Excel */
+    .xl-pane {
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fx-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .fx-lbl {
+      font-weight: 900;
+      color: var(--xl-green);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-style: italic;
+    }
+
+    .fx-val {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 4px;
+      color: #0f172a;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .sheet-area {
+      padding: 12px;
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .sheet-caption {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .diff-pill {
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 11.8px;
+      font-weight: 800;
+    }
+
+    .dp-bad { background: #fee2e2; color: #b91c1c; }
+    .dp-ok { background: #dcfce7; color: #047857; }
+
+    table.xl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.4px;
+      margin-bottom: 12px;
+    }
+
+    table.xl th {
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 6px 7px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    table.xl td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .row-h {
+      background: #f1f5f9;
+      color: #64748b;
+      text-align: center;
+      font-weight: 700;
+      width: 28px;
+    }
+
+    .cell-err { background: #fee2e2; color: #b91c1c; font-weight: 800; }
+    .cell-warn { background: #fef3c7; color: #92400e; font-weight: 800; }
+    .cell-ok { background: #dcfce7; color: #065f46; font-weight: 800; }
+
+    .found-lost-box {
+      background: #ecfdf5;
+      border: 1.5px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.8px;
+      color: #064e3b;
+      margin-top: 8px;
+    }
+
+    .sheet-tabs {
+      background: #e2e8f0;
+      padding: 6px 12px 0;
+      display: flex;
+      gap: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sh-tab {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 5px 5px 0 0;
+      padding: 4px 12px;
+      font-size: 11.8px;
+      font-weight: 800;
+      color: var(--xl-green);
+    }
+
+    .sh-tab.dim {
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Правая часть — Конструктор промпта ИИ */
+    .ai-pane {
+      padding: 16px 18px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .ai-head {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .ai-bug {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13.3px;
+      color: #7f1d1d;
+    }
+
+    .ai-q {
+      font-size: 13.2px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13.3px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--xl-green); background: #f0fdf4; }
+    .opt-btn.ok { border-color: var(--green); background: var(--green-soft); color: #064e3b; font-weight: 600; }
+    .opt-btn.bad { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+    .fb {
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 13.2px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+
+    .btn-next {
+      background: var(--xl-green);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-next:hover { background: var(--xl-dark); }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .xl-status {
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      padding: 7px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+
+    <div class="xl-titlebar">
+      <div class="xl-file">
+        <span class="xl-ico">X</span>
+        <span>Sverka_KirpichZavod_2027.xlsx (540 строк) — Ремонт сверки через ИИ</span>
+      </div>
+      <div style="font-weight:700; color:#bbf7d0;">Зелёный список: реальный файл в ИИ НЕ загружаем!</div>
+    </div>
+
+    <div class="xl-ribbon">
+      <div style="font-weight:700;">📊 Автосверка: Наша_1С ↔ Акт_Поставщика (расхождение сальдо: 36 600,42 ₽)</div>
+      <div class="step-dots" id="stepDots"></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 Реестр на 540 строк починен — найдены все 36 600,42 ₽!</h2>
+          <p>Вы устранили #ИМЯ?, очистили «грязные» номера от #Н/Д, свели разбитый УПД через СУММЕСЛИМН и нашли потерянный УПД № 1412 (36 600,00 ₽) + копеечное округление (0,42 ₽) без утечки файла!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">СВЕРКА-ИИ-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-next" onclick="resetAll()" style="margin-top:0; background:rgba(255,255,255,0.15); font-size:12px; padding:5px 11px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="xl-pane" id="xlPane"></div>
+      <div class="ai-pane" id="aiPane"></div>
+    </div>
+
+    <div class="xl-status">
+      <span id="statusTxt">Этап 1 из 4 • Устраните все ошибки формул в столбце D</span>
+      <span>© тчк баланса</span>
+    </div>
+  </div>
+
+  <script>
+    const STAGES = [
+      {
+        id: 0,
+        dot: `1. #ИМЯ?`,
+        fx: `=XLOOKUP(B2, Акт_Поставщика!B:B, Акт_Поставщика!C:C, "Нет") - C2`,
+        bug: `<strong>Сбой в ячейках D2:D5 — ошибка <code>#ИМЯ?</code>!</strong> Стажёр просто скопировал формулу из англоязычного ответа чат-бота и вставил её в русскую версию Excel.`,
+        q: `Какой уточняющий промпт нужно отправить ИИ, чтобы починить #ИМЯ??`,
+        opts: [
+          { text: `«Перепиши формулу строго для русской версии Excel (ПРОСМОТРX и разделитель точка с запятой ";") — по описанию столбцов без загрузки файла.»`, ok: true },
+          { text: `«Оставь английскую функцию XLOOKUP как есть, просто замени в формуле запятые на точки с запятой ";" для русского Excel.»`, ok: false },
+          { text: `«Замени двойные кавычки вокруг слова "Нет" на одинарные и добавь знак доллара перед названием листа Акт_Поставщика.»`, ok: false }
+        ],
+        okFb: `Точно! Русский Excel не понимает английское имя XLOOKUP и требует разделитель точку с запятой «;». Ошибка #ИМЯ? исчезла — но посмотрите на таблицу слева: выскочили ошибки #Н/Д!`,
+        errFb: `Не поможет: русская локализация Excel всё равно выдаст #ИМЯ? на английское имя XLOOKUP (а одинарные кавычки вокруг текста внутри формулы только добавят синтаксическую ошибку!).`
+      },
+      {
+        id: 1,
+        dot: `2. #Н/Д`,
+        fx: `=ПРОСМОТРX(A2; Акт_Поставщика!$A$2:$A$600; Акт_Поставщика!$C$2:$C$600; "#Н/Д") - C2`,
+        bug: `<strong>Сбой — массовые <code>#Н/Д</code> при том, что УПД есть у обеих сторон!</strong> В столбце A листа <code>Наша_1С</code> номера записаны как <code>"УПД-00001408 "</code>, а у поставщика — просто число <code>1408</code>!`,
+        q: `Какую формулу очистки (нормализации ключа в столбец B) попросить у ИИ?`,
+        opts: [
+          { text: `«Дай формулу только через СЖПРОБЕЛЫ(A2), чтобы убрать пробел в конце, оставив префикс "УПД-0000" без изменений.»`, ok: false },
+          { text: `«Переведи столбец номеров у поставщика в текстовый формат — тогда текст "1408" сам совпадёт с "УПД-00001408".»`, ok: false },
+          { text: `«Напиши формулу очистки через СЖПРОБЕЛЫ, ПОДСТАВИТЬ (убрать "УПД-" и "0000-") и ЗНАЧЕН, чтобы получить чистое число 1408.»`, ok: true }
+        ],
+        okFb: `Блестяще! Столбец B очистился до ровных чисел (1408, 1409, 1488), ошибки #Н/Д пропали — но посмотрите на строку 2 (УПД № 1408): всплыло ложное расхождение −61 000,00 ₽!`,
+        errFb: `Не сработает: один лишь СЖПРОБЕЛЫ или перевод в текстовый формат не уберут префикс "УПД-0000" — строки "УПД-00001408" и "1408" останутся разными для Excel!`
+      },
+      {
+        id: 2,
+        dot: `3. −61 000 ₽`,
+        fx: `=ПРОСМОТРX(B2; Акт_Поставщика!$B$2:$B$600; Акт_Поставщика!$C$2:$C$600; 0) - C2`,
+        bug: `<strong>Ложное расхождение <code>−61 000,00 ₽</code> по УПД № 1408!</strong> У нас УПД № 1408 на <code>122 000 ₽</code> введён одной строкой, а у поставщика разбит на 2 строки по <code>61 000 ₽</code> с тем же номером 1408 — ПРОСМОТРX увидел только первую строку!`,
+        q: `Как правильно доработать формулу через ИИ, чтобы Excel сводил разбитые поставки?`,
+        opts: [
+          { text: `«Добавь в ПРОСМОТРX режим поиска с конца (-1), чтобы функция сложила обе строки по номеру 1408.»`, ok: false },
+          { text: `«Замени ПРОСМОТРX на СУММЕСЛИМН по очищенному номеру УПД в столбце B, чтобы суммировались все строки с номером 1408.»`, ok: true },
+          { text: `«Оберни ПРОСМОТРX в функцию ЕСЛИОШИБКА(...; 0), чтобы вместо −61 000,00 ₽ в столбце разницы выводился 0,00.»`, ok: false }
+        ],
+        okFb: `Идеально! СУММЕСЛИМН сложила 61 000 + 61 000 = 122 000 ₽ → по УПД 1408 загорелся чистый 0,00 ₽, а по УПД 1488 честно нашлись 0,42 ₽ округления НДС 22%! Осталось найти пропавшие 36 600,00 ₽!`,
+        errFb: `Осторожно: поиск с конца (-1) в ПРОСМОТРX просто вернёт вторую половинку 61 000 ₽ (а не сумму 122 000 ₽!), а ЕСЛИОШИБКА вообще не срабатывает на число −61 000 (это не ошибка, а реальное число)!`
+      },
+      {
+        id: 3,
+        dot: `4. 36 600 ₽`,
+        fx: `=СУММЕСЛИМН(Акт_Поставщика!$C$2:$C$600; Акт_Поставщика!$B$2:$B$600; B2) - C2`,
+        bug: `<strong>Слепая зона односторонней сверки!</strong> На листе <code>Наша_1С</code> осталась разница только <code>0,42 ₽</code>, а общее сальдо акта всё ещё расходится на <strong>36 600,42 ₽</strong>! Где пропавшие <code>36 600,00 ₽</code>?`,
+        q: `Какой финальный промпт нужен ИИ, чтобы найти потерянные 36 600,00 ₽ (без утечки файла)?`,
+        opts: [
+          { text: `«Напиши формулу обратной проверки на листе Акт_Поставщика (или Full Outer Join в Power Query), чтобы найти УПД, которых вообще нет в Нашей 1С.»`, ok: true },
+          { text: `«Добавь округление ОКРУГЛ(...; 0) в столбец D на листе Наша_1С, чтобы сверка автоматически закрыла разницу 36 600 ₽.»`, ok: false },
+          { text: `«Загрузи целиком исходный файл Акта сверки с ИНН и ФИО менеджеров в бесплатный чат-бот, чтобы бот глазами нашёл 36 600 ₽.»`, ok: false }
+        ],
+        okFb: `ПОБЕДА!! Обратная проверка на листе Акт_Поставщика за 2 секунды нашла недовезённый УПД № 1412 на 36 600,00 ₽ (НДС 22% — 6 600 ₽)! 36 600,00 + 0,42 = 36 600,42 ₽ — сальдо сошлось до копейки!`,
+        errFb: `Неверно: округление не найдёт отсутствующий в 1С документ на 36 600 ₽, а загрузка «сырого» файла с контрагентами и ФИО в публичный чат нарушает 152-ФЗ и коммерческую тайну!`
+      }
+    ];
+
+    let stageIdx = 0;
+    let solvedStages = [false, false, false, false];
+    let pickedOpt = null;
+    let isErrNow = false;
+
+    function pickOpt(oi) {
+      if (solvedStages[stageIdx]) return;
+      pickedOpt = oi;
+      if (STAGES[stageIdx].opts[oi].ok) {
+        solvedStages[stageIdx] = true;
+        isErrNow = false;
+      } else {
+        isErrNow = true;
+      }
+      render();
+    }
+
+    function nextStage() {
+      if (stageIdx < STAGES.length - 1) {
+        stageIdx++;
+        pickedOpt = null;
+        isErrNow = false;
+        render();
+      }
+    }
+
+    function renderDots() {
+      const box = document.getElementById(`stepDots`);
+      box.innerHTML = ``;
+      STAGES.forEach((s, i) => {
+        const cls = `s-dot` + (solvedStages[i] ? ` done` : (i === stageIdx ? ` cur` : ``));
+        box.innerHTML += `<span class="${cls}">${solvedStages[i] ? `✅ ` : ``}${s.dot}</span>`;
+      });
+
+      const allDone = solvedStages.every(Boolean);
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (allDone) vBanner.classList.add(`show`);
+      else vBanner.classList.remove(`show`);
+
+      document.getElementById(`statusTxt`).textContent = allDone
+        ? `Готово! Все 4 этапа пройдены — расхождение 36 600,42 ₽ полностью расшифровано!`
+        : `Этап ` + (stageIdx + 1) + ` из 4 • Почините сломанную сверку с помощью правильного промпта`;
+    }
+
+    function renderExcel() {
+      // Уровень починки зависит от пройденных этапов
+      const fixed0 = solvedStages[0]; // #ИМЯ? ушло
+      const fixed1 = solvedStages[1]; // Ключи очищены (#Н/Д ушло)
+      const fixed2 = solvedStages[2]; // СУММЕСЛИМН (разбитый 1408 сошёлся)
+      const fixed3 = solvedStages[3]; // Двусторонняя сверка нашла 36 600
+
+      let fxText = STAGES[stageIdx].fx;
+      if (fixed3) fxText = `=ПРОСМОТРX(B2; Наша_1С!$B$2:$B$600; Наша_1С!$C$2:$C$600; "НЕТ В НАШЕЙ 1С!")`;
+      else if (fixed2 && stageIdx === 2) fxText = `=СУММЕСЛИМН(Акт_Поставщика!$C$2:$C$600; Акт_Поставщика!$B$2:$B$600; B2) - C2`;
+
+      const k1 = fixed1 ? `1408` : `"УПД-00001408 "`;
+      const k2 = fixed1 ? `1409` : `"УПД-00001409 "`;
+      const k3 = fixed1 ? `1488` : `"УПД-00001488 "`;
+
+      let d1 = `#ИМЯ?`, c1 = `cell-err`;
+      let d2 = `#ИМЯ?`, c2 = `cell-err`;
+      let d3 = `#ИМЯ?`, c3 = `cell-err`;
+
+      if (fixed0 && !fixed1) {
+        d1 = `#Н/Д`; d2 = `#Н/Д`; d3 = `#Н/Д`;
+      } else if (fixed1 && !fixed2) {
+        d1 = `−61 000,00`; c1 = `cell-err`;
+        d2 = `0,00`; c2 = `cell-ok`;
+        d3 = `+0,42`; c3 = `cell-warn`;
+      } else if (fixed2) {
+        d1 = `0,00`; c1 = `cell-ok`;
+        d2 = `0,00`; c2 = `cell-ok`;
+        d3 = `+0,42`; c3 = `cell-warn`;
+      }
+
+      const foundBox = fixed3
+        ? `<div class="found-lost-box">
+             <strong>✅ Лист «Акт_Поставщика» (обратная проверка ПРОСМОТРX / Power Query):</strong><br>
+             Найдена потерянная строка: <strong>УПД № 1412 • 36 600,00 ₽ (НДС 22% — 6 600 ₽) → «НЕТ В НАШЕЙ 1С!»</strong><br>
+             Контроль сальдо: <code>36 600,00 + 0,42 (УПД № 1488) = 36 600,42 ₽</code> — сошлось копейка в копейку!
+           </div>`
+        : ``;
+
+      document.getElementById(`xlPane`).innerHTML = `
+        <div class="fx-bar">
+          <span class="fx-lbl">fx</span>
+          <span class="fx-val">${fxText}</span>
+        </div>
+        <div class="sheet-area">
+          <div class="sheet-caption">
+            <span>Лист: Наша_1С (фрагмент из 540 строк)</span>
+            <span class="diff-pill ${fixed3 ? `dp-ok` : `dp-bad`}">
+              ${fixed3 ? `✅ Расхождение 36 600,42 ₽ найдено!` : `⚠️ Ненайденное расхождение: 36 600,42 ₽`}
+            </span>
+          </div>
+          <table class="xl">
+            <thead>
+              <tr>
+                <th></th>
+                <th>A (Исходный №)</th>
+                <th>B (Ключ)</th>
+                <th>C (Наша 1С, ₽)</th>
+                <th>D (Разница, ₽)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-h">2</td>
+                <td>УПД-00001408 </td>
+                <td class="${fixed1 ? `cell-ok` : ``}">${k1}</td>
+                <td style="text-align:right;">122 000,00</td>
+                <td style="text-align:right;" class="${c1}">${d1}</td>
+              </tr>
+              <tr>
+                <td class="row-h">3</td>
+                <td>УПД-00001409 </td>
+                <td class="${fixed1 ? `cell-ok` : ``}">${k2}</td>
+                <td style="text-align:right;">244 000,00</td>
+                <td style="text-align:right;" class="${c2}">${d2}</td>
+              </tr>
+              <tr>
+                <td class="row-h">4</td>
+                <td>УПД-00001488 </td>
+                <td class="${fixed1 ? `cell-ok` : ``}">${k3}</td>
+                <td style="text-align:right;">98 500,00</td>
+                <td style="text-align:right;" class="${c3}">${d3}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="font-size:11.8px; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 10px;">
+            <strong>Справка по листу «Акт_Поставщика»:</strong> номера без префиксов (<code>1408</code>, <code>1409</code>, <code>1412</code>, <code>1488</code>); УПД <code>1408</code> разбит на 2 строки (<code>61 000 + 61 000</code>); УПД <code>1488</code> на <code>98 500,42 ₽</code>; есть УПД <code>1412</code> на <code>36 600,00 ₽</code>.
+          </div>
+
+          ${foundBox}
+        </div>
+        <div class="sheet-tabs">
+          <span class="sh-tab">Наша_1С</span>
+          <span class="sh-tab ${fixed3 ? `` : `dim`}">Акт_Поставщика</span>
+        </div>
+      `;
+    }
+
+    function renderAI() {
+      const s = STAGES[stageIdx];
+      const solved = solvedStages[stageIdx];
+
+      let oHtml = ``;
+      s.opts.forEach((o, oi) => {
+        let cls = `opt-btn`;
+        if (pickedOpt === oi) cls += o.ok ? ` ok` : ` bad`;
+        oHtml += `<button class="${cls}" ${solved ? `disabled` : ``} onclick="pickOpt(${oi})">${o.text}</button>`;
+      });
+
+      document.getElementById(`aiPane`).innerHTML = `
+        <div class="ai-head">🤖 Конструктор промпта (Этап ${stageIdx + 1} из 4)</div>
+        <div class="ai-bug">${s.bug}</div>
+        <div class="ai-q">${s.q}</div>
+        <div class="opts">${oHtml}</div>
+        ${isErrNow ? `<div class="fb err"><strong>❌ Эта правка не вылечит таблицу!</strong> ${s.errFb}</div>` : ``}
+        ${solved ? `
+          <div class="fb ok">
+            <strong>✅ Формула исправлена в Excel слева!</strong> ${s.okFb}
+            ${stageIdx < STAGES.length - 1
+              ? `<div><button class="btn-next" onclick="nextStage()">Перейти к Этапу ${stageIdx + 2} →</button></div>`
+              : `<div style="margin-top:8px; font-weight:800;">🏆 Сверка полностью починена — забирайте кодовое слово наверху!</div>`
+            }
+          </div>
+        ` : ``}
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      stageIdx = 0;
+      solvedStages = [false, false, false, false];
+      pickedOpt = null;
+      isErrNow = false;
+      render();
+    }
+
+    function render() {
+      renderDots();
+      renderExcel();
+      renderAI();
+    }
+
+    render();
+  </script>
+</body>
+</html>
