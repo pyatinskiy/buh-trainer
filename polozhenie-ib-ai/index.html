@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Симулятор Word: Положение об ИБ и ИИ в бухгалтерии — тчк баланса</title>
+  <style>
+    :root {
+      --word-blue: #185abd;
+      --word-dark: #103f87;
+      --navy: #0f172a;
+      --bg: #e2e8f0;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 12px;
+    }
+
+    .word-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #f1f5f9;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+      border: 1px solid #94a3b8;
+    }
+
+    .word-titlebar {
+      background: var(--word-dark);
+      color: #ffffff;
+      padding: 9px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .word-file { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+
+    .word-icon {
+      background: #ffffff;
+      color: var(--word-blue);
+      font-weight: 900;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .word-brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #bfdbfe; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+    .word-ribbon {
+      background: var(--word-blue);
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ribbon-tabs { display: flex; gap: 14px; font-size: 12.5px; align-items: center; flex-wrap: wrap; }
+    .ribbon-tab { opacity: 0.8; padding-bottom: 3px; }
+    .ribbon-tab.active { opacity: 1; font-weight: 800; border-bottom: 2px solid #ffffff; }
+
+    .ribbon-progress { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; }
+
+    .mini-bar {
+      width: 130px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      width: 0%;
+      background: #34d399;
+      transition: width 0.35s ease;
+    }
+
+    .trophy-banner {
+      display: none;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 20px 22px;
+      border-bottom: 3px solid var(--green);
+    }
+
+    .trophy-banner.show { display: block; }
+
+    .trophy-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .trophy-left h2 { font-size: 20px; color: #34d399; margin-bottom: 4px; }
+    .trophy-left p { font-size: 13.8px; color: #cbd5e1; max-width: 560px; }
+
+    .trophy-right { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
+
+    @media (max-width: 780px) { .trophy-right { align-items: flex-start; } }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1.5px dashed var(--green);
+      border-radius: 8px;
+      padding: 6px 12px;
+      flex-wrap: wrap;
+    }
+
+    .code-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    .trophy-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-download {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-download:hover { filter: brightness(1.08); }
+
+    .btn-sec {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-sec:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      min-height: 660px;
+    }
+
+    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+
+    .builder-pane {
+      padding: 16px 18px;
+      background: #f8fafc;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .nav-pill {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 12.2px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .nav-pill:hover { border-color: var(--word-blue); }
+    .nav-pill.active { background: var(--word-blue); color: #ffffff; border-color: var(--word-blue); }
+    .nav-pill.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .nav-pill.done.active { background: var(--green-dark); color: #ffffff; }
+
+    .clause-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .clause-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .clause-step {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--word-blue);
+      background: #eff6ff;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .clause-law {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .clause-title { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .clause-why { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+
+    .opt-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 11px 13px;
+      text-align: left;
+      font-size: 13.5px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--word-blue); background: #f0f7ff; }
+    .opt-btn:disabled { cursor: default; opacity: 0.88; }
+
+    .opt-tag {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .opt-btn.is-ok { border-color: var(--green); background: var(--green-soft); color: #064e3b; opacity: 1; }
+    .opt-btn.is-ok .opt-tag { background: var(--green); color: #052e16; border-color: var(--green); }
+    .opt-btn.is-bad { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; opacity: 1; }
+    .opt-btn.is-bad .opt-tag { background: var(--red); color: #ffffff; border-color: var(--red); }
+
+    .fb { margin-top: 12px; border-radius: 8px; padding: 12px 14px; font-size: 13.4px; }
+    .fb.ok { background: var(--green-soft); border: 1px solid #a7f3d0; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+    .fb-head { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+
+    .fb-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-next {
+      background: var(--word-blue);
+      color: #ffffff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13.2px;
+      cursor: pointer;
+    }
+
+    .btn-next:hover { background: var(--word-dark); }
+
+    .btn-retry {
+      background: var(--amber);
+      color: #451a03;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Живой лист А4 справа */
+    .paper-pane {
+      background: #cbd5e1;
+      padding: 16px;
+      overflow-y: auto;
+      max-height: 760px;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      min-height: 620px;
+      padding: 22px 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+      font-family: 'Times New Roman', Georgia, serif;
+      color: #0f172a;
+      font-size: 13px;
+      line-height: 1.44;
+    }
+
+    .approve-box {
+      text-align: right;
+      font-size: 11.5px;
+      margin-bottom: 12px;
+      color: #334155;
+      line-height: 1.35;
+    }
+
+    .doc-header {
+      text-align: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 9px;
+    }
+
+    .doc-header h3 { font-size: 14.5px; font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
+    .doc-header .doc-sub { font-size: 12.2px; font-weight: 700; }
+
+    .doc-clause { margin-bottom: 9px; padding: 6px 8px; border-radius: 4px; }
+    .doc-clause.filled { background: #f0fdf4; border-left: 3px solid var(--green); }
+    .doc-clause.empty {
+      background: #f8fafc;
+      border-left: 3px dashed #cbd5e1;
+      color: #94a3b8;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 11.6px;
+    }
+
+    .doc-clause.just-added { background: #dcfce7; }
+    .doc-clause-h { font-weight: 700; margin-bottom: 2px; color: #0f172a; }
+
+    .word-statusbar {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 7px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="word-shell">
+
+    <div class="word-titlebar">
+      <div class="word-file">
+        <span class="word-icon">W</span>
+        <span>Polozhenie_IB_AI_2027_tchk_balansa.doc — Локальный нормативный акт</span>
+      </div>
+      <div class="word-brand"><span class="brand-dot"></span> тчк баланса</div>
+    </div>
+
+    <div class="word-ribbon">
+      <div class="ribbon-tabs">
+        <span class="ribbon-tab">Файл</span>
+        <span class="ribbon-tab active">Регламент ИБ и ИИ (2027)</span>
+        <span class="ribbon-tab">402-ФЗ • 63-ФЗ • 152-ФЗ • 243-ФЗ</span>
+      </div>
+      <div class="ribbon-progress">
+        <span id="pText">Собрано: 0 / 8 разделов</span>
+        <div class="mini-bar"><div class="mini-fill" id="pBar"></div></div>
+      </div>
+    </div>
+
+    <div class="trophy-banner" id="trophyBanner">
+      <div class="trophy-inner">
+        <div class="trophy-left">
+          <h2 id="tTitle">🏆 Положение об ИБ и ИИ (2027) собрано! Забирайте трофей!</h2>
+          <p>Все 8 разделов локального акта готовы. Скачайте файл <strong>.doc</strong> для Microsoft Word (с грифом утверждения и Листом ознакомления сотрудников!) и адаптируйте под свою компанию!</p>
+        </div>
+        <div class="trophy-right">
+          <div class="code-row">
+            <span style="font-size:12px; color:#94a3b8;">Код Stepik:</span>
+            <span class="code-val" id="codeWord">РЕГЛАМЕНТ-ИИ-2027</span>
+            <button class="btn-sec" id="copyCodeBtn" onclick="copyCode()" style="padding:4px 10px; font-size:12px;">📋 Копировать</button>
+          </div>
+          <div class="trophy-btns">
+            <button class="btn-download" onclick="downloadWord()">📥 Скачать Положение (.doc для Word)</button>
+            <button class="btn-sec" id="copyDocBtn" onclick="copyFullDoc()">📄 Скопировать текст</button>
+            <button class="btn-sec" onclick="resetAll()">↺ Заново</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="builder-pane">
+        <div class="nav-strip" id="navStrip"></div>
+        <div class="clause-box" id="clauseBox"></div>
+      </div>
+      <div class="paper-pane">
+        <div class="a4-sheet" id="a4Sheet"></div>
+      </div>
+    </div>
+
+    <div class="word-statusbar">
+      <span id="statusLeft">Собрано разделов: 0 из 8 • Точность с 1-й попытки: 8 / 8</span>
+      <span>© тчк баланса</span>
+    </div>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      {
+        id: 1,
+        secTitle: `1. Доступ к 1С, права и «Дата запрета изменения данных»`,
+        law: `ст. 19 402-ФЗ • ФСБУ 27/2021`,
+        title: `Замок на прошлые периоды и блокировка уволенных`,
+        why: `Выберите формулировку, которая реально защищает базу 1С и не ломает историю Журнала регистрации:`,
+        options: [
+          {
+            tag: `А`,
+            text: `Менеджерам ставится дата запрета на прошлый месяц, а для главбуха поле оставляется пустым ради удобства работы.`,
+            ok: false,
+            fb: `Опасная привычка: оставляя пустую дату для себя, главбух сам легко случайно перепроведёт прошлый документ, открыв его «просто посмотреть»! Замок нужен всем, включая главбуха!`
+          },
+          {
+            tag: `Б`,
+            text: `Персональные логины (1 человек = 1 учётка), дата запрета всем (включая главбуха) и во всех базах; уволенным снимается галочка входа без удаления карточки.`,
+            ok: true,
+            fb: `Безупречно! Именные логины, дата запрета во всех связанных базах (Бухгалтерия, УТ, ЗУП) и блокировка уволенных без удаления карточки сохраняют Журнал регистрации и историю авторства!`
+          },
+          {
+            tag: `В`,
+            text: `Каждому сотруднику выдаётся персональный логин, а в 18:00 дня увольнения его карточка полностью удаляется из списка пользователей 1С.`,
+            ok: false,
+            fb: `Подвох 1С! Физически удалять карточку уволенного пользователя из справочника нельзя — собьются ссылки на автора документов и история Журнала регистрации! Нужно снять галочку «Вход в программу разрешён».`
+          }
+        ],
+        docText: `1.1. Работа в базах 1С осуществляется строго под именными учётными записями (использование общих логинов запрещено); Журнал регистрации ведётся на уровне «Ошибки, предупреждения, информация, примечания», для критических справочников и документов включена История изменений (версионирование). 1.2. Дата запрета изменения данных устанавливается во всех связанных базах (1С:Бухгалтерия, 1С:УТ, 1С:ЗУП) для всех пользователей, включая главного бухгалтера. 1.3. В день увольнения сотрудника до 18:00 отключается флаг «Вход в программу разрешён» без физического удаления карточки пользователя.`
+      },
+      {
+        id: 2,
+        secTitle: `2. Резервное копирование баз 1С и 5-летний электронный архив`,
+        law: `Формула 3-2-1-1-0 • ФСБУ 27/2021`,
+        title: `Защита от шифровальщика, сбоев облака и утраты ЭДО`,
+        why: `Какой регламент резервного копирования действительно спасёт 5 лет учёта?`,
+        options: [
+          {
+            tag: `А`,
+            text: `При работе в арендованной облачной 1С локальные копии .dt не требуются, а оригиналы УПД хранятся бессрочно в кабинете оператора ЭДО.`,
+            ok: false,
+            fb: `Опасное заблуждение! Аварии ЦОДов (вспомните октябрь 2026 года!) и смена оператора ЭДО легко оставляют без данных: локальная копия .dt и собственный 5-летний архив ЭДО обязательны!`
+          },
+          {
+            tag: `Б`,
+            text: `Ежедневное копирование файла 1Cv8.1CD днём на раздел диска D того же ПК плюс сохранение печатных форм PDF с синими штампами ЭП.`,
+            ok: false,
+            fb: `Сразу три ловушки: копирование активного 1Cv8.1CD днём даёт «битый» файл, диск D на том же ПК погибает вместе с базой, а PDF с синим штампиком — просто картинка, а не оригинал!`
+          },
+          {
+            tag: `В`,
+            text: `Ночной автобэкап при 0 сеансах по правилу 3-2-1-1-0 (с офлайн-диском и проверкой раз в квартал) + локальный 5-летний архив ЭДО в РФ (.xml + .sig с меткой времени).`,
+            ok: true,
+            fb: `Золотой стандарт 2027 года! Отключаемый зашифрованный офлайн-диск, квартальный тест восстановления («0» ошибок) и полный контейнер ЭДО (.xml УПД 5.03 + .sig CAdES-X Long + МЧД + УУД) в РФ!`
+          }
+        ],
+        docText: `2.1. Резервное копирование баз 1С (Бухгалтерия, ЗУП, УТ) выполняется автоматически в ночное время (при отсутствии активных сеансов) по правилу 3-2-1-1-0: не менее трёх копий на двух разных носителях, включая зашифрованную копию вне офиса (строго в РФ) и отключаемую офлайн-копию. Раз в квартал выполняется тестовое восстановление копии. 2.2. По ФСБУ 27/2021 электронные документы ЭДО хранятся локально на территории РФ не менее 5 лет в полном контейнере (.xml УПД 5.03, откреплённые подписи .sig с меткой доверенного времени, МЧД и УУД).`
+      },
+      {
+        id: 3,
+        secTitle: `3. Электронные подписи (УКЭП), МЧД и Клиент-Банк`,
+        law: `Закон № 63-ФЗ • Закон № 161-ФЗ`,
+        title: `Запрет чужой флешки и защита платежей`,
+        why: `Как безопасно закрепить работу с УКЭП, доверенностями и отправкой платёжек?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Передача УКЭП директора запрещена даже под расписку; сотрудники работают с личной УКЭП + узкой МЧД (без кода 21 и передоверия); обмен с банком — 1С:ДиректБанк + сверка СМС на отдельном телефоне.`,
+            ok: true,
+            fb: `Идеально! Закрыты сразу все 4 дыры: запрет чужой флешки по 63-ФЗ, минимальные коды МЧД (ФНС и отдельно СФР), уход от уязвимого 1c_to_kl.txt и принцип независимого канала СМС!`
+          },
+          {
+            tag: `Б`,
+            text: `На время отпуска директора его токен ФНС хранится у главбуха под расписку, а выгрузка платежей идёт через 1c_to_kl.txt со сверкой СМС на том же ПК.`,
+            ok: false,
+            fb: `Частная расписка не отменяет Закон № 63-ФЗ, открытый файл 1c_to_kl.txt подменяется трояном за 0,01 сек., а пересылка СМС на тот же компьютер убивает двухфакторную защиту!`
+          },
+          {
+            tag: `В`,
+            text: `Сотрудникам выпускается единая МЧД формата 5.03 с кодом 01 (полные полномочия) на 5 лет, действующая одновременно для ФНС и СФР.`,
+            ok: false,
+            fb: `Код 01 открывает доступ к деньгам на ЕНС и уточнёнкам по НДС, а формат ФНС 5.03 вообще не принимается Социальным фондом (для ЕФС-1 и СЭДО нужна отдельная узкая МЧД СФР!).`
+          }
+        ],
+        docText: `3.1. Передача носителей с УКЭП руководителя и PIN-кодов третьим лицам (включая главного бухгалтера под расписку) запрещена (Закон № 63-ФЗ). Сотрудники подписывают документы личной УКЭП физлица на основании узких МЧД сроком до 1 года без права передоверия (отдельно для ФНС и СФР); денежный код 21 (ЕНС) помощникам не выдаётся. 3.2. Обмен с банками ведётся через прямой защищённый канал (1С:ДиректБанк) в отдельном «чистом» профиле браузера без сторонних расширений с обязательной сверкой количества и суммы пакета по СМС на отдельном телефоне.`
+      },
+      {
+        id: 4,
+        secTitle: `4. Антифрод: смена реквизитов, дипфейки и квишинг`,
+        law: `BEC • Антифрод 2.0 • ст. 187 УК РФ`,
+        title: `Фильтр против поддельных счетов, видео-кружочков и QR-кодов`,
+        why: `Какое правило гарантированно останавливает социальную инженерию 2027 года?`,
+        options: [
+          {
+            tag: `А`,
+            text: `При письме о смене банка с настоящего корпоративного домена поставщика достаточно уточнить реквизиты звонком по телефону из присланного PDF-счёта.`,
+            ok: false,
+            fb: `Классическая ловушка BEC-атак: почту поставщика могли взломать, а в присланный поддельный PDF мошенники заранее вписали телефон своего сообщника! Звонить можно только по старому номеру из 1С!`
+          },
+          {
+            tag: `Б`,
+            text: `Смена реквизитов проверяется звонком по старому номеру из 1С (Call-Back) и письмом в ЭДО; при кружочке «директора» — звонок по сотовой связи + стоп-слово; полный запрет диктовать СМС-коды.`,
+            ok: true,
+            fb: `Броня на 100%! Call-Back по старому номеру + ЭДО убивают BEC-атаки, звонок по GSM со стоп-словом ломает любой видео-дипфейк, а запрет диктовать СМС-коды и прогонять чужие переводы защищает от дропперства!`
+          },
+          {
+            tag: `В`,
+            text: `Срочные переводы по видео-кружочку директора разрешены без обратного звонка на суммы до 1 500 000 ₽, если голос и лицо визуально узнаваемы.`,
+            ok: false,
+            fb: `Нейросети 2027 года легко копируют голос и лицо за 15 секунд — запрет на обратный звонок в срочном сообщении сам по себе является 100% маркером дипфейка!`
+          }
+        ],
+        docText: `4.1. Любая смена банковских реквизитов контрагента подтверждается исключительно обратным звонком (Call-Back) по прежнему проверенному номеру из договора/1С и официальным письмом в ЭДО с УКЭП руководителя. 4.2. При получении срочных распоряжений об оплате через мессенджер (включая голосовые и видео-кружочки) перевод блокируется до личного звонка руководителю по сотовой связи и проверки условленного стоп-слова. 4.3. Сотрудникам категорически запрещено диктовать любые СМС/Push-коды по телефону, оплачивать налоги по бумажным квитанциям на счета 40702..., совершать покупки на сторонних ссылках вне официальных сервисов и использовать личные карты для чужих переводов (ст. 187 УК РФ).`
+      },
+      {
+        id: 5,
+        secTitle: `5. Персональные данные, 1С:ЗУП и регламент 24 часов`,
+        law: `152-ФЗ • 420-ФЗ • 156-ФЗ • Приказ РКН № 179`,
+        title: `Защита «Форт Нокса» 1С:ЗУП без паранойи`,
+        why: `Выберите юридически точную и реалистичную редакцию раздела по ПДн:`,
+        options: [
+          {
+            tag: `А`,
+            text: `Согласия на зарплатный банк и ДМС вшиваются в трудовой договор; расчётные листки рассылаются общим PDF в чат отдела; лишние сканы удаляются через Shift+Delete.`,
+            ok: false,
+            fb: `Тройной штраф: вшитое согласие нарушает Закон № 156-ФЗ (300–700 тыс. ₽), общий файл зарплат нарушает ст. 88 ТК РФ, а простое Shift+Delete не соответствует Приказу РКН № 179!`
+          },
+          {
+            tag: `Б`,
+            text: `При пропаже флешки с ЗУП компания выжидает 3 дня до уведомления РКН, а выдача наличной зарплаты по ведомости Т-53 полностью запрещается.`,
+            ok: false,
+            fb: `Опоздание свыше 24 часов грозит штрафом 1–3 млн ₽ (ч. 11 ст. 13.11 КоАП), а ведомость Т-53 абсолютно законна по Указанию ЦБ № 3210-У (достаточно прикрывать чужие строки чистым листом бумаги!).`
+          },
+          {
+            tag: `В`,
+            text: `Доступ в 1С:ЗУП ограничен; расчётники выдаются персонально (на Т-53 чужие строки прикрываются листом); согласия — строго отдельно (156-ФЗ); лишние сканы уничтожаются по Акту № 179; при утечке — РКН за 24 ч.`,
+            ok: true,
+            fb: `Идеальный баланс закона и здравого смысла! И «Форт Нокс» по 420-ФЗ / 156-ФЗ / № 179 соблюдён, и никакой бессмысленной обклейки ведомости Т-53 скотчем!`
+          }
+        ],
+        docText: `5.1. Доступ к 1С:ЗУП и сведениям о состоянии здоровья (больничные СЭДО, справки об инвалидности) предоставляется строго уполномоченным лицам. Расчётные листки выдаются персонально (при наличной выдаче по ведомости Т-53 соседние строки прикрываются чистым листом/трафаретом). 5.2. Согласия на передачу ПДн третьим лицам (банк, ДМС, брони командировок) и на распространение (ст. 10.1 152-ФЗ) оформляются строго отдельными документами (Закон № 156-ФЗ). Избыточные копии паспортов не хранятся и уничтожаются с оформлением Акта и выгрузки лога (Приказ РКН № 179, хранение 3 года). 5.3. При подозрении на утечку ПДн ответственный немедленно инициирует подачу уведомления в РКН (в течение 24 часов; итогов расследования — 72 часа).`
+      },
+      {
+        id: 6,
+        secTitle: `6. Правила работы с ИИ: «Светофор» и обезличивание`,
+        law: `Закон № 243-ФЗ • Приказ РКН № 140`,
+        title: `Что можно и нельзя загружать в нейросети в 2027 году`,
+        why: `Какая формулировка защищает компанию от утечек в публичные чат-боты и сохраняет пользу ИИ?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Запрещено грузить в публичные чаты ЗУП, выписки и «сырые» ОСВ/договоры; перед открытым ИИ — обезличивание по Приказу РКН № 140 (прямые и косвенные признаки); работа с реальными ПДн — только в локальном или российском корпоративном контуре ИИ.`,
+            ok: true,
+            fb: `Точно в цель! Чётко разделены публичные чаты (только обезличивание + формулы Excel по описанию столбцов!) и защищённые контуры (локальный On-Premise или российский B2B-ИИ с договором по ч. 3 ст. 6 152-ФЗ)!`
+          },
+          {
+            tag: `Б`,
+            text: `Загрузка выгрузок 1С:ЗУП и банковских выписок в зарубежные публичные чаты разрешена, если сотрудник отключил в настройках чата галочку «Улучшать модель».`,
+            ok: false,
+            fb: `Выключенная галочка обучения НЕ переносит зарубежный сервер в Россию и НЕ отменяет ст. 12 и ч. 5 ст. 18 Закона № 152-ФЗ о локализации ПДн граждан РФ!`
+          },
+          {
+            tag: `В`,
+            text: `Для анализа 5 ступеней НДФЛ в публичном ИИ достаточно убрать фамилии, оставив название компании и уникальные должности, а все оклады умножить на коэффициент 0,43.`,
+            ok: false,
+            fb: `Двойная ошибка: название компании + «Генеральный директор» деобезличивается через ЕГРЮЛ (косвенный идентификатор!), а умножение на 0,43 ломает жёсткие пороги 5 ступеней НДФЛ (2,4 млн ₽)!`
+          }
+        ],
+        docText: `6.1. В публичные облачные чат-боты ИИ запрещается загружать выгрузки 1С:ЗУП, банковские выписки, «сырые» ОСВ по счетам 60/62/70/71, книги покупок/продаж и договоры с реквизитами. 6.2. Перед передачей текстов и таблиц в открытый ИИ выполняется обязательное обезличивание по Приказу РКН № 140 (удаление прямых и косвенных идентификаторов, раздельное хранение таблицы-ключа локально; для формул Excel описывается только структура столбцов). 6.3. Обработка необработанных документов с ПДн с помощью ИИ допускается исключительно в локальном контуре (On-Premise) либо в закрытом российском корпоративном ИИ-контуре при наличии запрета дообучения (Zero Data Retention) и поручения по ч. 3 ст. 6 Закона № 152-ФЗ.`
+      },
+      {
+        id: 7,
+        secTitle: `7. Фактчекинг ответов ИИ и персональная ответственность человека`,
+        law: `Закон № 243-ФЗ • НК РФ • 402-ФЗ`,
+        title: `Контроль галлюцинаций и принцип «проводит только человек»`,
+        why: `Как правильно закрепить в регламенте границу между программой/ИИ и бухгалтером?`,
+        options: [
+          {
+            tag: `А`,
+            text: `Ответы локальных моделей (On-Premise) и встроенных ассистентов не требуют фактчекинга, а при налоговой ошибке ответственность несёт разработчик ИИ по Закону № 243-ФЗ.`,
+            ok: false,
+            fb: `Локальный ИИ защищает от утечек, но НЕ отменяет галлюцинаций и даты среза знаний — а за ошибки в декларациях по НК РФ всегда отвечает компания и должностное лицо!`
+          },
+          {
+            tag: `Б`,
+            text: `ИИ и OCR — вспомогательные инструменты; фактчекинг всех ссылок на НК РФ/ФСБУ 2027 по официальным первоисточникам, проверку формул Excel и проведение документов в 1С всегда выполняет лично человек-бухгалтер.`,
+            ok: true,
+            fb: `Абсолютно точно! 1С — это программа, ИИ — «быстрый стажёр», а финальную проверку по официальным источникам (pravo.gov.ru, minfin.gov.ru, nalog.gov.ru) и кнопку «Провести» всегда контролирует человек!`
+          },
+          {
+            tag: `В`,
+            text: `Ссылки на письма Минфина в ответах ИИ можно не проверять, если индекс письма совпадает с реальным департаментом (например, 03-07-11/... по НДС).`,
+            ok: false,
+            fb: `Нейросеть отлично знает реальные индексы департаментов (03-07-11) и приклеивает к ним выдуманный «хвост» цифр! Проверять в первоисточниках нужно весь номер целиком!`
+          }
+        ],
+        docText: `7.1. Технологии ИИ и OCR-распознавания первички являются исключительно вспомогательными инструментами. Программа 1С и сервисы ИИ не принимают самостоятельных учётных решений — проверку черновиков (итогов, ставок НДС 22%/10%/7%/5%/0%, статуса УПД и живых подписей) и проведение документов всегда осуществляет лично уполномоченный сотрудник бухгалтерии (включая контроль настроенных человеком регламентных заданий). 7.2. Любые ссылки на законы, ФСБУ и письма ведомств, полученные от ИИ, подлежат обязательному фактчекингу по официальным правовым первоисточникам (pravo.gov.ru, nalog.gov.ru, minfin.gov.ru) до использования в учёте и ответах ФНС.`
+      },
+      {
+        id: 8,
+        secTitle: `8. Реагирование на шифровальщик (09:05) и принцип разумного риска`,
+        law: `ст. 81, 112 НК РФ • ст. 4.1.1 КоАП РФ`,
+        title: `Протокол первых 15 минут при ЧП и здоровый риск-менеджмент`,
+        why: `Завершаем Положение чётким планом действий при кибератаке и разумным подходом к рискам:`,
+        options: [
+          {
+            tag: `А`,
+            text: `При появлении окна шифровальщика немедленно подключить к заражённому ПК внешний USB-диск с чистым бэкапом для быстрого восстановления базы до сдачи НДС.`,
+            ok: false,
+            fb: `Смертельная ошибка первых минут: активный шифровальщик мгновенно зашифрует и подключённый внешний USB-диск — компания потеряет последнюю чистую копию!`
+          },
+          {
+            tag: `Б`,
+            text: `При атаке за день до НДС пропустить срок сдачи декларации до полного восстановления 1С, отложить уведомление РКН и не обращаться в полицию.`,
+            ok: false,
+            fb: `Пропуск срока НДС грозит штрафом ст. 119 и блокировкой счёта, молчание > 24 ч. для РКН стоит 1–3 млн ₽, а без талона КУСП тяжелее снизить штрафы по ст. 112 НК РФ!`
+          },
+          {
+            tag: `В`,
+            text: `В первые 30 сек. отключить сеть/Wi-Fi, вытащить токены УКЭП (НЕ втыкать бэкап в заражённый ПК!), с чистого ПК сдать НДС по данным ЭДО/банка (+ уточнёнка по ст. 81 НК), подать в РКН за 24 ч., взять КУСП и соблюдать соразмерность мер риска.`,
+            ok: true,
+            fb: `Финальный аккорд мастера! Чёткий 15-минутный протокол спасения, честное оповещение команды директором, соблюдение сроков НДС и РКН + здравый риск-менеджмент без паранойи!`
+          }
+        ],
+        docText: `8.1. При выявлении признаков вируса-шифровальщика сотрудник в первые 30 секунд отключает сетевой кабель и Wi-Fi, извлекает USB-токены УКЭП, голосом предупреждает коллег и НЕ подключает чистые внешние носители с бэкапами к заражённому ПК. Выкуп вымогателям не выплачивается. 8.2. Руководитель выпускает оперативное обращение к персоналу; бухгалтерия с чистого устройства обеспечивает сдачу отчётности в срок (с последующей уточнённой декларацией по ст. 81 НК РФ), подаёт уведомление в РКН за 24 часа (при риске утечки ПДн) и заявление в полицию (талон КУСП). 8.3. Меры контроля в бухгалтерии применяются на основе матрицы рисков и принципа экономической соразмерности.`
+      }
+    ];
+
+    let cur = 0;
+    let lastAdded = null;
+    let state = SECTIONS.map(() => ({ solved: false, pick: null, wrongNow: false, hadMistake: false }));
+
+    function updateProgress() {
+      const done = state.filter(s => s.solved).length;
+      const mistakes = state.filter(s => s.hadMistake).length;
+      const firstTry = SECTIONS.length - mistakes;
+      const pct = Math.round((done / SECTIONS.length) * 100);
+
+      document.getElementById(`pText`).textContent = `Собрано: ` + done + ` / ` + SECTIONS.length + ` разделов`;
+      document.getElementById(`pBar`).style.width = pct + `%`;
+      document.getElementById(`statusLeft`).textContent = `Собрано разделов: ` + done + ` из ` + SECTIONS.length + ` • С 1-й попытки: ` + firstTry + ` / ` + SECTIONS.length;
+
+      const banner = document.getElementById(`trophyBanner`);
+      if (done === SECTIONS.length) {
+        banner.classList.add(`show`);
+        document.getElementById(`tTitle`).textContent = firstTry === SECTIONS.length
+          ? `🏆 Безупречное Положение (8 из 8 с 1-й попытки)! Забирайте трофей!`
+          : `🏆 Положение об ИБ и ИИ собрано (` + firstTry + ` из 8 с 1-й попытки)!`;
+      } else {
+        banner.classList.remove(`show`);
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById(`navStrip`);
+      nav.innerHTML = ``;
+      SECTIONS.forEach((s, i) => {
+        const btn = document.createElement(`button`);
+        btn.className = `nav-pill` + (i === cur ? ` active` : ``) + (state[i].solved ? ` done` : ``);
+        btn.textContent = (state[i].solved ? `✅ ` : ``) + `Разд. ` + s.id;
+        btn.onclick = () => { cur = i; render(); };
+        nav.appendChild(btn);
+      });
+    }
+
+    function pickOpt(oi) {
+      const s = SECTIONS[cur];
+      const st = state[cur];
+      if (st.solved || st.wrongNow) return;
+      st.pick = oi;
+      if (s.options[oi].ok) {
+        st.solved = true;
+        st.wrongNow = false;
+        lastAdded = s.id;
+      } else {
+        st.wrongNow = true;
+        st.hadMistake = true;
+      }
+      render();
+      if (st.solved) {
+        const el = document.getElementById(`sec-doc-` + s.id);
+        if (el) el.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    function retryCur() {
+      state[cur].pick = null;
+      state[cur].wrongNow = false;
+      render();
+    }
+
+    function nextUnsolved() {
+      const after = state.findIndex((x, i) => !x.solved && i > cur);
+      if (after !== -1) cur = after;
+      else {
+        const first = state.findIndex(x => !x.solved);
+        if (first !== -1) cur = first;
+        else { window.scrollTo({ top: 0, behavior: `smooth` }); return; }
+      }
+      render();
+    }
+
+    function renderBuilder() {
+      const s = SECTIONS[cur];
+      const st = state[cur];
+      let optsHtml = ``;
+      s.options.forEach((o, i) => {
+        let cls = `opt-btn`;
+        if (st.pick === i) cls += o.ok ? ` is-ok` : ` is-bad`;
+        const dis = (st.solved || st.wrongNow) ? `disabled` : ``;
+        optsHtml += `<button class="${cls}" ${dis} onclick="pickOpt(${i})"><span class="opt-tag">${o.tag}</span><span>${o.text}</span></button>`;
+      });
+
+      let fbHtml = ``;
+      if (st.pick !== null) {
+        const ch = s.options[st.pick];
+        if (st.wrongNow) {
+          fbHtml = `
+            <div class="fb err">
+              <div class="fb-head">⚠️ Рискованная формулировка — в Положение не включаем!</div>
+              <div>${ch.fb}</div>
+              <div class="fb-actions"><button class="btn-retry" onclick="retryCur()">↺ Выбрать безопасную норму</button></div>
+            </div>
+          `;
+        } else if (st.solved) {
+          const allDone = state.every(x => x.solved);
+          fbHtml = `
+            <div class="fb ok">
+              <div class="fb-head">✅ Раздел ${s.id} встроен в Положение справа!</div>
+              <div>${ch.fb}</div>
+              <div class="fb-actions">
+                <span style="font-size:12.5px; font-weight:700;">Раздел ${s.id} из ${SECTIONS.length} утверждён</span>
+                <button class="btn-next" onclick="nextUnsolved()">${allDone ? `🏆 Скачать Word и забрать код ↑` : `Следующий раздел →`}</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById(`clauseBox`).innerHTML = `
+        <div class="clause-meta">
+          <span class="clause-step">Раздел ${s.id} из ${SECTIONS.length}</span>
+          <span class="clause-law">${s.law}</span>
+        </div>
+        <div class="clause-title">${s.title}</div>
+        <div class="clause-why">${s.why}</div>
+        <div class="opt-list">${optsHtml}</div>
+        ${fbHtml}
+      `;
+    }
+
+    function renderPaper() {
+      let body = ``;
+      SECTIONS.forEach((s, i) => {
+        if (state[i].solved) {
+          const fl = lastAdded === s.id ? ` just-added` : ``;
+          body += `<div class="doc-clause filled${fl}" id="sec-doc-${s.id}"><div class="doc-clause-h">${s.secTitle}</div><div>${s.docText}</div></div>`;
+        } else {
+          body += `<div class="doc-clause empty" id="sec-doc-${s.id}"><strong>${s.secTitle}</strong> — [ожидает выбора в конструкторе слева...]</div>`;
+        }
+      });
+
+      document.getElementById(`a4Sheet`).innerHTML = `
+        <div class="approve-box">
+          <strong>УТВЕРЖДАЮ</strong><br>
+          Генеральный директор ООО «тчк баланса»<br>
+          _____________ / И.П. Петров /<br>
+          Приказ № ___ от «___» ________ 2027 г.
+        </div>
+        <div class="doc-header">
+          <h3>ПОЛОЖЕНИЕ</h3>
+          <div class="doc-sub">о кибербезопасности 1С/ЭДО, защите персональных данных и использовании искусственного интеллекта в бухгалтерии (редакция 2027 года)</div>
+        </div>
+        ${body}
+      `;
+    }
+
+    function buildWordHtml() {
+      let body = ``;
+      SECTIONS.forEach(s => {
+        body += `<p style="font-weight:bold; margin:11pt 0 4pt 0;">${s.secTitle}</p><p style="text-align:justify; margin:0 0 8pt 0;">${s.docText}</p>`;
+      });
+
+      return `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset='utf-8'>
+<title>Положение об ИБ и ИИ в бухгалтерии 2027 — тчк баланса</title>
+<style>
+  @page { size: A4; margin: 20mm 15mm 20mm 25mm; }
+  body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.35; color: #000000; }
+  .approve { text-align: right; font-size: 11pt; margin-bottom: 16pt; }
+  h1 { text-align: center; font-size: 14pt; margin: 0 0 4pt 0; text-transform: uppercase; }
+  h2 { text-align: center; font-size: 12pt; margin: 0 0 14pt 0; font-weight: bold; }
+  table.fam { width: 100%; border-collapse: collapse; margin-top: 14pt; font-size: 10.5pt; }
+  table.fam th, table.fam td { border: 1px solid #333333; padding: 6pt; text-align: left; }
+  .note { font-size: 9.5pt; color: #555555; margin-top: 18pt; border-top: 1px solid #cccccc; padding-top: 6pt; }
+</style>
+</head>
+<body>
+  <div class="approve">
+    <b>УТВЕРЖДАЮ</b><br>
+    Генеральный директор<br>
+    _____________________________ (Наименование организации)<br>
+    _______________ / _______________________ /<br>
+    Приказ № _____ от «____» _______________ 2027 г.
+  </div>
+  <h1>ПОЛОЖЕНИЕ</h1>
+  <h2>о кибербезопасности 1С/ЭДО, защите персональных данных и использовании технологий искусственного интеллекта в бухгалтерии (редакция 2027 года)</h2>
+  ${body}
+  <p style="font-weight:bold; margin:16pt 0 6pt 0;">ЛИСТ ОЗНАКОМЛЕНИЯ РАБОТНИКОВ С ПОЛОЖЕНИЕМ</p>
+  <table class="fam">
+    <tr><th>№</th><th>ФИО сотрудника</th><th>Должность</th><th>Дата</th><th>Подпись</th></tr>
+    <tr><td>1</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>2</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>3</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>4</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  </table>
+  <p class="note">Локальный нормативный акт подготовлен в рамках курса «Бухгалтерская энциклопедия в 10 томах. Том 10» • Актуально на 2027 год (перед утверждением впишите реквизиты вашей организации и при необходимости согласуйте с кадровой/юридической службой) • © тчк баланса</p>
+</body>
+</html>`;
+    }
+
+    function downloadWord() {
+      const content = String.fromCharCode(0xFEFF) + buildWordHtml();
+      const blob = new Blob([content], { type: `application/msword;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `Polozhenie_IB_AI_2027_tchk_balansa.doc`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    }
+
+    function copyFullDoc() {
+      let plain = `ПОЛОЖЕНИЕ о кибербезопасности 1С/ЭДО, защите персональных данных и использовании ИИ в бухгалтерии (2027)\n\n`;
+      SECTIONS.forEach(s => { plain += s.secTitle + `\n` + s.docText + `\n\n`; });
+      plain += `© тчк баланса`;
+      copyText(plain, `copyDocBtn`, `✅ Текст скопирован!`, `📄 Скопировать текст`);
+    }
+
+    function copyCode() {
+      copyText(document.getElementById(`codeWord`).textContent, `copyCodeBtn`, `✅ Скопировано!`, `📋 Копировать`);
+    }
+
+    function copyText(text, btnId, okLbl, origLbl) {
+      const btn = document.getElementById(btnId);
+      const done = () => {
+        btn.textContent = okLbl;
+        setTimeout(() => { btn.textContent = origLbl; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      cur = 0;
+      lastAdded = null;
+      state = SECTIONS.map(() => ({ solved: false, pick: null, wrongNow: false, hadMistake: false }));
+      render();
+    }
+
+    function render() {
+      updateProgress();
+      renderNav();
+      renderBuilder();
+      renderPaper();
+    }
+
+    render();
+  </script>
+</body>
+</html>
