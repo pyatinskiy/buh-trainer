@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Конструктор ответа на требование ФНС | тчк баланса</title>
+  <style>
+    :root {
+      --ink: #1f2937;
+      --slate: #374151;
+      --muted: #6b7280;
+      --border: #cbd5e1;
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --blue-bg: #eff6ff;
+      --gold: #ffdd2d;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-bg: #ecfdf5;
+      --amber-bg: #fffbeb;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #e5e7eb;
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.46;
+      padding: 10px;
+    }
+    .container { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+
+    /* TOP REQUIREMENT CARD */
+    .fns-card { background: #fff; border: 1px solid #9ca3af; border-radius: 8px; box-shadow: 0 4px 14px rgba(15,23,42,0.08); overflow: hidden; }
+    .fns-head { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .fns-badge { display: inline-block; padding: 2px 8px; background: var(--gold); color: #111827; font-weight: 900; font-size: 11.5px; border-radius: 4px; margin-right: 6px; }
+    .hud-strip { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12.2px; }
+    .hud-pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 3px 9px; font-weight: 700; }
+    .hud-pill strong { color: #fde047; }
+    .fns-body { padding: 10px 14px; overflow-x: auto; }
+    .fns-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--slate); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
+    .req-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .req-table th { text-align: left; padding: 5px 7px; border-bottom: 1.5px solid #111827; background: #f8fafc; font-size: 11.4px; }
+    .req-table td { padding: 5px 7px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    .req-row.done { background: #f0fdf4; opacity: 0.82; }
+    .b-todo { display: inline-block; background: #fef3c7; color: #b45309; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+    .b-done { display: inline-block; background: #dcfce7; color: #15803d; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+
+    /* WORKSTATION */
+    .work-win { background: #fff; border: 1px solid #9ca3af; border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,0.12); overflow: hidden; }
+    .win-top { background: #f1f5f9; border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 12.8px; }
+    .win-tabs { background: #e2e8f0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; padding: 5px 10px 0; gap: 4px; }
+    .win-tab { background: #cbd5e1; border: 1px solid #94a3b8; border-bottom: none; padding: 6px 12px; font-size: 12.3px; font-weight: 600; color: #334155; border-radius: 5px 5px 0 0; cursor: pointer; font-family: inherit; }
+    .win-tab.active { background: #fff; color: #0f172a; font-weight: 700; border-top: 2.5px solid var(--blue); margin-bottom: -1px; padding-bottom: 7px; }
+    .win-tab.done-tab { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .win-tab.done-tab.active { background: #fff; border-top: 2.5px solid var(--green); }
+    .win-body { padding: 15px; }
+    .st-title { font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 3px; }
+    .st-sub { font-size: 12.8px; color: var(--muted); margin-bottom: 12px; }
+
+    .panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px 13px; margin-bottom: 11px; background: #fff; }
+    .panel-q { font-weight: 700; font-size: 13.8px; margin-bottom: 8px; color: var(--navy); }
+    .opt-grid { display: grid; gap: 6px; }
+    .opt-btn, .tactic-btn { text-align: left; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 8px 11px; font-size: 13px; color: var(--ink); cursor: pointer; font-family: inherit; }
+    .opt-btn:hover:not(:disabled), .tactic-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-bg); }
+    .opt-btn.ok, .tactic-btn.ok { background: var(--green-bg); border-color: var(--green); color: #14532d; font-weight: 700; }
+    .opt-btn.bad, .tactic-btn.bad { background: var(--red-bg); border-color: var(--red); color: #991b1b; }
+    .tactic-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .tactic-btn { flex: 1 1 170px; text-align: center; font-weight: 600; font-size: 12.5px; }
+
+    .msg { margin-top: 8px; padding: 8px 10px; border-radius: 6px; font-size: 12.6px; display: none; }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    /* STAGE 3 */
+    .censor-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 7px; padding: 12px; font-size: 13.5px; line-height: 1.82; }
+    .pii-chip { display: inline-block; background: #fee2e2; color: #991b1b; border: 1px dashed #ef4444; border-radius: 5px; padding: 1px 6px; font-weight: 700; cursor: pointer; margin: 0 2px; }
+    .pii-chip:hover { background: #fecaca; }
+    .pii-chip.masked { background: #dcfce7; color: #14532d; border: 1px solid var(--green); cursor: default; }
+    .mine-grid { display: grid; gap: 7px; }
+    .mine-card { border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px; background: #f8fafc; cursor: pointer; font-size: 13px; }
+    .mine-card:hover { border-color: var(--blue); background: var(--blue-bg); }
+    .mine-card.defused { background: var(--green-bg); border-color: var(--green); color: #14532d; cursor: default; }
+    .mine-card.safe-hit { background: var(--amber-bg); border-color: #f59e0b; }
+
+    /* STAGE 4 */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .field label { display: block; font-size: 11.8px; font-weight: 700; color: var(--slate); margin-bottom: 3px; }
+    .field input { width: 100%; padding: 6px 9px; border: 1px solid #94a3b8; border-radius: 5px; font-size: 13px; font-family: inherit; }
+    .letter-box { background: #fff; border: 1px solid #94a3b8; border-radius: 6px; padding: 16px 18px; font-family: Georgia, 'Times New Roman', serif; font-size: 13.3px; line-height: 1.52; color: #111827; margin-bottom: 12px; }
+    .letter-head { text-align: right; margin-bottom: 10px; font-size: 12.6px; }
+    .letter-title { text-align: center; font-weight: 700; margin: 9px 0; font-size: 13.8px; }
+    .letter-box p { margin-bottom: 8px; }
+
+    .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .btn { padding: 8px 15px; border-radius: 6px; border: 1px solid transparent; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-gold { background: linear-gradient(180deg, #ffe45e 0%, #f7cb15 100%); border-color: #b5940c; color: #1c1917; }
+    .btn-ghost { background: #e2e8f0; color: var(--ink); border-color: var(--border); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .victory { margin-top: 14px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 10px; padding: 16px 18px; border: 2px solid var(--gold); text-align: center; }
+    .code-box { display: inline-block; margin: 9px auto; padding: 8px 24px; background: rgba(255,221,45,0.16); border: 1.5px dashed #fde047; border-radius: 8px; font-family: monospace; font-size: 23px; font-weight: 900; letter-spacing: 2px; color: #fde047; }
+
+    .footer { background: #f9fafb; border-top: 1px solid #e5e7eb; padding: 7px 14px; display: flex; justify-content: space-between; font-size: 11.8px; color: var(--muted); flex-wrap: wrap; gap: 6px; }
+    .toast { position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 12.8px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 999; }
+    .toast.show { opacity: 1; }
+    .hidden { display: none; }
+
+    @media (max-width: 760px) {
+      .form-grid { grid-template-columns: 1fr; }
+      body { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. TOP REQUIREMENT TRACKER -->
+  <div class="fns-card">
+    <div class="fns-head">
+      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-weight:700; font-size:13.2px;">
+        <span class="fns-badge">ФНС • ТКС</span>
+        <span>Требование № 14-08/2027-492 — ООО «тчк баланса» (ОСНО, НДС 22%, прибыль 25%)</span>
+      </div>
+      <div class="hud-strip">
+        <span class="hud-pill">Защита: <strong id="hudScore">0 / 100</strong></span>
+        <span class="hud-pill">Спасено: <strong id="hudSaved">0 ₽</strong></span>
+      </div>
+    </div>
+    <div class="fns-body">
+      <div class="fns-meta">
+        <span>Отправлено оператором ЭДО: <strong>пн, 12.04.2027</strong> • Основание: <strong>п. 2 ст. 93.1 НК РФ</strong> (вне рамок проверок)</span>
+        <span>Пункты требования: <strong id="topProgress" style="color:#15803d;">0 из 6 разобрано</strong></span>
+      </div>
+      <table class="req-table">
+        <thead>
+          <tr>
+            <th style="width:8%;">Пункт</th>
+            <th style="width:76%;">Что запросила инспекция</th>
+            <th style="width:16%;">Статус</th>
+          </tr>
+        </thead>
+        <tbody id="reqSummaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. MAIN WORKSTATION -->
+  <div class="work-win">
+    <div class="win-top">
+      <div><strong>Конструктор ответа на требование ФНС (2027)</strong> — ТКС + ИИ-аудит + Word</div>
+      <div style="font-size:12px; color:#475569;">Пройдите 4 вкладки подряд, чтобы скачать готовый бланк и получить кодовое слово</div>
+    </div>
+
+    <div class="win-tabs" id="winTabs">
+      <button class="win-tab active" data-step="1">1. ⏱️ Сроки ТКС</button>
+      <button class="win-tab" data-step="2">2. 🔍 Рентген 6 пунктов</button>
+      <button class="win-tab" data-step="3">3. 🎭 Цензура и мины ИИ</button>
+      <button class="win-tab" data-step="4">4. 📄 Бланк Word (.doc)</button>
+    </div>
+
+    <div class="win-body">
+      <!-- STAGE 1 -->
+      <div id="stage1">
+        <div class="st-title">Вкладка 1. Проверяем сроки доставки по ТКС и порядок продления (2027) ⏱️</div>
+        <div class="st-sub">Требование по п. 2 ст. 93.1 НК РФ отправлено оператором ЭДО в понедельник, 12 апреля 2027 года. Ответьте на 3 вопроса без штрафов Закона № 363-ФЗ!</div>
+        <div id="s1Host"></div>
+        <div class="btn-bar">
+          <button class="btn btn-primary" id="btnNext2" disabled>Перейти к Вкладке 2: Рентген 6 пунктов &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STAGE 2 -->
+      <div id="stage2" class="hidden">
+        <div class="st-title">Вкладка 2. Рентген 6 пунктов требования 🔍</div>
+        <div class="st-sub">Выберите законную тактику для каждого пункта — таблица требования сверху обновится автоматически!</div>
+        <div id="s2Host"></div>
+        <div class="btn-bar">
+          <button class="btn btn-ghost" id="btnPrev1">&larr; Назад</button>
+          <button class="btn btn-primary" id="btnNext3" disabled>Перейти к Вкладке 3: Цензура и «Адвокат дьявола» &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STAGE 3 -->
+      <div id="stage3" class="hidden">
+        <div class="st-title">Вкладка 3. Обезличивание (152-ФЗ) и «Адвокат дьявола» 🎭</div>
+        <div class="st-sub">Замаскируйте 5 секретных фрагментов перед отправкой в ИИ, а затем обезвредьте 4 опасные галлюцинации нейросети 2027 года!</div>
+
+        <div class="panel">
+          <div class="panel-q">Шаг 3А. Кликните по всем 5 красным фрагментам для обезличивания (<span id="piiCnt">0</span> / 5):</div>
+          <div class="censor-box">
+            В адрес <span class="pii-chip" data-pii="0" data-mask="[Компания_А]">ООО «тчк баланса» (ИНН 7701234567)</span> поступило требование по поставке кирпича с контрагентом <span class="pii-chip" data-pii="1" data-mask="[Поставщик_Б]">ООО «СтройБетон-М» (ИНН 7709876543)</span>. Генеральный директор <span class="pii-chip" data-pii="2" data-mask="[Директор_А]">Иванов Сергей Петрович</span> подтвердил оплату с расчётного счёта <span class="pii-chip" data-pii="3" data-mask="[Р_Счёт_Скрыт]">40702810400000123456</span>. Коммерческая наценка компании по сделке составила <span class="pii-chip" data-pii="4" data-mask="[Пропорция_Изменена]">28,4% (секретная маржа)</span>.
+          </div>
+          <div class="msg" id="piiMsg"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-q">Шаг 3Б. Техника «Адвокат дьявола»: найдите и обезвредьте 4 опасные мины ИИ среди 6 фраз (<span id="mineCnt">0</span> / 4):</div>
+          <div class="mine-grid" id="mineHost"></div>
+          <div class="msg" id="mineMsg"></div>
+        </div>
+
+        <div class="btn-bar">
+          <button class="btn btn-ghost" id="btnPrev2">&larr; Назад</button>
+          <button class="btn btn-primary" id="btnNext4" disabled>Собрать готовый бланк Word и получить код &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STAGE 4 -->
+      <div id="stage4" class="hidden">
+        <div class="st-title">Вкладка 4. Готовый бланк ответа в Word (.doc) и секретный код 📄</div>
+        <div class="st-sub">Оставьте сквозные реквизиты ООО «тчк баланса» или подставьте данные своей компании — бланк обновится мгновенно и скачается в Word!</div>
+
+        <div class="form-grid">
+          <div class="field"><label for="fOrg">Ваша организация</label><input id="fOrg" type="text" value="ООО «тчк баланса»" /></div>
+          <div class="field"><label for="fInn">ИНН / КПП</label><input id="fInn" type="text" value="7701234567 / 770101001" /></div>
+          <div class="field"><label for="fIfns">Налоговый орган</label><input id="fIfns" type="text" value="В ИФНС России № 1 по г. Москве" /></div>
+          <div class="field"><label for="fReq">Номер и дата требования</label><input id="fReq" type="text" value="№ 14-08/2027-492 от 12.04.2027" /></div>
+          <div class="field"><label for="fCp">Контрагент и сделка</label><input id="fCp" type="text" value="ООО «СтройБетон-М» (договор № 48/26 от 14.09.2026)" /></div>
+          <div class="field"><label for="fDir">Подписант (УКЭП)</label><input id="fDir" type="text" value="Генеральный директор С. П. Иванов" /></div>
+        </div>
+
+        <div class="letter-box" id="letterPreview"></div>
+
+        <div class="btn-bar">
+          <button class="btn btn-green" id="btnDoc">📥 Скачать готовый ответ в Word (.doc)</button>
+          <button class="btn btn-primary" id="btnCopyText">📋 Скопировать текст ответа</button>
+          <button class="btn btn-ghost" id="btnReset">🔄 Пройти тренажёр заново</button>
+        </div>
+
+        <div class="victory">
+          <div style="font-size:17.5px; font-weight:800; color:#fde047;">🎉 Требование ФНС разобрано безупречно!</div>
+          <div style="font-size:13px; color:#e2e8f0; margin-top:4px;" id="victoryDesc"></div>
+          <div style="margin-top:8px; font-size:12px; color:#cbd5e1;">Ваше секретное кодовое слово для Stepik:</div>
+          <div class="code-box" id="secretCode">ЩИТ-93-2027</div>
+          <div><button class="btn btn-gold" id="btnCopyCode">📋 Скопировать кодовое слово</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  (function () {
+    const state = {
+      step: 1,
+      unlocked: 1,
+      score: 0,
+      saved: 0,
+      s1Done: [false, false, false],
+      s2Done: [false, false, false, false, false, false],
+      piiDone: [false, false, false, false, false],
+      minesDone: [false, false, false, false]
+    };
+
+    const s1Data = [
+      {
+        q: `1. Нужно ли отправлять электронную квитанцию о приёме по ТКС, и какой день считается датой получения требования?`,
+        opts: [
+          {
+            t: `Да, нужно отправить квитанцию в течение 6 рабочих дней — дата получения совпадёт с днём отправки квитанции.`,
+            ok: false,
+            msg: `Устаревшая норма! Квитанция о приёме по ТКС отменена с 05.02.2025 (Закон № 259-ФЗ). Счётчик идёт сам.`
+          },
+          {
+            t: `Нет, квитанции отменены: по п. 4 ст. 31 НК РФ требование считается полученным автоматически на 6-й рабочий день (20 апреля 2027 г.).`,
+            ok: true,
+            pts: 10,
+            money: 14000,
+            msg: `Точно! Отправка 12 апреля (пн) -> 13, 14, 15, 16, 19, 20 апреля = 6-й рабочий день (20 апреля 2027 г.). Спасено 14 000 ₽ по п. 1 ст. 129.1 НК РФ!`
+          },
+          {
+            t: `Нет, квитанции отменены: требование по ТКС считается полученным уже на следующий рабочий день (13 апреля 2027 г.).`,
+            ok: false,
+            msg: `Внимание! Правило «следующего рабочего дня» действует для Личного кабинета (ЛК), а для ТКС — правило 6-го рабочего дня.`
+          }
+        ]
+      },
+      {
+        q: `2. Сколько рабочих дней даётся ООО «тчк баланса» на ответ по п. 2 ст. 93.1 НК РФ (вне рамок налоговых проверок)?`,
+        opts: [
+          {
+            t: `5 рабочих дней со дня, следующего за датой получения требования.`,
+            ok: false,
+            msg: `Ловушка! 5 рабочих дней — это срок по встречке (п. 1 ст. 93.1) или пояснениям КНП (ст. 88). А у нас п. 2 ст. 93.1!`
+          },
+          {
+            t: `10 рабочих дней со дня, следующего за датой получения требования (п. 5 ст. 93.1 НК РФ).`,
+            ok: true,
+            pts: 10,
+            money: 25000,
+            msg: `Верно! Вне рамок проверок (п. 2 и п. 5 ст. 93.1 НК РФ) даётся 10 рабочих дней. Спасено 25 000 ₽ по п. 2 ст. 126 НК РФ (Закон № 363-ФЗ)!`
+          },
+          {
+            t: `15 календарных дней от даты фактического прочтения требования главным бухгалтером.`,
+            ok: false,
+            msg: `Дата прочтения не влияет на срок, а сроки по ст. 93.1 НК РФ считаются строго в рабочих днях.`
+          }
+        ]
+      },
+      {
+        q: `3. Если документов окажется слишком много и вы не успеете собрать их вовремя, как правильно продлить срок в 2027 году?`,
+        opts: [
+          {
+            t: `Отправить через оператора ЭДО свободное «Письмо в ФНС» в последний 10-й рабочий день срока.`,
+            ok: false,
+            msg: `Двойная ошибка! С 26.02.2026 ФНС прекратила приём свободных «Писем в ФНС» через ЭДО, а уведомление подаётся на следующий рабочий день после получения.`
+          },
+          {
+            t: `Подать формализованное Уведомление по Приказу ФНС № СД-7-2/148@ не позднее следующего рабочего дня после получения (21 апреля).`,
+            ok: true,
+            pts: 10,
+            money: 28000,
+            msg: `Безупречно! Формализованное Уведомление по Приказу № СД-7-2/148@ на следующий рабочий день спасает от штрафа 560 ₽ за каждый документ (50 УПД = 28 000 ₽)!`
+          },
+          {
+            t: `Позвонить инспектору по телефону из шапки требования и устно согласовать перенос сдачи на две недели.`,
+            ok: false,
+            msg: `Устные договорённости не имеют юридической силы — продление оформляется только по официальному уведомлению.`
+          }
+        ]
+      }
+    ];
+
+    const s2Data = [
+      {
+        num: `П. 1`,
+        short: `Договор № 48/26 с ООО «СтройБетон-М» (кирпич 15.10.2026 на 1 220 000 ₽, НДС 22%) и платёжное поручение.`,
+        full: `Договор поставки № 48/26 от 14.09.2026 с ООО «СтройБетон-М» (поставка кирпича 15.10.2026 на 1 220 000 ₽ в т.ч. НДС 22%) и платёжное поручение об оплате.`,
+        correct: `give`,
+        pts: 6,
+        money: 1120,
+        okMsg: `Верно! Конкретная сделка ясно идентифицирована — по п. 2 ст. 93.1 НК РФ и КС РФ № 821-О эти документы представляем.`,
+        badMsg: `Этот запрос полностью законен: сделка конкретизирована, отказ приведёт к штрафу по № 363-ФЗ.`
+      },
+      {
+        num: `П. 2`,
+        short: `Все ОСВ по счетам 60, 62, 51 и все договоры со всеми покупателями за весь 2026 год.`,
+        full: `Оборотно-сальдовые ведомости по счетам 60, 62, 51 и все договоры со всеми покупателями ООО «тчк баланса» за весь 2026 год без указания конкретной сделки.`,
+        correct: `refuse`,
+        pts: 6,
+        money: 56000,
+        okMsg: `Отлично! «Веерный запрос» по всей деятельности вне проверки незаконен — ссылаемся на п. 2 ст. 93.1 НК РФ и Определение КС РФ № 821-О.`,
+        badMsg: `Опасно! Вне рамок проверок инспекция не вправе требовать всю ОСВ и договоры за год — просим уточнить конкретную сделку.`
+      },
+      {
+        num: `П. 3`,
+        short: `УПД 5.03 № 215 от 15.10.2026 и транспортная накладная по ООО «СтройБетон-М» (уже сданы 12.01.2027).`,
+        full: `УПД формата 5.03 № 215 от 15.10.2026 и транспортная накладная по ООО «СтройБетон-М» (Примечание: уже сдавались в ИФНС по ТКС 12.01.2027, квитанция № 88412).`,
+        correct: `prev`,
+        pts: 6,
+        money: 1120,
+        okMsg: `Точно! По п. 5 ст. 93 НК РФ повторно сканировать ранее сданные документы не нужно — указываем дату и номер квитанции прошлой отправки.`,
+        badMsg: `Обратите внимание на примечание: эти документы уже сдавались 12.01.2027! По п. 5 ст. 93 НК РФ достаточно сослаться на прошлую отправку.`
+      },
+      {
+        num: `П. 4`,
+        short: `Аналитическая справка «Рентабельность и наценка каждого менеджера по маркам кирпича за 2026 год».`,
+        full: `Сводная аналитическая таблица «Рентабельность и маржа каждого менеджера ООО «тчк баланса» в разрезе марок кирпича за 2026 год».`,
+        correct: `refuse`,
+        pts: 6,
+        money: 14000,
+        okMsg: `Верно! Вы не обязаны рисовать произвольные аналитические таблицы, которых нет в бухгалтерском и налоговом учёте.`,
+        badMsg: `ФНС вправе требовать только имеющиеся первичные документы и регистры, но не составление новых аналитических таблиц.`
+      },
+      {
+        num: `П. 5`,
+        short: `Сведения о способе доставки партии кирпича от 15.10.2026 и проверке ООО «СтройБетон-М».`,
+        full: `Пояснения о способе доставки партии кирпича по поставке от 15.10.2026 с ООО «СтройБетон-М» и сведения о проверке контрагента.`,
+        correct: `give`,
+        pts: 6,
+        money: 14000,
+        okMsg: `Правильно! Информация относится строго к конкретной сделке — даём краткие факты о доставке и проверке контрагента на pb.nalog.gov.ru.`,
+        badMsg: `Этот вопрос относится строго к конкретной сделке от 15.10.2026 — отказ грозит штрафом 14 000 ₽ по ст. 129.1 НК РФ.`
+      },
+      {
+        num: `П. 6`,
+        short: `Штатное расписание, паспорта всех кладовщиков и медсправки о состоянии здоровья водителей за 2026 год.`,
+        full: `Штатное расписание, копии паспортов всех кладовщиков и медицинские справки о состоянии здоровья водителей за 2026 год.`,
+        correct: `refuse`,
+        pts: 6,
+        money: 10000000,
+        okMsg: `Блестящая защита! К конкретной сделке это не относится, а передача без оснований спецкатегории персданных («здоровье») грозит по 152-ФЗ (№ 420-ФЗ) штрафом 10–15 млн ₽!`,
+        badMsg: `Тревога 152-ФЗ! Паспорта и медсправки не относятся к сделке, а за утечку данных о здоровье грозит штраф 10–15 млн ₽!`
+      }
+    ];
+
+    const minesData = [
+      {
+        isMine: true,
+        mIdx: 0,
+        raw: `1. «Подтверждаем получение товара по старому электронному формату ТОРГ-12 через ЭДО в октябре 2026 года.»`,
+        fixed: `1. «Факт поставки подтверждён универсальным передаточным документом (УПД формата 5.03), подписанным УКЭП в ЭДО.»`,
+        pts: 6,
+        money: 220000,
+        msg: `Мина № 1 обезврежена! Старые электронные форматы ТОРГ-12 отменены с 2026 года — в ЭДО используем УПД 5.03 / УУД.`
+      },
+      {
+        isMine: false,
+        raw: `2. «В соответствии с п. 5 ст. 93 НК РФ УПД № 215 и транспортная накладная ранее направлялись в инспекцию по ТКС 12.01.2027 (квитанция № 88412).»`,
+        msg: `Это чистая, сильная и законная формулировка! Оставляем её без правок.`
+      },
+      {
+        isMine: true,
+        mIdx: 1,
+        raw: `3. «Мы не знали, есть ли у поставщика свои машины, товар вроде привозили вовремя, менеджер обещал проверить.»`,
+        fixed: `3. «Перед договором проведена проверка контрагента через pb.nalog.gov.ru; приёмка на складе подтверждена приходным ордером.»`,
+        pts: 6,
+        money: 220000,
+        msg: `Мина № 2 обезврежена! Фраза «мы не знали / вроде привозили» — готовая «явка с повинной» по ст. 54.1 НК РФ.`
+      },
+      {
+        isMine: true,
+        mIdx: 2,
+        raw: `4. «Если вас не устроит пояснение, мы готовы сразу подать уточнёнку и снять вычет НДС 20%.»`,
+        fixed: `4. «Налоговые вычеты по НДС 22% применены правомерно (ст. 171–172 НК РФ); оснований для уточнённой декларации не имеется.»`,
+        pts: 6,
+        money: 220000,
+        msg: `Мина № 3 обезврежена! Убрали капитуляцию перед инспектором и исправили старую ставку НДС 20% на 22%!`
+      },
+      {
+        isMine: false,
+        raw: `5. «По пунктам требования вне конкретной сделки вежливо просим уточнить её реквизиты на основании п. 2 ст. 93.1 НК РФ и Определения КС РФ № 821-О.»`,
+        msg: `Выдержанная юридическая позиция с опорой на Конституционный Суд РФ. Оставляем!`
+      },
+      {
+        isMine: true,
+        mIdx: 3,
+        raw: `6. «На основании Положения ЦБ № 375-П и письма ФНС № ЕД-4-2/99999@ просим учесть, что штраф за документ равен 200 рублям.»`,
+        fixed: `6. «Все имеющиеся документы по конкретной сделке представлены своевременно в установленный п. 5 ст. 93.1 НК РФ 10-дневный срок.»`,
+        pts: 6,
+        money: 28000,
+        msg: `Мина № 4 обезврежена! Выловили тройную галлюцинацию ИИ: отменённое Положение 375-П (вместо 860-П), выдуманное письмо ФНС и старый штраф 200 ₽ вместо 560 ₽!`
+      }
+    ];
+
+    function fmtMoney(num) {
+      const s = String(Math.round(num));
+      let out = ``;
+      let c = 0;
+      for (let i = s.length - 1; i >= 0; i--) {
+        if (c > 0 && c % 3 === 0) out = ` ` + out;
+        out = s.charAt(i) + out;
+        c++;
+      }
+      return out + ` ₽`;
+    }
+
+    function showToast(txt) {
+      const t = document.getElementById(`toast`);
+      t.textContent = txt;
+      t.classList.add(`show`);
+      setTimeout(function () { t.classList.remove(`show`); }, 2400);
+    }
+
+    function copySafe(text, okMsg) {
+      function fb() {
+        try {
+          const ta = document.createElement(`textarea`);
+          ta.value = text;
+          ta.setAttribute(`readonly`, ``);
+          ta.style.position = `fixed`;
+          ta.style.left = `-9999px`;
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand(`copy`);
+          document.body.removeChild(ta);
+          showToast(ok ? okMsg : `Скопируйте вручную (Ctrl+C)`);
+        } catch (e) {
+          showToast(`Скопируйте вручную (Ctrl+C)`);
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast(okMsg); }, fb);
+      } else {
+        fb();
+      }
+    }
+
+    function updateHud() {
+      document.getElementById(`hudScore`).textContent = `${state.score} / 100`;
+      document.getElementById(`hudSaved`).textContent = fmtMoney(state.saved);
+      const done2 = state.s2Done.filter(Boolean).length;
+      document.getElementById(`topProgress`).textContent = `${done2} из 6 разобрано`;
+    }
+
+    function renderTopTable() {
+      const tb = document.getElementById(`reqSummaryBody`);
+      tb.innerHTML = ``;
+      s2Data.forEach(function (item, idx) {
+        const tr = document.createElement(`tr`);
+        tr.className = state.s2Done[idx] ? `req-row done` : `req-row`;
+        const badge = state.s2Done[idx]
+          ? `<span class="b-done">✅ Разобрано</span>`
+          : `<span class="b-todo">Ожидает проверки</span>`;
+        tr.innerHTML = `<td><strong>${item.num}</strong></td><td>${item.short}</td><td>${badge}</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    function setStep(num) {
+      if (num > state.unlocked) {
+        showToast(`Сначала завершите текущую вкладку!`);
+        return;
+      }
+      state.step = num;
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`stage` + i);
+        if (i === num) el.classList.remove(`hidden`);
+        else el.classList.add(`hidden`);
+      }
+      document.querySelectorAll(`.win-tab`).forEach(function (tab) {
+        const ts = Number(tab.getAttribute(`data-step`));
+        tab.classList.remove(`active`, `done-tab`);
+        if (ts === num) tab.classList.add(`active`);
+        if (ts < state.unlocked) tab.classList.add(`done-tab`);
+      });
+      if (num === 4) {
+        renderLetter();
+        document.getElementById(`victoryDesc`).textContent = `Ваш результат: ${state.score} из 100 баллов • Предотвращённые штрафы и риски: ${fmtMoney(state.saved)}.`;
+      }
+    }
+
+    function renderStage1() {
+      const host = document.getElementById(`s1Host`);
+      host.innerHTML = ``;
+      s1Data.forEach(function (q, qIdx) {
+        const p = document.createElement(`div`);
+        p.className = `panel`;
+        const qt = document.createElement(`div`);
+        qt.className = `panel-q`;
+        qt.textContent = q.q;
+        p.appendChild(qt);
+
+        const g = document.createElement(`div`);
+        g.className = `opt-grid`;
+        const m = document.createElement(`div`);
+        m.className = `msg`;
+
+        q.opts.forEach(function (opt) {
+          const b = document.createElement(`button`);
+          b.className = `opt-btn`;
+          b.textContent = opt.t;
+          b.addEventListener(`click`, function () {
+            if (state.s1Done[qIdx]) return;
+            if (opt.ok) {
+              state.s1Done[qIdx] = true;
+              state.score += opt.pts;
+              state.saved += opt.money;
+              b.classList.add(`ok`);
+              m.className = `msg ok`;
+              m.textContent = `✅ ` + opt.msg;
+              g.querySelectorAll(`button`).forEach(function (x) { x.disabled = true; });
+              updateHud();
+              if (state.s1Done.every(Boolean)) {
+                if (state.unlocked < 2) state.unlocked = 2;
+                document.getElementById(`btnNext2`).disabled = false;
+                showToast(`Вкладка 1 пройдена! Открыта Вкладка 2.`);
+              }
+            } else {
+              b.classList.add(`bad`);
+              b.disabled = true;
+              m.className = `msg err`;
+              m.textContent = `❌ ` + opt.msg;
+            }
+          });
+          g.appendChild(b);
+        });
+
+        p.appendChild(g);
+        p.appendChild(m);
+        host.appendChild(p);
+      });
+    }
+
+    function renderStage2() {
+      const host = document.getElementById(`s2Host`);
+      host.innerHTML = ``;
+      const tactics = [
+        { key: `give`, label: `✅ Представить по сделке` },
+        { key: `refuse`, label: `🛡️ Вежливо отказать / уточнить` },
+        { key: `prev`, label: `📋 Сослаться на сданное ранее` }
+      ];
+      s2Data.forEach(function (item, idx) {
+        const p = document.createElement(`div`);
+        p.className = `panel`;
+        const q = document.createElement(`div`);
+        q.className = `panel-q`;
+        q.innerHTML = `${item.num}. ${item.full}`;
+        p.appendChild(q);
+
+        const row = document.createElement(`div`);
+        row.className = `tactic-row`;
+        const m = document.createElement(`div`);
+        m.className = `msg`;
+
+        tactics.forEach(function (t) {
+          const b = document.createElement(`button`);
+          b.className = `tactic-btn`;
+          b.textContent = t.label;
+          b.addEventListener(`click`, function () {
+            if (state.s2Done[idx]) return;
+            if (t.key === item.correct) {
+              state.s2Done[idx] = true;
+              state.score += item.pts;
+              state.saved += item.money;
+              b.classList.add(`ok`);
+              m.className = `msg ok`;
+              m.textContent = `✅ ` + item.okMsg;
+              row.querySelectorAll(`button`).forEach(function (x) { x.disabled = true; });
+              updateHud();
+              renderTopTable();
+              if (state.s2Done.every(Boolean)) {
+                if (state.unlocked < 3) state.unlocked = 3;
+                document.getElementById(`btnNext3`).disabled = false;
+                showToast(`Все 6 пунктов разобраны! Открыта Вкладка 3.`);
+              }
+            } else {
+              b.classList.add(`bad`);
+              b.disabled = true;
+              m.className = `msg err`;
+              m.textContent = `❌ ` + item.badMsg;
+            }
+          });
+          row.appendChild(b);
+        });
+
+        p.appendChild(row);
+        p.appendChild(m);
+        host.appendChild(p);
+      });
+    }
+
+    function checkStage3() {
+      if (state.piiDone.every(Boolean) && state.minesDone.every(Boolean)) {
+        if (state.unlocked < 4) state.unlocked = 4;
+        document.getElementById(`btnNext4`).disabled = false;
+        showToast(`Данные защищены, 4 мины обезврежены! Открыта Вкладка 4.`);
+      }
+    }
+
+    function setupStage3() {
+      document.querySelectorAll(`.pii-chip`).forEach(function (chip) {
+        chip.addEventListener(`click`, function () {
+          const idx = Number(chip.getAttribute(`data-pii`));
+          if (state.piiDone[idx]) return;
+          state.piiDone[idx] = true;
+          chip.classList.add(`masked`);
+          chip.textContent = chip.getAttribute(`data-mask`);
+          state.score += 2;
+          state.saved += 100000;
+          const cnt = state.piiDone.filter(Boolean).length;
+          document.getElementById(`piiCnt`).textContent = String(cnt);
+          updateHud();
+          if (cnt === 5) {
+            const pm = document.getElementById(`piiMsg`);
+            pm.className = `msg ok`;
+            pm.textContent = `✅ Отлично! Персданные (152-ФЗ) и секретная маржа скрыты — текст безопасно передавать в ИИ.`;
+            checkStage3();
+          }
+        });
+      });
+
+      const host = document.getElementById(`mineHost`);
+      host.innerHTML = ``;
+      const mm = document.getElementById(`mineMsg`);
+
+      minesData.forEach(function (m) {
+        const c = document.createElement(`div`);
+        c.className = `mine-card`;
+        c.textContent = m.raw;
+        c.addEventListener(`click`, function () {
+          if (m.isMine) {
+            if (state.minesDone[m.mIdx]) return;
+            state.minesDone[m.mIdx] = true;
+            c.classList.add(`defused`);
+            c.innerHTML = `<strong>✅ Исправлено:</strong> ${m.fixed}`;
+            state.score += m.pts;
+            state.saved += m.money;
+            const cnt = state.minesDone.filter(Boolean).length;
+            document.getElementById(`mineCnt`).textContent = String(cnt);
+            mm.className = `msg ok`;
+            mm.textContent = `🛡️ ` + m.msg;
+            updateHud();
+            checkStage3();
+          } else {
+            c.classList.add(`safe-hit`);
+            mm.className = `msg err`;
+            mm.textContent = `💡 Не вычёркивайте! ` + m.msg;
+          }
+        });
+        host.appendChild(c);
+      });
+    }
+
+    function vals() {
+      return {
+        org: document.getElementById(`fOrg`).value.trim() || `ООО «тчк баланса»`,
+        inn: document.getElementById(`fInn`).value.trim() || `7701234567 / 770101001`,
+        ifns: document.getElementById(`fIfns`).value.trim() || `В ИФНС России № 1 по г. Москве`,
+        req: document.getElementById(`fReq`).value.trim() || `№ 14-08/2027-492 от 12.04.2027`,
+        cp: document.getElementById(`fCp`).value.trim() || `ООО «СтройБетон-М»`,
+        dir: document.getElementById(`fDir`).value.trim() || `Генеральный директор С. П. Иванов`
+      };
+    }
+
+    function renderLetter() {
+      const v = vals();
+      document.getElementById(`letterPreview`).innerHTML = `
+        <div class="letter-head"><strong>${v.ifns}</strong><br />От: ${v.org}<br />ИНН/КПП: ${v.inn}</div>
+        <div class="letter-title">ОТВЕТ НА ТРЕБОВАНИЕ О ПРЕДСТАВЛЕНИИ ДОКУМЕНТОВ (ИНФОРМАЦИИ)<br /><span style="font-weight:400; font-size:12.8px;">к требованию ${v.req} (в порядке п. 2 ст. 93.1 НК РФ)</span></div>
+        <p>В установленный п. 5 ст. 93.1 НК РФ 10-дневный срок сообщаем следующее:</p>
+        <p><strong>1.</strong> По конкретной сделке с контрагентом <strong>${v.cp}</strong> представляем копию договора поставки, платёжное поручение об оплате и сведения о доставке. Перед заключением договора проведена проверка контрагента через сервис <em>pb.nalog.gov.ru</em>; приёмка на складе подтверждена приходным ордером. Налоговые вычеты по НДС 22% применены правомерно (ст. 171–172 НК РФ); оснований для уточнённой декларации не имеется.</p>
+        <p><strong>2.</strong> В соответствии с <strong>п. 5 ст. 93 НК РФ</strong> уведомляем, что УПД формата 5.03 № 215 от 15.10.2026 и транспортная накладная по указанной сделке ранее уже представлялись в инспекцию по ТКС 12.01.2027 (квитанция № 88412). Повторное представление не требуется.</p>
+        <p><strong>3.</strong> По пунктам требования о представлении ОСВ и всех договоров за 2026 год без указания конкретной сделки вежливо просим уточнить реквизиты сделки (<strong>п. 2 ст. 93.1 НК РФ</strong>, Определение КС РФ от 07.04.2022 № 821-О).</p>
+        <p><strong>4.</strong> Сводная аналитическая таблица рентабельности по менеджерам организацией не ведётся. Штатное расписание, паспорта работников и медсправки о состоянии здоровья не относятся к предмету конкретной сделки и охраняются Федеральным законом № 152-ФЗ.</p>
+        <p><strong>Приложения (направлены описью по ТКС):</strong> договор поставки, платёжное поручение, приходный ордер склада.</p>
+        <p style="margin-top:14px;"><strong>${v.dir}</strong> _________________ <em>(подписано УКЭП)</em></p>
+      `;
+    }
+
+    function plainLetter() {
+      const v = vals();
+      const nl = String.fromCharCode(10);
+      return [
+        v.ifns,
+        `От: ${v.org} (ИНН/КПП: ${v.inn})`,
+        ``,
+        `ОТВЕТ НА ТРЕБОВАНИЕ ${v.req} (в порядке п. 2 ст. 93.1 НК РФ)`,
+        ``,
+        `1. По конкретной сделке с контрагентом ${v.cp} представляем договор поставки, платёжное поручение и пояснения о доставке. Контрагент проверен на pb.nalog.gov.ru; вычеты НДС 22% применены правомерно (ст. 171–172 НК РФ), оснований для уточнённой декларации не имеется.`,
+        `2. По п. 5 ст. 93 НК РФ УПД 5.03 № 215 от 15.10.2026 и транспортная накладная ранее уже направлены по ТКС 12.01.2027 (квитанция № 88412).`,
+        `3. По пунктам о представлении ОСВ и всех договоров за 2026 год просим уточнить конкретную сделку (п. 2 ст. 93.1 НК РФ, Определение КС РФ № 821-О).`,
+        `4. Аналитическая справка по менеджерам не ведётся; паспорта работников и медсправки не относятся к сделке и охраняются 152-ФЗ.`,
+        ``,
+        `${v.dir} _________________ (подписано УКЭП)`
+      ].join(nl);
+    }
+
+    function downloadDoc() {
+      const v = vals();
+      const bom = String.fromCharCode(65279);
+      const inner = document.getElementById(`letterPreview`).innerHTML;
+      const html = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ru"><head><meta charset="UTF-8"><title>Ответ ${v.req}</title><style>body{font-family:Times New Roman,serif;font-size:12pt;line-height:1.5;color:#000}.letter-head{text-align:right;margin-bottom:16pt}.letter-title{text-align:center;font-weight:bold;margin:12pt 0}p{margin:0 0 9pt 0;text-align:justify}</style></head><body>${inner}</body></html>`;
+      const blob = new Blob([bom, html], { type: `application/msword;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `Otvet_FNS_2027.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast(`Файл Otvet_FNS_2027.doc скачан!`);
+    }
+
+    function resetAll() {
+      state.step = 1;
+      state.unlocked = 1;
+      state.score = 0;
+      state.saved = 0;
+      state.s1Done = [false, false, false];
+      state.s2Done = [false, false, false, false, false, false];
+      state.piiDone = [false, false, false, false, false];
+      state.minesDone = [false, false, false, false];
+
+      document.getElementById(`btnNext2`).disabled = true;
+      document.getElementById(`btnNext3`).disabled = true;
+      document.getElementById(`btnNext4`).disabled = true;
+      document.getElementById(`piiCnt`).textContent = `0`;
+      document.getElementById(`mineCnt`).textContent = `0`;
+      document.getElementById(`piiMsg`).className = `msg`;
+      document.getElementById(`mineMsg`).className = `msg`;
+
+      const orig = [
+        `ООО «тчк баланса» (ИНН 7701234567)`,
+        `ООО «СтройБетон-М» (ИНН 7709876543)`,
+        `Иванов Сергей Петрович`,
+        `40702810400000123456`,
+        `28,4% (секретная маржа)`
+      ];
+      document.querySelectorAll(`.pii-chip`).forEach(function (chip, idx) {
+        chip.classList.remove(`masked`);
+        chip.textContent = orig[idx];
+      });
+
+      updateHud();
+      renderTopTable();
+      renderStage1();
+      renderStage2();
+      setupStage3();
+      setStep(1);
+      showToast(`Тренажёр перезапущен!`);
+    }
+
+    document.querySelectorAll(`.win-tab`).forEach(function (t) {
+      t.addEventListener(`click`, function () { setStep(Number(t.getAttribute(`data-step`))); });
+    });
+    document.getElementById(`btnNext2`).addEventListener(`click`, function () { setStep(2); });
+    document.getElementById(`btnPrev1`).addEventListener(`click`, function () { setStep(1); });
+    document.getElementById(`btnNext3`).addEventListener(`click`, function () { setStep(3); });
+    document.getElementById(`btnPrev2`).addEventListener(`click`, function () { setStep(2); });
+    document.getElementById(`btnNext4`).addEventListener(`click`, function () { setStep(4); });
+
+    [`fOrg`, `fInn`, `fIfns`, `fReq`, `fCp`, `fDir`].forEach(function (id) {
+      document.getElementById(id).addEventListener(`input`, renderLetter);
+    });
+
+    document.getElementById(`btnDoc`).addEventListener(`click`, downloadDoc);
+    document.getElementById(`btnCopyText`).addEventListener(`click`, function () {
+      copySafe(plainLetter(), `Текст ответа скопирован!`);
+    });
+    document.getElementById(`btnCopyCode`).addEventListener(`click`, function () {
+      copySafe(document.getElementById(`secretCode`).textContent, `Кодовое слово скопировано! Вставьте его в Stepik.`);
+    });
+    document.getElementById(`btnReset`).addEventListener(`click`, resetAll);
+
+    updateHud();
+    renderTopTable();
+    renderStage1();
+    renderStage2();
+    setupStage3();
+  })();
+</script>
+</body>
+</html>
