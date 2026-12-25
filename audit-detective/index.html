@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Следствие ведёт аудитор | тчк баланса</title>
+  <style>
+    :root {
+      --ink: #1f2937;
+      --slate: #374151;
+      --muted: #6b7280;
+      --border: #cbd5e1;
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --blue-bg: #eff6ff;
+      --gold: #ffdd2d;
+      --green: #16a34a;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --amber-bg: #fffbeb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #e5e7eb;
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.46;
+      padding: 10px;
+    }
+    .container { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+
+    /* TOP CASEBOARD */
+    .board { background: #fff; border: 1px solid #9ca3af; border-radius: 8px; box-shadow: 0 4px 14px rgba(15,23,42,0.08); overflow: hidden; }
+    .board-head { background: linear-gradient(135deg, #0f172a 0%, #312e81 100%); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .tag-gold { display: inline-block; padding: 2px 8px; background: var(--gold); color: #111827; font-weight: 900; font-size: 11.5px; border-radius: 4px; margin-right: 6px; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12.2px; }
+    .hud-pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 3px 9px; font-weight: 700; }
+    .hud-pill strong { color: #fde047; }
+    .board-body { padding: 10px 14px; overflow-x: auto; }
+    .board-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--slate); margin-bottom: 7px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
+
+    .c-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .c-table th { text-align: left; padding: 5px 7px; border-bottom: 1.5px solid #111827; background: #f8fafc; font-size: 11.4px; }
+    .c-table td { padding: 5px 7px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+    .c-row.solved { background: #f0fdf4; opacity: 0.86; }
+    .b-wait { display: inline-block; background: #fef3c7; color: #b45309; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+    .b-ok { display: inline-block; background: #dcfce7; color: #15803d; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+
+    /* WORKSPACE */
+    .work-win { background: #fff; border: 1px solid #9ca3af; border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,0.12); overflow: hidden; }
+    .win-top { background: #f1f5f9; border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 12.8px; }
+    .tabs { background: #e2e8f0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; padding: 5px 10px 0; gap: 4px; }
+    .tab-btn { background: #cbd5e1; border: 1px solid #94a3b8; border-bottom: none; padding: 6px 11px; font-size: 12.2px; font-weight: 600; color: #334155; border-radius: 5px 5px 0 0; cursor: pointer; font-family: inherit; }
+    .tab-btn.active { background: #fff; color: #0f172a; font-weight: 700; border-top: 2.5px solid var(--blue); margin-bottom: -1px; padding-bottom: 7px; }
+    .tab-btn.solved-tab { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .tab-btn.solved-tab.active { background: #fff; border-top: 2.5px solid var(--green); }
+
+    .win-body { padding: 15px; }
+    .case-title { font-size: 16.5px; font-weight: 800; color: var(--navy); margin-bottom: 3px; }
+    .case-story { font-size: 13.2px; color: var(--slate); margin-bottom: 12px; background: #f8fafc; border-left: 4px solid #6366f1; padding: 9px 12px; border-radius: 0 6px 6px 0; }
+
+    .step-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px 13px; margin-bottom: 12px; background: #fff; }
+    .step-box.locked { opacity: 0.55; pointer-events: none; background: #f8fafc; }
+    .step-lbl { font-weight: 800; font-size: 13.6px; color: var(--navy); margin-bottom: 8px; }
+
+    .clue-list { display: grid; gap: 7px; }
+    .clue-item {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .clue-item:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-bg); border-style: solid; }
+    .clue-item.hit-ok { background: var(--green-bg); border: 1.5px solid var(--green); color: #14532d; font-weight: 700; }
+    .clue-item.hit-bad { background: var(--red-bg); border: 1px solid var(--red); color: #991b1b; }
+
+    .act-list { display: grid; gap: 7px; }
+    .act-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .act-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-bg); }
+    .act-btn.ok { background: var(--green-bg); border-color: var(--green); color: #14532d; font-weight: 700; }
+    .act-btn.bad { background: var(--red-bg); border-color: var(--red); color: #991b1b; }
+
+    .msg { margin-top: 8px; padding: 8px 10px; border-radius: 6px; font-size: 12.6px; display: none; }
+    .msg.ok { display: block; background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .msg.err { display: block; background: var(--red-bg); border-left: 4px solid var(--red); color: #991b1b; }
+
+    .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .btn { padding: 8px 15px; border-radius: 6px; border: 1px solid transparent; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-gold { background: linear-gradient(180deg, #ffe45e 0%, #f7cb15 100%); border-color: #b5940c; color: #1c1917; }
+    .btn-ghost { background: #e2e8f0; color: var(--ink); border-color: var(--border); }
+
+    /* VICTORY BANNER */
+    .victory {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      border: 2px solid var(--gold);
+      text-align: center;
+    }
+    .victory.show { display: block; }
+    .code-box {
+      display: inline-block;
+      margin: 9px auto;
+      padding: 8px 26px;
+      background: rgba(255,221,45,0.16);
+      border: 1.5px dashed #fde047;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fde047;
+    }
+
+    .footer { background: #f9fafb; border-top: 1px solid #e5e7eb; padding: 7px 14px; display: flex; justify-content: space-between; font-size: 11.8px; color: var(--muted); flex-wrap: wrap; gap: 6px; }
+    .toast { position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 12.8px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 999; }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 720px) {
+      body { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. TOP DETECTIVE CASEBOARD -->
+  <div class="board">
+    <div class="board-head">
+      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-weight:700; font-size:13.3px;">
+        <span class="tag-gold">АУДИТ-2027</span>
+        <span>Следствие ведёт аудитор — ООО «тчк баланса» и «ООО тчк баланса — Розница»</span>
+      </div>
+      <div class="hud">
+        <span class="hud-pill">Баллы: <strong id="hudScore">0 / 100</strong></span>
+        <span class="hud-pill">Спасено: <strong id="hudSaved">0 ₽</strong></span>
+      </div>
+    </div>
+    <div class="board-body">
+      <div class="board-meta">
+        <span>Досье проверок: <strong>5 реальных сценариев True Crime в 2027 году</strong></span>
+        <span>Прогресс расследования: <strong id="boardProg" style="color:#15803d;">0 из 5 дел раскрыто</strong></span>
+      </div>
+      <table class="c-table">
+        <thead>
+          <tr>
+            <th style="width:10%;">Дело</th>
+            <th style="width:32%;">Кодовое название</th>
+            <th style="width:42%;">Под угрозой</th>
+            <th style="width:16%;">Статус</th>
+          </tr>
+        </thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. DETECTIVE WORKSTATION -->
+  <div class="work-win">
+    <div class="win-top">
+      <div><strong>🔍 Рабочий стол аудитора-криминалиста</strong></div>
+      <div style="font-size:12px; color:#475569;">В каждом деле: 1) Кликните по главной улике &rarr; 2) Выберите верное решение по нормам 2027 года</div>
+    </div>
+
+    <div class="tabs" id="tabsHost"></div>
+
+    <div class="win-body">
+      <div id="caseHost"></div>
+
+      <div class="victory" id="victoryBox">
+        <div style="font-size:18px; font-weight:800; color:#fde047;">🏆 Все 5 дел раскрыты! Компания спасена от потерь на 33 000 000 ₽!</div>
+        <div style="font-size:13px; color:#e2e8f0; margin-top:5px;">
+          Вы поймали «мини-WorldCom» в ручных проводках 1С, разоблачили «воздушный» счёт в духе Wirecard и Риты Кранделл, остановили счёт-клон на кирпич, вскрыли потёмкинские паллеты на складе и защитили главбуха от субсидиарки по 127-ФЗ!
+        </div>
+        <div style="margin-top:9px; font-size:12px; color:#cbd5e1;">Ваше секретное кодовое слово для Stepik:</div>
+        <div class="code-box" id="secretCode">УЛИКА-28-2027</div>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
+          <button class="btn btn-gold" id="btnCopyCode">📋 Скопировать кодовое слово</button>
+          <button class="btn btn-ghost" id="btnRestart">🔄 Пройти расследование заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>© тчк баланса</div>
+      <div>Закрытый клуб ВКонтакте: <strong>vk.ru/buh10t</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  (function () {
+    const CASES = [
+      {
+        id: 0,
+        tab: `Дело 1`,
+        name: `«Мини-WorldCom в 1С»`,
+        risk: `Переплата налога на прибыль 25% — 500 000 ₽`,
+        money: 500000,
+        title: `Дело № 1. Странная прибыль в 1С перед подачей на кредит (эффект WorldCom)`,
+        story: `ООО «тчк баланса» (ОСНО, прибыль 25%) закрывает 1-й квартал 2027 года. Неожиданно баланс показал прибыль на 2 000 000 ₽ выше плана. Откройте фрагмент Журнала операций 1С и найдите подозрительную запись!`,
+        clues: [
+          {
+            txt: `15.02.2027 • Поступление (УПД 5.03) • Дт 41.01 Кт 60.01 • 1 500 000 ₽ • Кирпич облицовочный, ООО «Завод-Строй»`,
+            ok: false,
+            msg: `Обычная типовая поставка товара по УПД 5.03 в ЭДО — здесь нарушений нет.`
+          },
+          {
+            txt: `28.03.2027 • Списание с расчётного счёта • Дт 68.90 Кт 51 • 840 000 ₽ • ЕНП (включая травматизм в ФНС)`,
+            ok: false,
+            msg: `Штатная законная операция: с 01.01.2027 травматизм платится в ФНС в составе ЕНП до 28-го числа (Закон № 357-ФЗ).`
+          },
+          {
+            txt: `31.03.2027 • Операция, введённая вручную • Дт 08.04 Кт 60.01 • 2 000 000 ₽ • Текущий ремонт крыши арендованного склада (без акта модернизации)`,
+            ok: true,
+            msg: `Улика найдена! Классический почерк WorldCom: ручная проводка в последний день квартала на круглую сумму — текущий ремонт спрятали в капитальные вложения (счёт 08)!`
+          },
+          {
+            txt: `31.03.2027 • Регламентная операция • Дт 44.01 Кт 02.01 • 45 000 ₽ • Начисление амортизации погрузчика`,
+            ok: false,
+            msg: `Автоматическое регламентное начисление амортизации по ОС — абсолютно корректно.`
+          }
+        ],
+        actions: [
+          {
+            txt: `Перенести 2 000 000 ₽ со счёта 08 на счёт 97 «Расходы будущих периодов (РБП)» и списывать 2 года.`,
+            ok: false,
+            msg: `Ошибка 2027 года! С 01.01.2027 (ФСБУ 10/2026) понятия РБП и счёта 97 в российском бухучёте больше не существует вообще.`
+          },
+          {
+            txt: `Сторнировать ручную запись на 08 и списать текущий ремонт в расходы периода (ФСБУ 10/2026 и ФСБУ 26/2020) — спасти 500 000 ₽ лишнего налога 25%!`,
+            ok: true,
+            msg: `Дело № 1 раскрыто! Текущий ремонт арендованного склада нельзя капитализировать по ФСБУ 26/2020 — вы убрали искажение и спасли 500 000 ₽ лишнего налога на прибыль (2 000 000 × 25%)!`
+          },
+          {
+            txt: `Оставить проводку на счёте 08 до получения кредита в банке, чтобы не портить показатели баланса.`,
+            ok: false,
+            msg: `Опасно! Вспоминаем Satyam («езда на тигре») и искажение бухотчётности — плюс лишняя переплата 500 000 ₽ налога.`
+          }
+        ]
+      },
+      {
+        id: 1,
+        tab: `Дело 2`,
+        name: `«Воздушный резерв»`,
+        risk: `Фальшивый остаток в балансе — 4 500 000 ₽`,
+        money: 4500000,
+        title: `Дело № 2. Исчезнувшие миллионы на «резервном счёте» (Wirecard + Рита Кранделл)`,
+        story: `Перед годовой отчётностью «ООО тчк баланса — Розница» проверяет строку 1250 «Денежные средства». Один из филиалов отчитался о крупном резерве. Изучите 4 документа в папке казначея и найдите подделку!`,
+        clues: [
+          {
+            txt: `Официальная выписка из Клиент-Банка (счёт 40702...1105, подтверждён в ЛК ФНС): остаток 680 000 ₽`,
+            ok: false,
+            msg: `Счёт числится в ЛК ФНС, выписка получена напрямую из банка — всё чисто.`
+          },
+          {
+            txt: `Акт инвентаризации наличных в кассе магазина (подписан комиссией по ФСБУ 28/2023): 115 000 ₽`,
+            ok: false,
+            msg: `Проведён физический пересчёт наличных комиссией — нарушений нет.`
+          },
+          {
+            txt: `Пересланный с личной почты PDF-скриншот «Выписка по резервному счёту № 40702...9999 на 4 500 000 ₽» — причём в списке счетов в ЛК ФНС этот счёт отсутствует`,
+            ok: true,
+            msg: `Улика найдена! Прямая копия афер Wirecard и Риты Кранделл: пересланный PDF-скриншот по счёту, которого нет в базе ФНС!`
+          },
+          {
+            txt: `Справка банка-эквайера из личного кабинета банка: деньги в пути на счёте 57.03 — 94 000 ₽`,
+            ok: false,
+            msg: `Подтверждено напрямую в системе банка-эквайера — нормальная рабочая позиция.`
+          }
+        ],
+        actions: [
+          {
+            txt: `Включить 4 500 000 ₽ в строку 1250 Баланса, раз PDF-справка выглядит чёткой и на ней стоит синяя печать.`,
+            ok: false,
+            msg: `Главная ошибка аудиторов Wirecard! PDF-картинка с чужой почты ничего не доказывает.`
+          },
+          {
+            txt: `Провести прямую сверку счётов через ЛК ФНС (nalog.gov.ru) и официальный запрос в сам банк по ФСБУ 28/2023 — не допустить 4,5 млн ₽ «воздуха» в балансе!`,
+            ok: true,
+            msg: `Дело № 2 раскрыто! По ФСБУ 28/2023 инвентаризация денег проводится только по прямым официальным выпискам банка; проверка полного списка счетов в ЛК ФНС мгновенно разоблачает фальшивку!`
+          },
+          {
+            txt: `Отразить 4 500 000 ₽ в расходах текущего квартала по налогу на прибыль без проверки в банке.`,
+            ok: false,
+            msg: `Неверно: списывать неподтверждённые суммы в налоговые расходы без расследования нельзя.`
+          }
+        ]
+      },
+      {
+        id: 2,
+        tab: `Дело 3`,
+        name: `«Счёт-клон и Фейк-Босс»`,
+        risk: `Угон платежа за кирпич — 1 800 000 ₽`,
+        money: 1800000,
+        title: `Дело № 3. Срочная смена реквизитов поставщика (дело $121 млн + атака дипфейка)`,
+        story: `В пятницу в 17:10 в бухгалтерию ООО «тчк баланса» прилетело письмо от постоянного поставщика ООО «СтройБетон-М» и тут же голосовое в мессенджере «от директора». Проверьте 4 детали сообщения и найдите главную улику атаки!`,
+        clues: [
+          {
+            txt: `В тексте письма верно указана марка кирпича и объём поставки по договору № 48/26 (1 800 000 ₽)`,
+            ok: false,
+            msg: `Мошенники часто знают детали реальной поставки из взломанной переписки — само совпадение товара не улика и не гарантия.`
+          },
+          {
+            txt: `Домен отправителя buh@stroybeton-m.com (вместо .ru!), новые реквизиты в другом банке + требование «Оплати за 15 минут, перезванивать директору строго нельзя!»`,
+            ok: true,
+            msg: `Улика найдена! Подменённый домен (.com вместо .ru), внезапная смена банка и запрет перезванивать — 100% классическая связка «Счёт-клон + Фейк-Босс»!`
+          },
+          {
+            txt: `В приложенном PDF-счёте ставка НДС указана корректно — 22%`,
+            ok: false,
+            msg: `Мошенники в 2027 году умеют правильно писать НДС 22% в поддельных счетах.`
+          },
+          {
+            txt: `На аватаре в мессенджере стоит реальная фотография директора с корпоративного сайта`,
+            ok: false,
+            msg: `Фото с сайта берётся за 2 секунды — и само по себе оно не указывает на подмену так однозначно, как чужой домен и запрет звонка.`
+          }
+        ],
+        actions: [
+          {
+            txt: `Позвонить по мобильному телефону из подписи нового письма, чтобы быстро подтвердить новые реквизиты.`,
+            ok: false,
+            msg: `Ловушка! Номер в новом фальшивом письме ведёт к сообщнику мошенников.`
+          },
+          {
+            txt: `Остановить платёж, перезвонить поставщику и директору по СТАРЫМ номерам, сверить кодовое слово и потребовать уведомление с УКЭП в ЭДО!`,
+            ok: true,
+            msg: `Дело № 3 раскрыто! «Протокол Анти-Дипфейк» (обратный звонок по старым контактам + стоп-слово + смена реквизитов только с УКЭП в ЭДО) спас 1 800 000 ₽!`
+          },
+          {
+            txt: `Перевести сначала половину суммы (900 000 ₽), а если всё пройдёт гладко — доплатить остаток в понедельник.`,
+            ok: false,
+            msg: `Это гарантированная потеря 900 000 ₽ — плюс вычет НДС 22% и расход по прибыли по хищению сразу списать нельзя!`
+          }
+        ]
+      },
+      {
+        id: 3,
+        tab: `Дело 4`,
+        name: `«Салатное масло на складе»`,
+        risk: `Скрытая недостача плитки — 1 200 000 ₽`,
+        money: 1200000,
+        title: `Дело № 4. «Потёмкинские паллеты» на складе стройматериалов`,
+        story: `На складе ООО «тчк баланса» завершилась инвентаризация запасов (счёт 41). Всё сходится до копейки — но опытный аудитор всегда читает примечания в описи. Найдите подозрительную строку!`,
+        clues: [
+          {
+            txt: `Смесь сухая М-300 — 420 000 ₽ • Фактический пересчёт поштучно, приложена видеофиксация комиссии`,
+            ok: false,
+            msg: `Идеальная инвентаризация по ФСБУ 28/2023 (видеофиксация прямо разрешена стандартом).`
+          },
+          {
+            txt: `Профиль металлический — 310 000 ₽ • Выявлена мелкая недостача 2 400 ₽, взята объяснительная кладовщика`,
+            ok: false,
+            msg: `Честно зафиксированная мелкая недостача с объяснительной — признак реального, а не бумажного пересчёта.`
+          },
+          {
+            txt: `Керамогранит «Премиум Италия» — 1 200 000 ₽ • Примечание: «Посчитано по первому ряду со слов кладовщика, задние паллеты не вскрывались»`,
+            ok: true,
+            msg: `Улика найдена! Чистейшее «Салатное масло» на оптовом складе — за красивым первым рядом часто прячутся пустые коробки или бой!`
+          },
+          {
+            txt: `Утеплитель базальтовый — 280 000 ₽ • Выявлен подмокший неликвид на 35 000 ₽, предложен резерв по счёту 14`,
+            ok: false,
+            msg: `Грамотная работа по ФСБУ 5/2019 и ФСБУ 28/2023: порча выявлена и отражена корректно.`
+          }
+        ],
+        actions: [
+          {
+            txt: `Подписать инвентаризационную опись без допроверки, взяв с кладовщика устное обещание, что товар на месте.`,
+            ok: false,
+            msg: `Устное обещание не заменяет физическую проверку наличия ценностей по ФСБУ 28/2023.`
+          },
+          {
+            txt: `Провести внезапную выборочную разборку глубины паллет с видеофиксацией по ФСБУ 28/2023, а при выявлении хищения — немедленно составить акт и заявить в полицию!`,
+            ok: true,
+            msg: `Дело № 4 раскрыто! Проверка вглубь паллет вскрыла пустые коробки, а немедленная внеплановая инвентаризация и фиксация факта спасли 1 200 000 ₽ и обеспечили законную доказательную базу!`
+          },
+          {
+            txt: `Сразу списать 1 200 000 ₽ в налоговые расходы по прибыли 25% без акта и полиции, чтобы сэкономить налоги.`,
+            ok: false,
+            msg: `Грубая ошибка! Без акта инвентаризации и документа госоргана (пп. 5 п. 2 ст. 265 НК РФ) ФНС снимет этот расход и начислит штраф.`
+          }
+        ]
+      },
+      {
+        id: 4,
+        tab: `Дело 5`,
+        name: `«Ловушка субсидиарки»`,
+        risk: `Субсидиарная ответственность главбуха — 25 000 000 ₽`,
+        money: 25000000,
+        title: `Дело № 5. Паника в офисе и опасные приказы (127-ФЗ и протокол 24 часов)`,
+        story: `У партнёрской фирмы накопился долг по налогам 25 000 000 ₽, и одновременно вскрылась недостача кладовщика на 80 000 ₽ (зарплата на руки после НДФЛ — 87 000 ₽). Найдите в списке распоряжений самое разрушительное для главбуха!`,
+        clues: [
+          {
+            txt: `Отозвать МЧД уволенного сотрудника в реестре m4d.nalog.gov.ru и поставить Дату запрета в 1С`,
+            ok: false,
+            msg: `Это абсолютно правильный первый шаг протокола безопасности.`
+          },
+          {
+            txt: `Проверить, не утекли ли вместе с инцидентом персональные данные работников (для соблюдения 24 ч. уведомления РКН)`,
+            ok: false,
+            msg: `Грамотная проверка: пропуск 24 часов грозит штрафом 1–3 млн ₽ по Закону № 420-ФЗ.`
+          },
+          {
+            txt: `«Срочно сотри старую базу 1С и выкинь папки с первичкой за 3 года перед банкротством, а из зарплаты кладовщика удержи сразу все 80 000 ₽ целиком!»`,
+            ok: true,
+            msg: `Улика найдена! Двойная бомба: уничтожение базы 1С включает презумпцию вины по субсидиарке (п. 2 ст. 61.11 127-ФЗ), а удержание всей зарплаты нарушает потолок 20% по ст. 138 ТК РФ!`
+          },
+          {
+            txt: `Сформировать подробный акт приёма-передачи базы 1С и архива первички за 5 лет (ФСБУ 27/2021) при смене ответственного лица`,
+            ok: false,
+            msg: `Акт приёма-передачи документов — главный бронежилет честного главбуха.`
+          }
+        ],
+        actions: [
+          {
+            txt: `Удалить базу 1С по устной просьбе директора — главбух работает по трудовому договору и к субсидиарке его не привлекут.`,
+            ok: false,
+            msg: `Опаснейший миф! Обзор ВС РФ от 19.11.2025 и п. 2 ст. 61.11 127-ФЗ прямо позволяют привлечь главбуха за уничтожение/сокрытие бухучёта!`
+          },
+          {
+            txt: `Сохранить резервную копию базы 1С с журналом событий, передать документы по акту (плюс ч. 8 ст. 7 402-ФЗ), а удержание из зарплаты ограничить 20% (17 400 ₽ по ст. 138 ТК РФ)!`,
+            ok: true,
+            msg: `Дело № 5 раскрыто! База и архив переданы по акту (25 000 000 ₽ риска субсидиарки снято!), а удержание 17 400 ₽ (87 000 × 20%) на 100% соблюдает ст. 138 ТК РФ!`
+          },
+          {
+            txt: `Удержать сразу 50% зарплаты кладовщика (43 500 ₽) по приказу директора без суда и без сохранения резервной копии 1С.`,
+            ok: false,
+            msg: `Ошибка: лимит 50% действует только для исполнительных листов, а по приказу работодателя потолок — 20% (ст. 138 ТК РФ)!`
+          }
+        ]
+      }
+    ];
+
+    const state = {
+      active: 0,
+      score: 0,
+      saved: 0,
+      clueDone: [false, false, false, false, false],
+      actDone: [false, false, false, false, false]
+    };
+
+    function fmtMoney(num) {
+      const s = String(Math.round(num));
+      let out = ``;
+      let c = 0;
+      for (let i = s.length - 1; i >= 0; i--) {
+        if (c > 0 && c % 3 === 0) out = ` ` + out;
+        out = s.charAt(i) + out;
+        c++;
+      }
+      return out + ` ₽`;
+    }
+
+    function showToast(txt) {
+      const t = document.getElementById(`toast`);
+      t.textContent = txt;
+      t.classList.add(`show`);
+      setTimeout(function () { t.classList.remove(`show`); }, 2400);
+    }
+
+    function copySafe(text, okMsg) {
+      function fb() {
+        try {
+          const ta = document.createElement(`textarea`);
+          ta.value = text;
+          ta.setAttribute(`readonly`, ``);
+          ta.style.position = `fixed`;
+          ta.style.left = `-9999px`;
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand(`copy`);
+          document.body.removeChild(ta);
+          showToast(ok ? okMsg : `Скопируйте код вручную (Ctrl+C)`);
+        } catch (e) {
+          showToast(`Скопируйте код вручную (Ctrl+C)`);
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast(okMsg); }, fb);
+      } else {
+        fb();
+      }
+    }
+
+    function renderBoard() {
+      const solvedCount = state.actDone.filter(Boolean).length;
+      document.getElementById(`hudScore`).textContent = `${state.score} / 100`;
+      document.getElementById(`hudSaved`).textContent = fmtMoney(state.saved);
+      document.getElementById(`boardProg`).textContent = `${solvedCount} из 5 дел раскрыто`;
+
+      const tb = document.getElementById(`boardBody`);
+      tb.innerHTML = ``;
+      CASES.forEach(function (c, i) {
+        const tr = document.createElement(`tr`);
+        tr.className = state.actDone[i] ? `c-row solved` : `c-row`;
+        const badge = state.actDone[i]
+          ? `<span class="b-ok">✅ Раскрыто</span>`
+          : (state.clueDone[i] ? `<span class="b-wait">Улика найдена</span>` : `<span class="b-wait">Ожидает проверки</span>`);
+        tr.innerHTML = `<td><strong>${c.tab}</strong></td><td>${c.name}</td><td>${c.risk}</td><td>${badge}</td>`;
+        tb.appendChild(tr);
+      });
+
+      const vBox = document.getElementById(`victoryBox`);
+      if (solvedCount === 5) {
+        vBox.classList.add(`show`);
+      } else {
+        vBox.classList.remove(`show`);
+      }
+    }
+
+    function renderTabs() {
+      const host = document.getElementById(`tabsHost`);
+      host.innerHTML = ``;
+      CASES.forEach(function (c, i) {
+        const b = document.createElement(`button`);
+        let cls = `tab-btn`;
+        if (i === state.active) cls += ` active`;
+        if (state.actDone[i]) cls += ` solved-tab`;
+        b.className = cls;
+        b.textContent = (state.actDone[i] ? `✅ ` : `🔍 `) + c.tab;
+        b.addEventListener(`click`, function () {
+          state.active = i;
+          renderTabs();
+          renderCase();
+        });
+        host.appendChild(b);
+      });
+    }
+
+    function renderCase() {
+      const idx = state.active;
+      const c = CASES[idx];
+      const host = document.getElementById(`caseHost`);
+      host.innerHTML = ``;
+
+      const title = document.createElement(`div`);
+      title.className = `case-title`;
+      title.textContent = c.title;
+      host.appendChild(title);
+
+      const story = document.createElement(`div`);
+      story.className = `case-story`;
+      story.textContent = c.story;
+      host.appendChild(story);
+
+      /* STEP 1: FIND CLUE */
+      const box1 = document.createElement(`div`);
+      box1.className = `step-box`;
+      const lbl1 = document.createElement(`div`);
+      lbl1.className = `step-lbl`;
+      lbl1.textContent = `Шаг 1. Кликните по главной улике (подозрительной записи или фрагменту):`;
+      box1.appendChild(lbl1);
+
+      const clList = document.createElement(`div`);
+      clList.className = `clue-list`;
+      const msg1 = document.createElement(`div`);
+      msg1.className = `msg`;
+
+      if (state.clueDone[idx]) {
+        const okClue = c.clues.find(function (x) { return x.ok; });
+        msg1.className = `msg ok`;
+        msg1.textContent = `✅ ` + okClue.msg;
+      }
+
+      c.clues.forEach(function (cl) {
+        const btn = document.createElement(`button`);
+        btn.className = `clue-item`;
+        btn.textContent = cl.txt;
+        if (state.clueDone[idx]) {
+          btn.disabled = true;
+          if (cl.ok) btn.classList.add(`hit-ok`);
+        }
+        btn.addEventListener(`click`, function () {
+          if (state.clueDone[idx]) return;
+          if (cl.ok) {
+            state.clueDone[idx] = true;
+            state.score += 10;
+            btn.classList.add(`hit-ok`);
+            clList.querySelectorAll(`button`).forEach(function (x) { x.disabled = true; });
+            msg1.className = `msg ok`;
+            msg1.textContent = `✅ ` + cl.msg;
+            box2.classList.remove(`locked`);
+            renderBoard();
+            showToast(`Улика найдена (+10 баллов)! Выберите решение на Шаге 2.`);
+          } else {
+            btn.classList.add(`hit-bad`);
+            btn.disabled = true;
+            msg1.className = `msg err`;
+            msg1.textContent = `❌ ` + cl.msg;
+          }
+        });
+        clList.appendChild(btn);
+      });
+
+      box1.appendChild(clList);
+      box1.appendChild(msg1);
+      host.appendChild(box1);
+
+      /* STEP 2: CHOOSE ACTION */
+      const box2 = document.createElement(`div`);
+      box2.className = state.clueDone[idx] ? `step-box` : `step-box locked`;
+      const lbl2 = document.createElement(`div`);
+      lbl2.className = `step-lbl`;
+      lbl2.textContent = `Шаг 2. Выберите единственно верное действие аудитора по нормам 2027 года:`;
+      box2.appendChild(lbl2);
+
+      const actList = document.createElement(`div`);
+      actList.className = `act-list`;
+      const msg2 = document.createElement(`div`);
+      msg2.className = `msg`;
+
+      if (state.actDone[idx]) {
+        const okAct = c.actions.find(function (x) { return x.ok; });
+        msg2.className = `msg ok`;
+        msg2.textContent = `✅ ` + okAct.msg;
+      }
+
+      c.actions.forEach(function (a) {
+        const btn = document.createElement(`button`);
+        btn.className = `act-btn`;
+        btn.textContent = a.txt;
+        if (state.actDone[idx]) {
+          btn.disabled = true;
+          if (a.ok) btn.classList.add(`ok`);
+        }
+        btn.addEventListener(`click`, function () {
+          if (!state.clueDone[idx] || state.actDone[idx]) return;
+          if (a.ok) {
+            state.actDone[idx] = true;
+            state.score += 10;
+            state.saved += c.money;
+            btn.classList.add(`ok`);
+            actList.querySelectorAll(`button`).forEach(function (x) { x.disabled = true; });
+            msg2.className = `msg ok`;
+            msg2.textContent = `✅ ` + a.msg;
+            renderBoard();
+            renderTabs();
+            const solvedCnt = state.actDone.filter(Boolean).length;
+            if (solvedCnt === 5) {
+              showToast(`Все 5 дел раскрыты! Секретное кодовое слово открыто внизу!`);
+              document.getElementById(`victoryBox`).scrollIntoView({ behavior: `smooth`, block: `nearest` });
+            } else {
+              showToast(`${c.tab} раскрыто! Переходите к следующему делу.`);
+            }
+          } else {
+            btn.classList.add(`bad`);
+            btn.disabled = true;
+            msg2.className = `msg err`;
+            msg2.textContent = `❌ ` + a.msg;
+          }
+        });
+        actList.appendChild(btn);
+      });
+
+      box2.appendChild(actList);
+      box2.appendChild(msg2);
+      host.appendChild(box2);
+
+      /* NEXT CASE BUTTON */
+      const nav = document.createElement(`div`);
+      nav.className = `btn-bar`;
+      if (idx > 0) {
+        const prev = document.createElement(`button`);
+        prev.className = `btn btn-ghost`;
+        prev.textContent = `← Предыдущее дело`;
+        prev.addEventListener(`click`, function () {
+          state.active = idx - 1;
+          renderTabs();
+          renderCase();
+        });
+        nav.appendChild(prev);
+      }
+      if (idx < CASES.length - 1) {
+        const next = document.createElement(`button`);
+        next.className = `btn btn-primary`;
+        next.textContent = `Следующее дело →`;
+        next.addEventListener(`click`, function () {
+          state.active = idx + 1;
+          renderTabs();
+          renderCase();
+        });
+        nav.appendChild(next);
+      }
+      host.appendChild(nav);
+    }
+
+    function resetAll() {
+      state.active = 0;
+      state.score = 0;
+      state.saved = 0;
+      state.clueDone = [false, false, false, false, false];
+      state.actDone = [false, false, false, false, false];
+      renderBoard();
+      renderTabs();
+      renderCase();
+      showToast(`Расследование перезапущено!`);
+    }
+
+    document.getElementById(`btnCopyCode`).addEventListener(`click`, function () {
+      copySafe(document.getElementById(`secretCode`).textContent, `Кодовое слово скопировано! Вставьте его в поле Stepik.`);
+    });
+    document.getElementById(`btnRestart`).addEventListener(`click`, resetAll);
+
+    renderBoard();
+    renderTabs();
+    renderCase();
+  })();
+</script>
+</body>
+</html>
