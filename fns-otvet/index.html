@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ответ на требование ИФНС с помощью ИИ — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.54;
+      padding: 12px;
+    }
+
+    .app { max-width: 1060px; margin: 0 auto; }
+
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px 20px;
+      border-bottom: 4px solid var(--blue);
+      margin-bottom: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+    }
+
+    .hdr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14.5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+
+    .badge {
+      background: rgba(37, 99, 235, 0.28);
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      color: #bfdbfe;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .header h1 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    @media (max-width: 640px) { .tabs { grid-template-columns: 1fr; } }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 10px 13px;
+      text-align: left;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.15); }
+    .tab-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .tab-btn.done .ts { color: #34d399; }
+    .tab-btn.done.active .ts { color: var(--green-dark); }
+
+    .tn { display: block; font-size: 13.5px; font-weight: 800; }
+    .ts { display: block; font-size: 11.5px; color: #fbbf24; font-weight: 700; margin-top: 2px; }
+    .tab-btn.active .ts { color: #b45309; }
+
+    /* Победный баннер */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 { font-size: 19px; color: #34d399; margin-bottom: 4px; }
+    .victory p { font-size: 13.5px; color: #d1fae5; max-width: 530px; }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 7px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    /* Панели */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .fns-notice {
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      border-left: 5px solid var(--navy);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 13.8px;
+    }
+
+    .fns-notice-h {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .q-title { font-size: 14.5px; font-weight: 800; color: var(--navy); margin-bottom: 9px; }
+
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px 13px;
+      text-align: left;
+      font-size: 13.6px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+    .opt-btn.ok { border-color: var(--green); background: var(--green-soft); color: #064e3b; font-weight: 600; }
+    .opt-btn.bad { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+    /* Вкладка 2: Редактор пояснения (2 колонки) */
+    .editor-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) { .editor-split { grid-template-columns: 1fr; } }
+
+    .letter-paper {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-size: 14px;
+      line-height: 1.72;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .letter-head {
+      text-align: right;
+      font-size: 12.2px;
+      color: #475569;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .letter-title {
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .frag {
+      display: block;
+      background: #fef9c3;
+      border-left: 4px solid #ca8a04;
+      padding: 8px 11px;
+      border-radius: 6px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .frag:hover { background: #fde047; }
+    .frag.sel { background: #dbeafe; border-left-color: #2563eb; color: #1e3a8a; font-weight: 600; }
+    .frag.fixed { background: #dcfce7; border-left-color: var(--green); color: #064e3b; cursor: default; }
+    .frag.true-ok { background: #ecfdf5; border-left-color: var(--green); color: #047857; cursor: default; }
+
+    .strike {
+      display: block;
+      text-decoration: line-through;
+      color: #b91c1c;
+      font-size: 12.4px;
+      opacity: 0.78;
+      margin-bottom: 3px;
+    }
+
+    .inspect-pane {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      position: sticky;
+      top: 10px;
+    }
+
+    .fb {
+      margin-top: 10px;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 13.3px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+    .fb.info { background: var(--blue-soft); border: 1px solid #bfdbfe; border-left: 4px solid var(--blue); color: #1e3a8a; }
+
+    .btn-dark {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.3px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="hdr-top">
+        <div class="brand"><span class="dot"></span> тчк баланса</div>
+        <div class="badge">Том 10 • Урок 10.5 • Требование ФНС + ИИ (2027)</div>
+      </div>
+      <h1>📨 Ответ на требование ИФНС по разрыву НДС 22% с помощью ИИ</h1>
+      <div class="tabs" id="tabsBar"></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 Формализованный ответ в ИФНС безупречно очищен и отправлен!</h2>
+          <p>Вы защитили вычет НДС 22% (220 000 ₽), вежливо отбили лишний запрос за 2024 год, не дали боту «сдать» компанию и избежали штрафов по ст. 129.1 НК и ст. 15.1 КоАП!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">ОТВЕТ-ФНС-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-dark" onclick="resetAll()" style="margin-top:0; background:rgba(255,255,255,0.14); font-size:12px; padding:5px 11px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelRoot"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const PHASE1_QS = [
+      {
+        title: `1. Инспектор в рамках камералки НДС за 1-й квартал 2027 года (п. 3 ст. 88 НК РФ) просит пояснить разрыв по УПД № 1408, а в п. 4 заодно требует договоры с покупателями за 2024 год и штатное расписание. Ваша стратегия?`,
+        opts: [
+          { text: `Срочно приложить к ответу все договоры за 2024 год и штатное расписание — по п. 3 ст. 88 НК инспектор вправе запрашивать любые документы за 3 года.`, ok: false },
+          { text: `Пояснить расхождение по УПД № 1408 в течение 5 рабочих дней, а по договорам 2024 года и штатке вежливо указать, что они вне рамок камералки 1-го кв. 2027 г.`, ok: true },
+          { text: `Не отвечать на требование вообще, поскольку наличие в нём одного избыточного пункта автоматически делает всё требование ИФНС недействительным.`, ok: false }
+        ],
+        errFb: `Внимательно к ст. 88 НК РФ! Игнорировать всё требование нельзя (получите штраф по ст. 129.1 НК РФ!), но и выгружать документы 2024 года, не относящиеся к предмету камералки НДС 1-го кв. 2027 года, не требуется!`
+      },
+      {
+        title: `2. Как безопасно использовать публичный чат-бот ИИ для подготовки черновика пояснений на это требование?`,
+        opts: [
+          { text: `Отключить в настройках зарубежного чат-бота галочку «Улучшать модель» и загрузить туда исходный PDF требования с ИНН, фамилиями и сканом УПД.`, ok: false },
+          { text: `Попросить бот «написать сильное письмо в ФНС со ссылками на 5 свежих писем Минфина», не указывая режим налогообложения и 2027 год.`, ok: false },
+          { text: `Обезличить текст требования (убрать ИНН, названия и реквизиты), задать промпт по формуле Р-К-З-Ф-О на 2027 год с запретом выдумывать номера писем.`, ok: true }
+        ],
+        errFb: `Помните Разделы 7 и 8: галочка обучения не отменяет 152-ФЗ и коммерческую тайну в зарубежном чате, а просьба «добавить 5 писем Минфина» напрямую провоцирует бота на галлюцинации!`
+      }
+    ];
+
+    const FRAGS = [
+      {
+        id: `p1`,
+        isErr: true,
+        raw: `1. Направляем настоящее пояснение на бумажном носителе заказным письмом Почтой России (либо обычным неформализованным PDF-файлом через ТКС).`,
+        fixed: `1. Направляем настоящее пояснение в электронной форме по утверждённому ФНС формату (XML по ТКС) в установленный 5-дневный срок по п. 3 ст. 88 НК РФ.`,
+        title: `Критическая ошибка формата ответа по НДС!`,
+        opts: [
+          { text: `Плательщики НДС обязаны сдавать пояснения по разрывам строго в электронной форме по формату ФНС (XML по ТКС) — бумага и обычный PDF считаются непредставленными (штраф 5 000 / 20 000 ₽)!`, ok: true },
+          { text: `Отправка неформализованным PDF через ТКС полностью приравнивается к формализованному XML-пояснению по НДС, запрещена только бумага.`, ok: false },
+          { text: `Бумажное письмо Почтой России допускается для пояснений по НДС, если сумма расхождения меньше 300 000 ₽.`, ok: false }
+        ],
+        errFb: `Прямая норма п. 3 ст. 88 НК РФ: для плательщиков НДС пояснения, представленные на бумаге либо не по утверждённому электронному формату (обычным PDF), считаются НЕПРЕДСТАВЛЕННЫМИ и влекут штраф по ст. 129.1 НК РФ!`
+      },
+      {
+        id: `p2`,
+        isErr: false,
+        raw: `2. Поставка стройматериалов по УПД 5.03 № 1408 от 18.02.2027 на 1 220 000 ₽ (в т.ч. НДС 22% — 220 000 ₽) носила реальный характер; товар оприходован на склад (счёт 41), что подтверждается ТТН и приходными ордерами.`,
+        trueNote: `Это сильная и абсолютно верная формулировка 2027 года! Подтверждена реальность поставки по ст. 54.1 НК РФ, формат УПД 5.03 и верный НДС 22% (220 000 ₽). Оставляем в письме!`
+      },
+      {
+        id: `p3`,
+        isErr: true,
+        raw: `3. Согласно Письму Минфина России от 11.02.2026 № 03-07-11/55901, мы признаём, что не проверяли благонадёжность поставщика до сделки и ориентировались на ставку НДС 20%.`,
+        fixed: `3. До заключения сделки ООО «тчк баланса» проявило коммерческую осмотрительность (ст. 54.1 НК РФ): собрано досье контрагента (ресурсы, баланс ГИР БО, открытые данные ФНС), сделка оформлена по действующей ставке НДС 22%.`,
+        title: `Тройная бомба: призрачное письмо + признание неосмотрительности + НДС 20%!`,
+        opts: [
+          { text: `Убрать только упоминание ставки 20% (заменить на 22%), но оставить Письмо № 03-07-11/55901 и честное признание об отсутствии проверки контрагента.`, ok: false },
+          { text: `Удалить выдуманный номер письма Минфина, заменить на подтверждение коммерческой осмотрительности (досье контрагента по ст. 54.1 НК РФ) и актуальную ставку НДС 22%.`, ok: true },
+          { text: `Оставить текст как есть, но дописать внизу, что за текст пояснения несёт ответственность разработчик чат-бота по Закону № 243-ФЗ.`, ok: false }
+        ],
+        errFb: `Никогда не отправляйте в ФНС выдуманные номера писем, старый НДС 20% и «явку с повинной» об отсутствии коммерческой осмотрительности — и помните, что за текст всегда отвечает компания, а не бот!`
+      },
+      {
+        id: `p4`,
+        isErr: true,
+        raw: `4. Поскольку в книге покупок мы случайно опечатались в дате УПД (19.02.2027 вместо 18.02.2027 без изменения суммы налога), мы срочно подаём уточнённую декларацию по НДС и просим поставщика выставить УКД.`,
+        fixed: `4. Поскольку техническая опечатка в дате УПД (19.02 вместо 18.02.2027) не привела к занижению суммы НДС, подача уточнённой декларации не требуется (ст. 81 НК РФ) — корректные реквизиты УПД указаны в таблице формализованного пояснения; УКД не требуется.`,
+        title: `Путаница с уточнёнкой и УКД при технической опечатке даты!`,
+        opts: [
+          { text: `Подавать уточнёнку по ст. 81 НК РФ при любой опечатке в дате обязательно, но вместо УКД нужно потребовать от поставщика исправленный УПД (ИУПД).`, ok: false },
+          { text: `Опечатка в дате без занижения НДС не обязывает сдавать уточнёнку (достаточно формализованной таблицы пояснений), а УКД при опечатке вообще не применяется.`, ok: true },
+          { text: `При технической опечатке в дате достаточно попросить поставщика выставить УКД текущим кварталом, чтобы не сдавать пояснения в ФНС.`, ok: false }
+        ],
+        errFb: `Запомните правило ст. 81 НК РФ: уточнёнка обязательна только при ЗАНИЖЕНИИ суммы налога (техническую опечатку даты в книге покупок спокойно закрывает формализованное электронное пояснение!), а УКД применяется лишь при договорном изменении цены/количества!`
+      },
+      {
+        id: `p5`,
+        isErr: false,
+        raw: `5. Запрошенные в п. 4 требования договоры с покупателями за 2024 год и штатное расписание не относятся к предмету камеральной проверки НДС за 1-й квартал 2027 года (ст. 88 НК РФ), поэтому не представляются.`,
+        trueNote: `Безупречный, вежливый и юридически выверенный отказ от выхода за пределы камеральной проверки по ст. 88 НК РФ! Оставляем без изменений!`
+      },
+      {
+        id: `p6`,
+        isErr: true,
+        raw: `6. В подтверждение расчётов сообщаем, что 970 000 ₽ оплачены безналично, а оставшиеся 250 000 ₽ по этому же договору переданы водителю поставщика наличными из кассы без чека ККТ.`,
+        fixed: `6. Расчёты с поставщиком произведены в полном объёме 1 220 000 ₽ в безналичном порядке со счёта 51 ООО «тчк баланса» (копии платёжных поручений прилагаются).`,
+        title: `«Явка с повинной» на нарушение лимита наличных 100 000 ₽ и 54-ФЗ!`,
+        opts: [
+          { text: `Заменить на реальный факт 100% безналичной оплаты 1 220 000 ₽ со счёта 51 — наличная передача 250 000 ₽ между ООО нарушает лимит 100 000 ₽ (5348-У) и 54-ФЗ!`, ok: true },
+          { text: `Оставить сумму 250 000 ₽ наличными, просто дописать, что расчёты велись через ИП-перевозчика, где лимит 100 000 ₽ не действует.`, ok: false },
+          { text: `Указать, что 250 000 ₽ переданы наличными тремя частями по 83 333 ₽ в разные дни в рамках того же договора поставки.`, ok: false }
+        ],
+        errFb: `По Указанию ЦБ № 5348-У лимит наличных расчётов 100 000 ₽ действует по ОДНОМУ договору в целом (разбивка на 3 дня по 83 333 ₽ не спасает, и на ИП лимит 100 000 ₽ тоже распространяется!).`
+      }
+    ];
+
+    let tab = 0; // 0 = аудит и промпт, 1 = редактор письма
+    let p1State = PHASE1_QS.map(() => ({ ok: false, pick: null, err: false }));
+    let selFragId = null;
+    let fixedMap = {};
+    let trueMap = {};
+    let fPick = null;
+    let fErr = false;
+
+    const ERR_IDS = FRAGS.filter(f => f.isErr).map(f => f.id);
+
+    function isPhase1Done() { return p1State.every(x => x.ok); }
+    function isPhase2Done() { return ERR_IDS.every(id => fixedMap[id]); }
+
+    function renderTabs() {
+      const done1 = isPhase1Done();
+      const done2 = isPhase2Done();
+      const fixedCnt = ERR_IDS.filter(id => fixedMap[id]).length;
+
+      document.getElementById(`tabsBar`).innerHTML = `
+        <button class="tab-btn ${tab === 0 ? `active` : ``} ${done1 ? `done` : ``}" onclick="tab=0; render();">
+          <span class="tn">Этап 1. Аудит требования и промпт ИИ</span>
+          <span class="ts">${done1 ? `✅ Этап выполнен` : `Выполнено: ` + p1State.filter(x => x.ok).length + ` / 2`}</span>
+        </button>
+        <button class="tab-btn ${tab === 1 ? `active` : ``} ${done2 ? `done` : ``}" onclick="tab=1; render();">
+          <span class="tn">Этап 2. Вычисти 4 ошибки бота в письме ИФНС</span>
+          <span class="ts">${done2 ? `✅ Письмо стерильно!` : `Исправлено ошибок: ` + fixedCnt + ` / 4`}</span>
+        </button>
+      `;
+
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (done1 && done2) vBanner.classList.add(`show`);
+      else vBanner.classList.remove(`show`);
+    }
+
+    function pickP1(qi, oi) {
+      if (p1State[qi].ok) return;
+      p1State[qi].pick = oi;
+      if (PHASE1_QS[qi].opts[oi].ok) {
+        p1State[qi].ok = true;
+        p1State[qi].err = false;
+      } else {
+        p1State[qi].err = true;
+      }
+      render();
+    }
+
+    function clickFrag(id) {
+      if (fixedMap[id] || trueMap[id]) return;
+      selFragId = id;
+      fPick = null;
+      fErr = false;
+      const f = FRAGS.find(x => x.id === id);
+      if (f && !f.isErr) {
+        trueMap[id] = true;
+      }
+      render();
+    }
+
+    function pickFragFix(oi) {
+      if (!selFragId || fixedMap[selFragId]) return;
+      const f = FRAGS.find(x => x.id === selFragId);
+      fPick = oi;
+      if (f.opts[oi].ok) {
+        fixedMap[selFragId] = true;
+        fErr = false;
+      } else {
+        fErr = true;
+      }
+      render();
+    }
+
+    function renderPanel() {
+      const root = document.getElementById(`panelRoot`);
+
+      if (tab === 0) {
+        let qHtml = ``;
+        PHASE1_QS.forEach((q, qi) => {
+          const st = p1State[qi];
+          let oHtml = ``;
+          q.opts.forEach((o, oi) => {
+            let cls = `opt-btn`;
+            if (st.pick === oi) cls += o.ok ? ` ok` : ` bad`;
+            oHtml += `<button class="${cls}" ${st.ok ? `disabled` : ``} onclick="pickP1(${qi}, ${oi})">${o.text}</button>`;
+          });
+          qHtml += `
+            <div class="q-card">
+              <div class="q-title">${st.ok ? `✅ ` : ``}${q.title}</div>
+              <div class="opts">${oHtml}</div>
+              ${st.err ? `<div class="fb err">${q.errFb}</div>` : ``}
+            </div>
+          `;
+        });
+
+        root.innerHTML = `
+          <div class="fns-notice">
+            <div class="fns-notice-h">📄 Входящее Требование ИФНС № 4481 от 14.05.2027 (п. 3 ст. 88 НК РФ)</div>
+            <strong>Налогоплательщик:</strong> ООО «тчк баланса» (ОСНО, НДС 22%) • <strong>Проверка:</strong> камеральная по НДС за 1-й квартал 2027 г.<br>
+            <strong>Суть:</strong> 1) Выявлено расхождение (код ошибки 1) по УПД 5.03 № 1408 от 18.02.2027 (1 220 000 ₽, НДС 22% — 220 000 ₽) с поставщиком ООО «КирпичЗавод» (опечатка даты в книге покупок);<br>
+            2) <em>Пункт 4 требования:</em> дополнительно представить все договоры с покупателями за 2024 год и штатное расписание ООО!
+          </div>
+          ${qHtml}
+          ${isPhase1Done() ? `<div class="fb ok"><strong>✅ Этап 1 выполнен!</strong> Переходите ко 2-й вкладке — вычистите 4 опасные ошибки из черновика письма чат-бота!<br><button class="btn-dark" onclick="tab=1; render();">Перейти к редактору письма в ИФНС →</button></div>` : ``}
+        `;
+        return;
+      }
+
+      // Вкладка 2: Редактор пояснения
+      let fragsHtml = ``;
+      FRAGS.forEach(f => {
+        if (fixedMap[f.id]) {
+          fragsHtml += `<div class="frag fixed"><span class="strike">${f.raw}</span>✅ ${f.fixed}</div>`;
+        } else if (trueMap[f.id]) {
+          fragsHtml += `<div class="frag true-ok">✅ ${f.raw}</div>`;
+        } else {
+          const sel = selFragId === f.id ? ` sel` : ``;
+          fragsHtml += `<div class="frag${sel}" onclick="clickFrag('${f.id}')">${f.raw}</div>`;
+        }
+      });
+
+      let inspectHtml = ``;
+      if (!selFragId) {
+        inspectHtml = `
+          <div style="font-weight:800; font-size:15px; color:#0f172a; margin-bottom:8px;">🔬 Панель редактора-главбуха</div>
+          <div class="fb info">
+            <strong>Инструкция:</strong><br><br>
+            Прочитайте 6 пронумерованных абзацев черновика чат-бота слева и <strong>кликните по тем 4 абзацам, где спрятаны опасные ошибки</strong> (осторожно: 2 абзаца составлены абсолютно правильно!).
+          </div>
+        `;
+      } else {
+        const f = FRAGS.find(x => x.id === selFragId);
+        if (!f.isErr) {
+          inspectHtml = `
+            <div style="font-weight:800; font-size:15px; color:#047857; margin-bottom:8px;">✅ Этот абзац абсолютно верный!</div>
+            <div class="fb ok">${f.trueNote}</div>
+            <div style="margin-top:10px; font-size:13px; color:#64748b;">Кликните по другому жёлтому абзацу в письме слева!</div>
+          `;
+        } else if (fixedMap[f.id]) {
+          const left = ERR_IDS.filter(id => !fixedMap[id]).length;
+          inspectHtml = `
+            <div style="font-weight:800; font-size:15px; color:#047857; margin-bottom:8px;">✅ Ошибка бота исправлена!</div>
+            <div class="fb ok"><strong>В письмо внесена чистая формулировка:</strong><br>${f.fixed}</div>
+            <div style="margin-top:10px; font-size:13.5px; font-weight:700; color:#0f172a;">
+              ${left === 0 ? (isPhase1Done() ? `🏆 Всё готово — забирайте кодовое слово наверху!` : `Письмо чистое! Закройте Этап 1, чтобы открыть кодовое слово!`) : `Осталось вычистить ошибок: ` + left + ` — кликайте по следующему абзацу слева!`}
+            </div>
+          `;
+        } else {
+          let oHtml = ``;
+          f.opts.forEach((o, oi) => {
+            let cls = `opt-btn`;
+            if (fPick === oi) cls += o.ok ? ` ok` : ` bad`;
+            oHtml += `<button class="${cls}" onclick="pickFragFix(${oi})">${o.text}</button>`;
+          });
+          inspectHtml = `
+            <div style="font-weight:800; font-size:15px; color:#b91c1c; margin-bottom:8px;">🚨 ${f.title}</div>
+            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:8px;">Выберите верное исправление:</div>
+            <div class="opts">${oHtml}</div>
+            ${fErr ? `<div class="fb err"><strong>❌ Неверная правка!</strong> ${f.errFb}</div>` : ``}
+          `;
+        }
+      }
+
+      root.innerHTML = `
+        <div class="editor-split">
+          <div class="letter-paper">
+            <div class="letter-head">
+              В ИФНС России № 7701 по г. Москве<br>
+              От ООО «тчк баланса» (ИНН 7701001001)<br>
+              На Требование № 4481 от 14.05.2027 (п. 3 ст. 88 НК РФ)
+            </div>
+            <div class="letter-title">ПОЯСНЕНИЯ ПО ДЕКЛАРАЦИИ ПО НДС ЗА 1-Й КВАРТАЛ 2027 ГОДА (ЧЕРНОВИК БОТА)</div>
+            ${fragsHtml}
+          </div>
+          <div class="inspect-pane">${inspectHtml}</div>
+        </div>
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      tab = 0;
+      p1State = PHASE1_QS.map(() => ({ ok: false, pick: null, err: false }));
+      selFragId = null;
+      fixedMap = {};
+      trueMap = {};
+      fPick = null;
+      fErr = false;
+      render();
+    }
+
+    function render() {
+      renderTabs();
+      renderPanel();
+    }
+
+    render();
+  </script>
+</body>
+</html>
