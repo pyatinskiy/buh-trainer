@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шоу-блиц Тома 10 — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+      --violet: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1e1b4b 0%, #0b1120 58%, #020617 100%);
+      color: var(--text);
+      line-height: 1.52;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .app { max-width: 880px; margin: 0 auto; }
+
+    /* Верхняя студийная шапка */
+    .studio-bar {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--amber);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+
+    .hud-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .pill {
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .pill.combo { border-color: var(--amber); color: #fbbf24; }
+    .pill.score { border-color: var(--green); color: #34d399; }
+    .pill.timer { border-color: var(--blue); color: #7dd3fc; min-width: 78px; text-align: center; }
+    .pill.timer.hot { border-color: var(--red); color: #f87171; animation: blink 0.6s infinite; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Стартовый экран */
+    .stage-card {
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 24px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .start-center { text-align: center; padding: 14px 6px; }
+    .start-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .start-center h1 { font-size: 26px; font-weight: 900; margin-bottom: 10px; line-height: 1.25; }
+    .start-center p { color: #cbd5e1; font-size: 15px; max-width: 640px; margin: 0 auto 22px; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 580px) { .mode-grid { grid-template-columns: 1fr; } }
+
+    .btn-mode {
+      border: 2px solid #475569;
+      background: #1e293b;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .btn-mode:hover { transform: translateY(-2px); }
+    .btn-mode.fast { border-color: var(--amber); background: linear-gradient(135deg, #292524 0%, #1e293b 100%); }
+    .btn-mode.fast:hover { box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28); }
+    .btn-mode.calm { border-color: var(--green); background: linear-gradient(135deg, #064e3b 0%, #1e293b 100%); }
+    .btn-mode.calm:hover { box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28); }
+
+    .bm-t { display: block; font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .bm-s { display: block; font-size: 12.8px; color: #cbd5e1; }
+
+    /* Экран раунда */
+    .p-wrap {
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .p-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber) 0%, var(--green) 100%);
+      transition: width 0.3s ease;
+    }
+
+    .round-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .q-box {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-left: 5px solid var(--blue);
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    /* 4 шоу-кнопки */
+    .cats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    @media (max-width: 600px) { .cats-grid { grid-template-columns: 1fr; } }
+
+    .cat-btn {
+      border: 2px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .cat-btn:hover:not(:disabled) {
+      border-color: #ffffff;
+      background: #334155;
+      transform: translateY(-1px);
+    }
+
+    .cat-btn:disabled { cursor: default; opacity: 0.72; }
+    .cat-btn.is-right { border-color: var(--green); background: rgba(16, 185, 129, 0.24); opacity: 1; }
+    .cat-btn.is-wrong { border-color: var(--red); background: rgba(239, 68, 68, 0.24); opacity: 1; }
+
+    .cb-t { display: block; font-size: 15.5px; font-weight: 800; margin-bottom: 3px; }
+    .cb-s { display: block; font-size: 12.3px; color: #cbd5e1; }
+
+    /* Обратная связь раунда */
+    .fb {
+      margin-top: 16px;
+      border-radius: 11px;
+      padding: 14px 16px;
+      font-size: 14.3px;
+    }
+
+    .fb.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--green); border-left: 5px solid var(--green); color: #d1fae5; }
+    .fb.err { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--red); border-left: 5px solid var(--red); color: #fee2e2; }
+
+    .fb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-next {
+      background: var(--amber);
+      color: #451a03;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 9px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-next:hover { background: #fbbf24; }
+
+    /* Финальный экран */
+    .final-box { text-align: center; }
+    .final-box h2 { font-size: 25px; color: #34d399; margin-bottom: 8px; }
+    .final-box.fail h2 { color: #fbbf24; }
+    .final-sub { color: #cbd5e1; font-size: 15px; max-width: 620px; margin: 0 auto 18px; }
+
+    .final-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 580px;
+      margin: 0 auto 20px;
+    }
+
+    @media (max-width: 560px) { .final-stats { grid-template-columns: 1fr; } }
+
+    .st-box {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .st-box strong { display: block; font-size: 22px; color: #fbbf24; }
+    .st-box span { font-size: 12px; color: #94a3b8; }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 2px dashed var(--green);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-copy {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-restart {
+      background: #334155;
+      color: #ffffff;
+      border: 1px solid #64748b;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .btn-restart:hover { background: #475569; }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="studio-bar">
+      <div class="brand"><span class="dot"></span> тчк баланса • Шоу-блиц Тома 10</div>
+      <div class="hud-pills">
+        <span class="pill score" id="hudScore">Верно: 0 / 15</span>
+        <span class="pill combo" id="hudCombo">🔥 Серия: 0</span>
+        <span class="pill timer" id="hudTimer">⏱ —</span>
+      </div>
+    </div>
+
+    <div class="stage-card" id="stageRoot"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const CATS = [
+      { key: `creative`, title: `🎨 Креативный учёт`, sub: `Манипуляция Балансом, прибылью или ФСБУ` },
+      { key: `cyber`, title: `🚨 Кибер-ловушка / 152-ФЗ`, sub: `Взлом, подмена, МЧД, утечка или дропперство` },
+      { key: `ai`, title: `🍄 ИИ-галлюцинация`, sub: `Выдумка нейросети или ошибка формулы бота` },
+      { key: `legit`, title: `✅ Всё законно (Подвох!)`, sub: `Верная и безопасная норма 2027 года` }
+    ];
+
+    const CARDS = [
+      {
+        text: `Затраты на обычный текущий ремонт погрузчика и покраску стен склада на 1 500 000 ₽ провели через Дт 08 → Дт 01, чтобы не снижать прибыль перед кредитом.`,
+        ans: `creative`,
+        exp: `Креативный учёт (классический трюк WorldCom)! По п. 16 ФСБУ 26/2020 текущий ремонт списывается сразу в расходы периода, а не капитализируется на 08/01.`
+      },
+      {
+        text: `Из 1С выгрузили 14 платёжек на 1 900 000 ₽ через 1c_to_kl.txt, а на отдельный телефон директора пришло СМС банка: «Подпись 15 док. на 3 400 000 ₽»!`,
+        ans: `cyber`,
+        exp: `Кибер-ловушка! На ПК работает банковский троян, подбросивший лишнюю 15-ю платёжку на 1,5 млн ₽. Код не вводим, переходим на 1С:ДиректБанк!`
+      },
+      {
+        text: `Чат-бот ИИ уверенно сослался на «Письмо Минфина от 14.03.2026 № 03-07-11/48219», якобы разрешающее факсимильную подпись на УПД (статус 1) для вычета НДС 22%.`,
+        ans: `ai`,
+        exp: `ИИ-галлюцинация! Бот приклеил выдуманный номер к реальному индексу 03-07-11 и исказил ст. 169 НК РФ: факсимиле на счетах-фактурах и УПД-1 запрещено!`
+      },
+      {
+        text: `Для новой ГАЗели NEXT (3,6 млн ₽) на основании расчёта главного механика (90 тыс. км/год с кирпичом) в бухучёте установлен СПИ 3 года вместо налоговых 5 лет.`,
+        ans: `legit`,
+        exp: `Подвох — всё законно! По п. 9 ФСБУ 6/2020 бухгалтерский СПИ устанавливается исходя из реального срока эксплуатации, а не под копирку с налоговых таблиц!`
+      },
+      {
+        text: `В ЭДО по УПД 5.03 на 3 660 000 ₽ стоит зелёная галочка проверки, но при открытии текста МЧД менеджера на m4d.nalog.gov.ru виден лимит «сделки до 500 000 ₽».`,
+        ans: `cyber`,
+        exp: `Кибер-/правовая ловушка ЭДО! Зелёная отметка проверяет лишь статус ключа, но не текстовый лимит суммы внутри МЧД — менеджер превысил полномочия в 7 раз!`
+      },
+      {
+        text: `Долгосрочный кредит 10 000 000 ₽, до полного погашения которого на 31 декабря осталось всего 4 месяца, оставлен в строке 1410 «Долгосрочные обязательства».`,
+        ans: `creative`,
+        exp: `Креативный учёт («украшение» ликвидности)! По ФСБУ 4/2023 обязательства со сроком погашения менее 12 месяцев обязаны переехать в краткосрочную строку 1510.`
+      },
+      {
+        text: `Для 36-месячного графика аренды склада (ФСБУ 25/2018, 200 000 ₽ в месяц под 18% годовых) нейросеть выдала формулу Excel =ПС(18%; 36; -200000).`,
+        ans: `ai`,
+        exp: `ИИ-галлюцинация в формуле! Бот забыл разделить годовую ставку 18% на 12 месяцев — формула посчитала 18% В МЕСЯЦ вместо 1,5% (=ПС(18%/12; 36; -200000; 0; 0)).`
+      },
+      {
+        text: `20 декабря ООО оплатило годовую страховку склада на весь 2027 год (360 000 ₽) и оставило её на счёте 76 как выданный аванс (без РБП!), чтобы списывать помесячно в 2027-м.`,
+        ans: `legit`,
+        exp: `Второй подвох — всё законно! Понятия РБП с 2027 года действительно нет (ФСБУ 10/2026), но предоплата за ещё не оказанную услугу — это законный выданный аванс!`
+      },
+      {
+        text: `В ЛК ФНС обнаружилась чужая уточнёнка по НДС № 1 через стороннего оператора по старой МЧД (код 01): +30 млн в книгу продаж и +30 млн в книгу покупок при неизменном ЕНС!`,
+        ans: `cyber`,
+        exp: `Кибер-ловушка («зеркальный» угон отчётности)! Срочно подаём свою достоверную Корр. № 2 (п. 9.1 ст. 88 НК), отзываем МЧД, пишем в ИФНС и берём талон КУСП!`
+      },
+      {
+        text: `При получении аванса 1 220 000 ₽ (в т.ч. НДС 22%) чат-бот посоветовал начислить НДС 268 400 ₽ (1 220 000 × 22%) проводкой Дт 68.02 Кт 76.АВ.`,
+        ans: `ai`,
+        exp: `Двойная ИИ-галлюцинация! Верна расчётная ставка 22/122 (220 000 ₽, ошибка на 48 400 ₽) и прямая проводка Дт 76.АВ Кт 68.02 (бот перевернул дебет и кредит!).`
+      },
+      {
+        text: `В мае после утверждения Баланса малое предприятие («ООО тчк баланса — Розница» на УСН, МСП) исправило существенную ошибку прошлого года через счёт 91 без пересдачи Баланса.`,
+        ans: `legit`,
+        exp: `Третий подвох — всё законно! По п. 9 ПБУ 22/2010 компании с правом на упрощённый учёт вправе исправлять даже существенные прошлые ошибки через счёт 91 без счёта 84!`
+      },
+      {
+        text: `В почтовый ящик офиса пришла бумажная квитанция с гербом на «срочную оплату штрафа ФНС и травматизма 18 400 ₽» на расчётный счёт 40702810...`,
+        ans: `cyber`,
+        exp: `Кибер-/финансовая ловушка! Все налоги и ЕНП (включая травматизм в 2027 г.) идут строго на казначейский счёт 03100... (Тула), а 40702... — это счёт коммерческого ООО!`
+      },
+      {
+        text: `30 декабря выписали УПД на 4 880 000 ₽ дружественному покупателю ради плана по прибыли без вывоза товара со склада и перехода контроля, с «возвратом» 15 января.`,
+        ans: `creative`,
+        exp: `Креативный учёт («отгрузка под ёлочку»)! Нарушает ФСБУ 9/2025 (без перехода контроля выручки нет) и заставляет отдать 1 180 000 ₽ живых налогов за фикцию!`
+      },
+      {
+        text: `При выдаче наличной зарплаты по ведомости Т-53 (Указание ЦБ № 3210-У) кассир прикрывает соседние строчки чистым листом бумаги вместо того, чтобы заклеивать их скотчем.`,
+        ans: `legit`,
+        exp: `Четвёртый подвох — абсолютно законно и разумно! Форма Т-53 предусмотрена 3210-У, а чистый лист поверх чужих строк соблюдает 152-ФЗ без потери рабочего дня (принцип соразмерности!).`
+      },
+      {
+        text: `17-летнему подростку в чате предлагают оформить бесплатную банковскую карту и передать доступ «менеджеру интернет-магазина» за 5 000 ₽.`,
+        ans: `cyber`,
+        exp: `Опаснейшая кибер-ловушка (дропперство)! По ч. 3 ст. 187 УК РФ (Закон № 176-ФЗ, ответственность с 16 лет) это до 3 лет лишения свободы и блокировка всех карт в базе ФинЦЕРТ ЦБ!`
+      }
+    ];
+
+    let phase = `start`; // 'start' | 'play' | 'end'
+    let timedMode = true;
+    let idx = 0;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let timeLeft = 20;
+    let timerId = null;
+    let answered = false;
+    let pickedKey = null;
+    let timedOut = false;
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startRoundTimer() {
+      stopTimer();
+      if (!timedMode) {
+        updateHud();
+        return;
+      }
+      timeLeft = 20;
+      updateHud();
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateHud();
+        if (timeLeft <= 0) {
+          stopTimer();
+          answered = true;
+          timedOut = true;
+          pickedKey = null;
+          combo = 0;
+          render();
+        }
+      }, 1000);
+    }
+
+    function startGame(withTimer) {
+      timedMode = withTimer;
+      phase = `play`;
+      idx = 0;
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      answered = false;
+      pickedKey = null;
+      timedOut = false;
+      startRoundTimer();
+      render();
+    }
+
+    function chooseCat(key) {
+      if (answered) return;
+      stopTimer();
+      answered = true;
+      pickedKey = key;
+      timedOut = false;
+
+      if (key === CARDS[idx].ans) {
+        score++;
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+      } else {
+        combo = 0;
+      }
+      render();
+    }
+
+    function nextCard() {
+      if (idx + 1 < CARDS.length) {
+        idx++;
+        answered = false;
+        pickedKey = null;
+        timedOut = false;
+        startRoundTimer();
+        render();
+      } else {
+        stopTimer();
+        phase = `end`;
+        render();
+      }
+    }
+
+    function updateHud() {
+      document.getElementById(`hudScore`).textContent = `Верно: ` + score + ` / ` + CARDS.length;
+      document.getElementById(`hudCombo`).textContent = `🔥 Серия: ` + combo;
+      const tEl = document.getElementById(`hudTimer`);
+      if (phase !== `play`) {
+        tEl.textContent = `⏱ —`;
+        tEl.className = `pill timer`;
+      } else if (!timedMode) {
+        tEl.textContent = `☕ Без таймера`;
+        tEl.className = `pill timer`;
+      } else {
+        tEl.textContent = `⏱ ` + timeLeft + ` сек.`;
+        tEl.className = `pill timer` + (timeLeft <= 5 && !answered ? ` hot` : ``);
+      }
+    }
+
+    function render() {
+      updateHud();
+      const root = document.getElementById(`stageRoot`);
+
+      if (phase === `start`) {
+        root.innerHTML = `
+          <div class="start-center">
+            <div class="start-badge">Том 10 • Урок 12.4 • 15 раундов</div>
+            <h1>⚡ Шоу-блиц: отдели правду от ловушки!</h1>
+            <p>
+              На экране появятся 15 острых ситуаций из всех 12 разделов Тома 10.
+              За считанные секунды определите, что перед вами: <strong>Креативный учёт</strong>, <strong>Кибер-ловушка / 152-ФЗ</strong>, <strong>ИИ-галлюцинация</strong> — или <strong>абсолютно законная норма 2027 года</strong>!
+              Для получения кодового слова нужно минимум <strong>12 из 15</strong>.
+            </p>
+            <div class="mode-grid">
+              <button class="btn-mode fast" onclick="startGame(true)">
+                <span class="bm-t">⚡ Режим Шоу (20 сек. на раунд)</span>
+                <span class="bm-s">Максимум драйва и тренировка молниеносной интуиции главбуха!</span>
+              </button>
+              <button class="btn-mode calm" onclick="startGame(false)">
+                <span class="bm-t">☕ Спокойный режим (без таймера)</span>
+                <span class="bm-s">Вдумчивое чтение каждой карточки без спешки и стресса.</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (phase === `play`) {
+        const c = CARDS[idx];
+        const pct = Math.round(((idx + (answered ? 1 : 0)) / CARDS.length) * 100);
+
+        let btns = ``;
+        CATS.forEach(cat => {
+          let cls = `cat-btn`;
+          if (answered) {
+            if (cat.key === c.ans) cls += ` is-right`;
+            else if (pickedKey === cat.key) cls += ` is-wrong`;
+          }
+          btns += `
+            <button class="${cls}" ${answered ? `disabled` : ``} onclick="chooseCat('${cat.key}')">
+              <span class="cb-t">${cat.title}</span>
+              <span class="cb-s">${cat.sub}</span>
+            </button>
+          `;
+        });
+
+        let fbHtml = ``;
+        if (answered) {
+          const isOk = pickedKey === c.ans;
+          fbHtml = `
+            <div class="fb ${isOk ? `ok` : `err`}">
+              <div><strong>${isOk ? `✅ Бинго! Точно в цель!` : (timedOut ? `⏰ Время вышло!` : `❌ Мимо — давайте разберёмся!`)}</strong> ${c.exp}</div>
+              <div class="fb-row">
+                <span style="font-size:12.5px; opacity:0.85;">Раунд ${idx + 1} из ${CARDS.length}</span>
+                <button class="btn-next" onclick="nextCard()">${idx + 1 < CARDS.length ? `Следующий раунд →` : `🏆 Показать итоги шоу!`}</button>
+              </div>
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="p-wrap"><div class="p-fill" style="width:${pct}%;"></div></div>
+          <div class="round-meta">
+            <span>Раунд ${idx + 1} из ${CARDS.length}</span>
+            <span>Цель: ≥ 12 верных</span>
+          </div>
+          <div class="q-box">${c.text}</div>
+          <div class="cats-grid">${btns}</div>
+          ${fbHtml}
+        `;
+        return;
+      }
+
+      // Экран финала
+      const passed = score >= 12;
+      const rank = score === 15
+        ? `🏆 Легенда Тома 10 (15 из 15 — абсолютный рекорд!)`
+        : score >= 12
+          ? `⚡ Главбух со стальными нервами (` + score + ` из 15!)`
+          : `☕ Хорошая разминка (` + score + ` из 15 — нужно минимум 12!)`;
+
+      root.innerHTML = `
+        <div class="final-box ${passed ? `` : `fail`}">
+          <h2>${rank}</h2>
+          <p class="final-sub">
+            ${passed
+              ? `Вы блестяще прошли шоу-блиц Тома 10: уверенно отличаете креативный учёт от кибер-ловушек, ИИ-галлюцинаций и законных норм 2027 года!`
+              : `До зачёта шоу-блица не хватило совсем чуть-чуть (нужно минимум 12 верных ответов). Пробегите шоу ещё раз — теперь вы точно знаете все 15 подвохов!`}
+          </p>
+          <div class="final-stats">
+            <div class="st-box"><strong>${score} / ${CARDS.length}</strong><span>Верных ответов</span></div>
+            <div class="st-box"><strong>×${maxCombo}</strong><span>Макс. серия подряд</span></div>
+            <div class="st-box"><strong>${Math.round((score / CARDS.length) * 100)}%</strong><span>Точность радара</span></div>
+          </div>
+          ${passed ? `
+            <div style="font-size:13px; color:#94a3b8; margin-bottom:6px;">Ваше кодовое слово для Stepik:</div>
+            <div class="code-box">
+              <span class="code-word" id="codeWord">БЛИЦ-ТОМ10-2027</span>
+              <button class="btn-copy" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+            </div><br>
+          ` : ``}
+          <button class="btn-restart" onclick="phase='start'; stopTimer(); render();">↺ Сыграть ещё раз</button>
+        </div>
+      `;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    render();
+  </script>
+</body>
+</html>
