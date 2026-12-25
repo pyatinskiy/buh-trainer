@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Следствие ведёт аудитор: Дело № 20Х7-ТЧК — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #0c0f17;
+      --board: #141925;
+      --card: #1b2232;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #271a0c 0%, #0c0f17 50%, #06080d 100%);
+      color: var(--text);
+      line-height: 1.54;
+      padding: 14px;
+      min-height: 100vh;
+    }
+
+    .app { max-width: 1020px; margin: 0 auto; }
+
+    /* Нуарная шапка дела */
+    .dossier-hdr {
+      background: var(--board);
+      border: 1px solid var(--border);
+      border-bottom: 4px solid var(--amber);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .hdr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14.5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+
+    .stamp-tag {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .dossier-hdr h1 { font-size: 21px; font-weight: 900; margin-bottom: 5px; color: #ffffff; }
+    .dossier-sub { font-size: 13.5px; color: #cbd5e1; margin-bottom: 14px; }
+
+    /* Карточки 4 подозреваемых */
+    .suspects-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) { .suspects-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .sus-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .sus-card.cleared { border-color: var(--green); opacity: 0.72; }
+    .sus-card.guilty { border-color: var(--red); background: rgba(127, 29, 29, 0.3); }
+
+    .sus-name { font-weight: 800; color: #f8fafc; font-size: 13px; margin-bottom: 2px; }
+    .sus-role { color: var(--muted); font-size: 11.4px; margin-bottom: 4px; }
+    .sus-st { font-size: 11px; font-weight: 800; color: #fbbf24; }
+    .sus-card.cleared .sus-st { color: #34d399; }
+    .sus-card.guilty .sus-st { color: #f87171; }
+
+    /* Победный баннер дела */
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(6, 78, 59, 0.35);
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 { font-size: 20px; color: #34d399; margin-bottom: 4px; }
+    .victory p { font-size: 13.8px; color: #d1fae5; max-width: 530px; }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 8px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.06em;
+    }
+
+    /* Полоса 5 улик + Финальный ордер */
+    .clue-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) { .clue-strip { grid-template-columns: repeat(3, 1fr); } }
+
+    .c-tab {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 9px;
+      color: #cbd5e1;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.14s ease;
+    }
+
+    .c-tab:hover { border-color: var(--amber); color: #ffffff; }
+    .c-tab.active { background: var(--amber); color: #451a03; border-color: var(--amber); font-weight: 900; }
+    .c-tab.done { border-color: var(--green); color: #34d399; }
+    .c-tab.done.active { background: var(--green); color: #052e16; }
+    .c-tab.locked { opacity: 0.45; cursor: not-allowed; }
+
+    /* Главная карточка улики */
+    .board-card {
+      background: var(--board);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      margin-bottom: 14px;
+    }
+
+    .clue-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .clue-badge {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-size: 11.8px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .clue-title { font-size: 19px; font-weight: 800; color: #ffffff; margin-bottom: 10px; }
+
+    /* Документ-улика */
+    .exhibit {
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 13.8px;
+      color: #e2e8f0;
+    }
+
+    .exhibit-h {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fbbf24;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    table.ev-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.6px;
+      margin-top: 6px;
+    }
+
+    table.ev-tbl th {
+      background: #1e293b;
+      color: #94a3b8;
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid #334155;
+    }
+
+    table.ev-tbl td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #1e293b;
+      color: #e2e8f0;
+    }
+
+    .hl-r { color: #f87171; font-weight: 800; }
+    .hl-g { color: #34d399; font-weight: 800; }
+    .hl-a { color: #fbbf24; font-weight: 800; }
+
+    .q-lbl {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 9px;
+    }
+
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+
+    .opt-btn {
+      border: 1.5px solid #475569;
+      background: var(--card);
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 13.8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--amber); background: #263147; }
+    .opt-btn.ok { border-color: var(--green); background: var(--green-soft); color: #d1fae5; font-weight: 600; }
+    .opt-btn.bad { border-color: var(--red); background: var(--red-soft); color: #fecaca; }
+
+    .fb {
+      margin-top: 12px;
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 13.6px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid var(--green); border-left: 4px solid var(--green); color: #d1fae5; }
+    .fb.err { background: var(--red-soft); border: 1px solid var(--red); border-left: 4px solid var(--red); color: #fecaca; }
+
+    .btn-next {
+      background: var(--amber);
+      color: #451a03;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-family: inherit;
+    }
+
+    .btn-next:hover { background: #fbbf24; }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .final-q-block {
+      border: 1px solid #334155;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="dossier-hdr">
+      <div class="hdr-top">
+        <div class="brand"><span class="dot"></span> тчк баланса • Финансовый True Crime</div>
+        <div class="stamp-tag" id="caseStamp">ДЕЛО № 2027-ТЧК • ОТКРЫТО</div>
+      </div>
+      <h1>🕵️‍♂️ Следствие ведёт аудитор: куда пропали 14 400 000 ₽ в ООО «Строй-Град»?</h1>
+      <div class="dossier-sub">
+        Изучите все 5 бухгалтерских улик (ОСВ, выписка, PDF-скан, Журнал 1С и переписка), сопоставьте факты и подпишите финальный Ордер аудитора!
+      </div>
+      <div class="suspects-grid" id="suspectsGrid"></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 ДЕЛО № 2027-ТЧК РАСКРЫТО! Афера на 14 400 000 ₽ доказана!</h2>
+          <p>Вы блестяще соединили все 5 бухгалтерских улик: разоблачили сговор начальника снабжения Волкова и замглавбуха Беловой, доказали алиби невиновных и закрыли все системные дыры!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">ДЕТЕКТИВ-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-next" onclick="resetAll()" style="margin-top:0; background:rgba(255,255,255,0.14); color:#ffffff; font-size:12px; padding:5px 11px;">↺ Расследовать заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="clue-strip" id="clueStrip"></div>
+
+    <div class="board-card" id="boardCard"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const CLUES = [
+      {
+        id: 0,
+        short: `Улика 1: ОСВ`,
+        tag: `Папка № 1 • Оборотно-сальдовая ведомость`,
+        title: `Куда делась прибыль на счёте 08 и откуда 14,4 млн ₽ на счёте 60?`,
+        exhibitHead: `📊 ВЫПИСКА ИЗ ОСВ ООО «СТРОЙ-ГРАД» ЗА 2026 ГОД (ОСНО, НДС 22%)`,
+        exhibitHtml: `
+          <table class="ev-tbl">
+            <thead><tr><th>Счёт</th><th>Аналитика / комментарий</th><th>Оборот за год, ₽</th><th>Заметка аудитора</th></tr></thead>
+            <tbody>
+              <tr><td><strong>08.03</strong></td><td>«Текущий ремонт склада и консультации»</td><td class="hl-r">7 200 000</td><td>Списано в капвложения вместо сч. 44!</td></tr>
+              <tr><td><strong>60.01</strong></td><td>ООО «СпецЛогистик-Альфа» (12 актов × 1,2 млн)</td><td class="hl-r">14 400 000</td><td>На складе (сч. 41) по ним <span class="hl-r">0 поступлений</span>!</td></tr>
+              <tr><td><strong>ОДДС</strong></td><td>Чистый поток от текущих операций (стр. 4100)</td><td class="hl-r">− 4 100 000</td><td>При «бумажной» прибыли ОФР +18 млн ₽!</td></tr>
+            </tbody>
+          </table>
+        `,
+        q: `Ваш первый вывод аудитора по ОСВ и ОДДС:`,
+        opts: [
+          { text: `Вывод 14 400 000 ₽ через «пустые» акты маскировали капитализацией текущих затрат на счёте 08 (трюк WorldCom), чтобы скрыть провал прибыли.`, ok: true },
+          { text: `Нарушений в ОСВ нет: текущий ремонт на 7,2 млн ₽ законно отнесён на счёт 08 по ФСБУ 26/2020, а минус в ОДДС вызван обычным ростом продаж.`, ok: false },
+          { text: `Компания просто забыла провести поступление товаров на счёт 41 — достаточно перенести 14,4 млн ₽ со счёта 60 на счёт 97 как РБП.`, ok: false }
+        ],
+        okFb: `Первая ниточка схвачена! Вывод денег через «пустого» подрядчика + капитализация текущих затрат на 08-й счёт (классика WorldCom!) объясняют, почему при «красивой прибыли» касса опустела!`,
+        errFb: `Присмотритесь к цифрам: текущий ремонт по ФСБУ 26/2020 капитализировать нельзя, а разрыв между прибылью +18 млн ₽ и минусом ОДДС −4,1 млн ₽ при 12 актах без товара — классический маркер вывода денег!`
+      },
+      {
+        id: 1,
+        short: `Улика 2: Банк`,
+        tag: `Папка № 2 • Выписка сч. 51 + «Прозрачный бизнес»`,
+        title: `Кому реально уходили 1 200 000 ₽ каждую последнюю пятницу месяца?`,
+        exhibitHead: `🏦 ДОСЬЕ ПОЛУЧАТЕЛЯ ООО «СПЕЦЛОГИСТИК-АЛЬФА» (ИНН 7799001122)`,
+        exhibitHtml: `
+          • <strong>«Прозрачный бизнес» (pb.nalog.gov.ru):</strong> среднесписочная численность — <span class="hl-r">1 чел.</span>, активы в ГИР БО — <span class="hl-r">10 000 ₽</span>, налоги уплачены минимальные.<br>
+          • <strong>ЕГРЮЛ (учредитель):</strong> И.С. Волкова — адрес регистрации <span class="hl-a">совпадает с домашним адресом начальника снабжения С. Волкова</span> в 1С:ЗУП!<br>
+          • <strong>Время платежей в выписке:</strong> все 12 переводов по 1 200 000 ₽ уходили строго по пятницам в <strong>17:55</strong> внутри крупного пакета из 20 платёжек!
+        `,
+        q: `Что доказывает Улика № 2?`,
+        opts: [
+          { text: `Подрядчик полностью добросовестный — совпадение фамилии и адреса учредителя с сотрудником не имеет значения при наличии выписки ЕГРЮЛ.`, ok: false },
+          { text: `ООО «СпецЛогистик-Альфа» — аффилированная «техничка» без ресурсов (связь с С. Волковым), а платежи прятали в пятничных пакетах.`, ok: true },
+          { text: `Это доказательство вины коммерческого директора О. Савина, так как только он утверждает график пятничных выплат.`, ok: false }
+        ],
+        okFb: `В яблочко! Фирма-«техничка» с 1 сотрудником, связанная с начальником снабжения С. Волковым (3 года без отпуска!), получала по 1,2 млн ₽ под шумок пятничных пакетов!`,
+        errFb: `Посмотрите на адрес учредителя И.С. Волковой и 1 человека в штате: это прямой след аффилированной «технички» начальника снабжения С. Волкова!`
+      },
+      {
+        id: 2,
+        short: `Улика 3: PDF-УПД`,
+        tag: `Папка № 3 • Криминалистика скана УПД № 12`,
+        title: `Рентген «оригинала» УПД на 1 200 000 ₽`,
+        exhibitHead: `🔬 ОТЧЁТ ЛАБОРАТОРИИ ПО ФАЙЛУ UPD_12_SpecLogistik.pdf`,
+        exhibitHtml: `
+          • <strong>Метаданные PDF (Ctrl+D):</strong> Приложение = <span class="hl-r">Adobe Photoshop</span> • Компьютер создания файла = <span class="hl-a">DESKTOP-SNAB-01</span> (отдел снабжения!).<br>
+          • <strong>Статус и подпись:</strong> в углу стоит <span class="hl-r">статус УПД «2»</span> + вставленная растровая картинка <strong>факсимиле</strong>; в ЭДО контрагент не подключён; бумажного оригинала в архиве нет!<br>
+          • <strong>Вычет НДС:</strong> при этом в книге покупок ООО «Строй-Град» по всем 12 сканам заявлен вычет НДС 22%!
+        `,
+        q: `Что вскрыла криминалистика PDF-файла?`,
+        opts: [
+          { text: `Документ подлинный, но бухгалтер просто забыл запросить у поставщика электронный УПД 5.03 с меткой времени.`, ok: false },
+          { text: `Единственное нарушение — статус УПД «2» (нужно заменить на «1»), а создание счёта в Photoshop на ПК отдела снабжения допустимо.`, ok: false },
+          { text: `УПД сфабрикован в Photoshop прямо на ПК снабжения (DESKTOP-SNAB-01), а вычет НДС 22% по скану со статусом «2» и факсимиле незаконен (ст. 169 НК)!`, ok: true }
+        ],
+        okFb: `Улика железная! Документ «рисовали» прямо в офисе на компьютере снабжения — а кто же тогда проводил эти липовые сканы на счёт 08 и совал их в платёжные пакеты?! Открываем Улику № 4!`,
+        errFb: `Ни один реальный подрядчик не рисует УПД в Photoshop на компьютере отдела снабжения покупателя! Плюс статус «2» и факсимиле полностью лишают компанию вычета НДС 22%!`
+      },
+      {
+        id: 3,
+        short: `Улика 4: Лог 1С`,
+        tag: `Папка № 4 • Журнал регистрации 1С + СКУД`,
+        title: `Кто именно провёл липовые акты на 08-й счёт и кто имеет железное алиби?`,
+        exhibitHead: `🖥️ ЖУРНАЛ РЕГИСТРАЦИИ 1С (ПЯТНИЦА, 17:40–17:54) + ЛОГ СКУД`,
+        exhibitHtml: `
+          <table class="ev-tbl">
+            <thead><tr><th>Время</th><th>Логин 1С</th><th>Компьютер</th><th>Событие</th></tr></thead>
+            <tbody>
+              <tr><td>17:41:08</td><td class="hl-r">Volkov_SN</td><td>DESKTOP-SNAB-01</td><td>Снял дату запрета (были «Полные права»!), завёл реквизиты «СпецЛогистик-Альфа»</td></tr>
+              <tr><td>17:45:22</td><td class="hl-r">Belova_MV (замглавбуха)</td><td>DESKTOP-BUH-02</td><td>Провела УПД № 12: <span class="hl-r">Дт 08 Кт 60 (1 200 000 ₽)</span> + выгрузила платёжку в пакет!</td></tr>
+              <tr><td>Весь день</td><td class="hl-g">Gromov_AV / Savin_OV</td><td>—</td><td><span class="hl-g">Алиби по СКУД и логам:</span> Громов в отпуске, Савин на переговорах в другом городе; входов в 1С не было!</td></tr>
+            </tbody>
+          </table>
+        `,
+        q: `Что однозначно доказал «чёрный ящик» 1С и СКУД?`,
+        opts: [
+          { text: `С. Волков пользовался избыточными «Полными правами», а замглавбуха М. Белова сознательно проводила его фиктивные акты на сч. 08; Громов и Савин невиновны!`, ok: true },
+          { text: `Виноват сисадмин А. Громов, потому что в Журнале регистрации 1С всегда можно подделать записи удалённо из отпуска.`, ok: false },
+          { text: `Замглавбуха М. Белова просто стала случайной жертвой и не видела, что проводит акты на 14,4 млн ₽ без товара и на счёт 08.`, ok: false }
+        ],
+        okFb: `Круг замкнулся! У Громова и Савина железное алиби, а Волков и Белова действовали в синхронной связке с разницей в 4 минуты! Проверяем последнюю Улику № 5!`,
+        errFb: `Посмотрите на время и действия: 12 месяцев подряд через 4 минуты после Волкова именно замглавбуха Белова вручную вешала пустые акты на 08-й счёт и прятала платёжку в пакет! А у Громова и Савина — подтверждённое алиби.`
+      },
+      {
+        id: 4,
+        short: `Улика 5: Чат и МЧД`,
+        tag: `Папка № 5 • Переписка и проверка УКЭП`,
+        title: `Финальное доказательство сговора и «флешка в тумбочке»`,
+        exhibitHead: `💬 ПЕРЕПИСКА (ИЗЪЯТА СБ) + ЖУРНАЛ КЛИЕНТ-БАНКА`,
+        exhibitHtml: `
+          • <strong>Сообщение от Волкова С. → Беловой М.:</strong> <em>«Марина, кинул 12-й скан на 1,2 млн. Повесь снова на 08-й счёт, чтобы шеф не заметил провала прибыли, и сунь в конец пятничного пакета — шеф в 17:55 подписывает не глядя! Твои 15% (180 000 ₽) как обычно на карту твоего брата!»</em><br>
+          • <strong>Журнал Клиент-Банка (июль–август):</strong> пока директор был в отпуске, две платёжки «СпецЛогистик-Альфа» были подписаны <span class="hl-r">токеном УКЭП директора из тумбочки</span> с рабочего ПК <code>DESKTOP-BUH-02</code>!
+        `,
+        q: `Какую картину завершает Улика № 5?`,
+        opts: [
+          { text: `Поскольку деньги переводились «на карту брата», саму М. Белову нельзя привлечь ни к уголовной, ни к субсидиарной ответственности.`, ok: false },
+          { text: `Доказан прямой умышленный сговор Волкова и Беловой с откатом 15% (2,16 млн ₽ за год), плюс нарушение 63-ФЗ с чужим токеном директора из тумбочки!`, ok: true },
+          { text: `Переписка доказывает, что виноват только С. Волков, а М. Белова действовала по принуждению и освобождается от ответственности по ч. 8 ст. 7 402-ФЗ.`, ok: false }
+        ],
+        okFb: `Все 5 улик собраны на доске! Теперь открыт Финальный Ордер аудитора — подпишите обвинительное заключение и закройте системные дыры!`,
+        errFb: `Перевод отката 15% на карту родственника не снимает вину, а ч. 8 ст. 7 402-ФЗ защищает только по письменному распоряжению директора, но никогда — при умышленном сговоре и откате!`
+      }
+    ];
+
+    const FINAL_QS = [
+      {
+        q: `1. Выберите точный состав виновных по Делу № 2027-ТЧК:`,
+        opts: [
+          { text: `Одиночная афера начальника снабжения С. Волкова при полной непричастности бухгалтерии.`, ok: false },
+          { text: `Умышленный сговор двоих: начальника снабжения С. Волкова и замглавбуха М. Беловой (А. Громов и О. Савин невиновны).`, ok: true },
+          { text: `Сговор коммерческого директора О. Савина и системного администратора А. Громова.`, ok: false }
+        ],
+        errFb: `Сопоставьте Улики 2, 4 и 5: фирма-«техничка» связана с Волковым, акты на 08-й счёт вешала и получала 15% отката Белова, а у Громова и Савина подтверждено алиби!`
+      },
+      {
+        q: `2. Какие системные дыры в ООО «Строй-Град» позволили схеме работать целый год (14,4 млн ₽)?`,
+        opts: [
+          { text: `Роль «Полные права» у снабженца, отсутствие разделения ролей и проверки досье поставщиков, хранение токена директора в тумбочке и слепая подпись пакетов в 17:55.`, ok: true },
+          { text: `Исключительно использование программы 1С:Бухгалтерия вместо ведения учёта на бумажных карточках и отсутствие шифрования в мессенджере.`, ok: false },
+          { text: `Только то, что директор не установил самозапрет на личные потребительские кредиты через портал Госуслуги.`, ok: false }
+        ],
+        errFb: `Именно сломанный принцип четырёх глаз («Полные права» у снабженца), отсутствие Досье контрагентов (ст. 54.1 НК), токен директора в тумбочке (63-ФЗ) и неглядя подписанные пятничные пакеты открыли дорогу афере!`
+      },
+      {
+        q: `3. Какие налоговые и правовые последствия ждут схему на 14 400 000 ₽?`,
+        opts: [
+          { text: `Только дисциплинарный выговор по ст. 192 ТК РФ и подача корректировочного УПД (УКД) в следующем квартале.`, ok: false },
+          { text: `Налоговая применит налоговую реконструкцию и оставит компании все расходы по налогу на прибыль 25%, сняв только НДС 22%.`, ok: false },
+          { text: `По фиктивной сделке ФНС снимет НДС 22% и расходы по прибыли без реконструкции (+ штраф 40% по п. 3 ст. 122 НК), а виновным грозят уголовное дело, полная матответственность и риск субсидиарки!`, ok: true }
+        ],
+        errFb: `При «бумажных» актах без реального товара/услуг налоговая реконструкция НЕ применяется (снимают и НДС 22%, и прибыль 25% + 40% за умысел!), а соучастникам хищения грозит уголовная ответственность и взыскание всего ущерба!`
+      }
+    ];
+
+    let activeTab = 0; // 0..4 = улики, 5 = финальный ордер
+    let clueState = CLUES.map(() => ({ ok: false, pick: null, err: false }));
+    let finalState = FINAL_QS.map(() => ({ ok: false, pick: null, err: false }));
+
+    function allCluesDone() { return clueState.every(s => s.ok); }
+    function allFinalDone() { return finalState.every(s => s.ok); }
+
+    function renderSuspects() {
+      const l4 = clueState[3].ok;
+      const solvedAll = allCluesDone() && allFinalDone();
+
+      const list = [
+        { nm: `Сергей Волков`, rl: `Нач. снабжения (3 г. без отпуска)`, cls: (clueState[1].ok || solvedAll) ? `guilty` : ``, st: solvedAll ? `⛔ ВИНОВЕН (организатор)` : (clueState[1].ok ? `🔴 Главный подозреваемый` : `🟡 Под подозрением`) },
+        { nm: `Марина Белова`, rl: `Зам. главбуха (1С и банк)`, cls: (l4 || solvedAll) ? `guilty` : ``, st: solvedAll ? `⛔ ВИНОВНА (соучастник 15%)` : (l4 ? `🔴 Поймана по логу 1С!` : `🟡 Под подозрением`) },
+        { nm: `Артём Громов`, rl: `Системный администратор`, cls: l4 ? `cleared` : ``, st: l4 ? `✅ АЛИБИ подтверждено` : `🟡 Под подозрением` },
+        { nm: `Олег Савин`, rl: `Коммерческий директор`, cls: l4 ? `cleared` : ``, st: l4 ? `✅ АЛИБИ подтверждено` : `🟡 Под подозрением` }
+      ];
+
+      document.getElementById(`suspectsGrid`).innerHTML = list.map(s => `
+        <div class="sus-card ${s.cls}">
+          <div class="sus-name">${s.nm}</div>
+          <div class="sus-role">${s.rl}</div>
+          <div class="sus-st">${s.st}</div>
+        </div>
+      `).join(``);
+
+      const stamp = document.getElementById(`caseStamp`);
+      if (solvedAll) {
+        stamp.textContent = `✅ ДЕЛО № 2027-ТЧК • РАСКРЫТО!`;
+        stamp.style.background = `rgba(16, 185, 129, 0.2)`;
+        stamp.style.borderColor = `#10b981`;
+        stamp.style.color = `#34d399`;
+        document.getElementById(`victoryBanner`).classList.add(`show`);
+      } else {
+        stamp.textContent = `ДЕЛО № 2027-ТЧК • УЛИК: ` + clueState.filter(x => x.ok).length + ` / 5`;
+        stamp.style.background = `rgba(239, 68, 68, 0.2)`;
+        stamp.style.borderColor = `rgba(248, 113, 113, 0.55)`;
+        stamp.style.color = `#fca5a5`;
+        document.getElementById(`victoryBanner`).classList.remove(`show`);
+      }
+    }
+
+    function renderStrip() {
+      const strip = document.getElementById(`clueStrip`);
+      strip.innerHTML = ``;
+      CLUES.forEach((c, i) => {
+        const btn = document.createElement(`button`);
+        btn.className = `c-tab` + (activeTab === i ? ` active` : ``) + (clueState[i].ok ? ` done` : ``);
+        btn.textContent = (clueState[i].ok ? `✅ ` : ``) + c.short;
+        btn.onclick = () => { activeTab = i; render(); };
+        strip.appendChild(btn);
+      });
+
+      const fBtn = document.createElement(`button`);
+      const unlocked = allCluesDone();
+      fBtn.className = `c-tab` + (activeTab === 5 ? ` active` : ``) + (allFinalDone() ? ` done` : ``) + (!unlocked ? ` locked` : ``);
+      fBtn.textContent = allFinalDone() ? `🏆 Ордер` : (unlocked ? `⚖️ Ордер` : `🔒 Ордер`);
+      fBtn.onclick = () => {
+        if (!unlocked) return;
+        activeTab = 5;
+        render();
+      };
+      strip.appendChild(fBtn);
+    }
+
+    function pickClue(oi) {
+      const c = CLUES[activeTab];
+      const st = clueState[activeTab];
+      if (st.ok) return;
+      st.pick = oi;
+      if (c.opts[oi].ok) {
+        st.ok = true;
+        st.err = false;
+      } else {
+        st.err = true;
+      }
+      render();
+    }
+
+    function pickFinal(qi, oi) {
+      if (finalState[qi].ok) return;
+      finalState[qi].pick = oi;
+      if (FINAL_QS[qi].opts[oi].ok) {
+        finalState[qi].ok = true;
+        finalState[qi].err = false;
+      } else {
+        finalState[qi].err = true;
+      }
+      render();
+    }
+
+    function nextClue() {
+      const after = clueState.findIndex((s, i) => !s.ok && i > activeTab);
+      if (after !== -1) activeTab = after;
+      else {
+        const any = clueState.findIndex(s => !s.ok);
+        if (any !== -1) activeTab = any;
+        else activeTab = 5;
+      }
+      render();
+    }
+
+    function renderBoard() {
+      const root = document.getElementById(`boardCard`);
+
+      if (activeTab < 5) {
+        const c = CLUES[activeTab];
+        const st = clueState[activeTab];
+
+        let oHtml = ``;
+        c.opts.forEach((o, oi) => {
+          let cls = `opt-btn`;
+          if (st.pick === oi) cls += o.ok ? ` ok` : ` bad`;
+          oHtml += `<button class="${cls}" ${st.ok ? `disabled` : ``} onclick="pickClue(${oi})">${o.text}</button>`;
+        });
+
+        root.innerHTML = `
+          <div class="clue-meta">
+            <span class="clue-badge">${c.tag}</span>
+            <span style="font-size:12.5px; color:#94a3b8;">Улика ${c.id + 1} из 5</span>
+          </div>
+          <div class="clue-title">${c.title}</div>
+          <div class="exhibit">
+            <div class="exhibit-h">${c.exhibitHead}</div>
+            <div>${c.exhibitHtml}</div>
+          </div>
+          <div class="q-lbl">${c.q}</div>
+          <div class="opts">${oHtml}</div>
+          ${st.err ? `<div class="fb err"><strong>❌ Неточный вывод!</strong> ${c.errFb}</div>` : ``}
+          ${st.ok ? `
+            <div class="fb ok">
+              <strong>✅ Улика № ${c.id + 1} приобщена к делу!</strong> ${c.okFb}
+              <div><button class="btn-next" onclick="nextClue()">${allCluesDone() ? `⚖️ Перейти к финальному Ордеру аудитора →` : `Открыть следующую улику →`}</button></div>
+            </div>
+          ` : ``}
+        `;
+        return;
+      }
+
+      // Финальный Ордер аудитора
+      let fHtml = `
+        <div class="clue-meta">
+          <span class="clue-badge">⚖️ Финальное заключение аудитора</span>
+          <span style="font-size:12.5px; color:#34d399; font-weight:700;">Все 5 улик собраны!</span>
+        </div>
+        <div class="clue-title">Подпишите Заключение по Делу № 2027-ТЧК (14 400 000 ₽)</div>
+      `;
+
+      FINAL_QS.forEach((q, qi) => {
+        const st = finalState[qi];
+        let oHtml = ``;
+        q.opts.forEach((o, oi) => {
+          let cls = `opt-btn`;
+          if (st.pick === oi) cls += o.ok ? ` ok` : ` bad`;
+          oHtml += `<button class="${cls}" ${st.ok ? `disabled` : ``} onclick="pickFinal(${qi}, ${oi})">${o.text}</button>`;
+        });
+        fHtml += `
+          <div class="final-q-block">
+            <div class="q-lbl" style="color:#f8fafc; text-transform:none; font-size:14.5px;">${st.ok ? `✅ ` : ``}${q.q}</div>
+            <div class="opts">${oHtml}</div>
+            ${st.err ? `<div class="fb err">${q.errFb}</div>` : ``}
+          </div>
+        `;
+      });
+
+      if (allFinalDone()) {
+        fHtml += `<div class="fb ok"><strong>🏆 Ордер подписан! Дело № 2027-ТЧК закрыто!</strong> Забирайте кодовое слово <strong>ДЕТЕКТИВ-2027</strong> наверху!</div>`;
+      }
+
+      root.innerHTML = fHtml;
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      activeTab = 0;
+      clueState = CLUES.map(() => ({ ok: false, pick: null, err: false }));
+      finalState = FINAL_QS.map(() => ({ ok: false, pick: null, err: false }));
+      render();
+    }
+
+    function render() {
+      renderSuspects();
+      renderStrip();
+      renderBoard();
+    }
+
+    render();
+  </script>
+</body>
+</html>
