@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ИИ-Мастерская бухгалтера: ОСВ, Excel и Договоры — тчк баланса</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.52;
+      padding: 12px;
+    }
+
+    .app { max-width: 1000px; margin: 0 auto; }
+
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px 20px;
+      border-bottom: 4px solid #38bdf8;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+    }
+
+    .hdr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14.5px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .header h1 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) { .tabs { grid-template-columns: 1fr; } }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 9px;
+      padding: 9px 12px;
+      text-align: left;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.15); }
+    .tab-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .tab-btn.done .t-st { color: #34d399; }
+    .tab-btn.done.active .t-st { color: var(--green-dark); }
+
+    .t-nm { display: block; font-size: 13px; font-weight: 800; }
+    .t-st { display: block; font-size: 11.2px; color: #fbbf24; font-weight: 700; margin-top: 2px; }
+    .tab-btn.active .t-st { color: #b45309; }
+
+    .victory {
+      display: none;
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #ffffff;
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .victory.show { display: block; }
+
+    .victory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .victory h2 { font-size: 19px; color: #34d399; margin-bottom: 4px; }
+    .victory p { font-size: 13.5px; color: #d1fae5; max-width: 530px; }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px dashed #34d399;
+      border-radius: 10px;
+      padding: 7px 14px;
+      flex-wrap: wrap;
+    }
+
+    .code-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .p-h { font-size: 18.5px; font-weight: 800; color: var(--navy); margin-bottom: 5px; }
+    .p-sub { font-size: 13.8px; color: var(--muted); margin-bottom: 14px; }
+
+    .tbl-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    table.osv {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.2px;
+    }
+
+    table.osv th {
+      background: #f1f5f9;
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--navy);
+    }
+
+    table.osv td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+
+    table.osv tr:hover td { background: #fef9c3; }
+    table.osv tr.found td { background: #dcfce7; color: #064e3b; font-weight: 700; }
+    table.osv tr.wrong td { background: #fee2e2; color: #7f1d1d; }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 13px;
+      background: #ffffff;
+    }
+
+    .q-title { font-size: 14.5px; font-weight: 800; color: var(--navy); margin-bottom: 7px; }
+
+    .broken-code {
+      background: #0f172a;
+      color: #f87171;
+      border-left: 4px solid var(--red);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .contract-quote {
+      background: #fffbeb;
+      border-left: 4px solid var(--amber);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 13.8px;
+      font-style: italic;
+      color: #78350f;
+      margin-bottom: 10px;
+    }
+
+    .opts { display: flex; flex-direction: column; gap: 7px; }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13.5px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+    .opt-btn.ok { border-color: var(--green); background: var(--green-soft); color: #064e3b; font-weight: 600; }
+    .opt-btn.bad { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+    .fb {
+      margin-top: 10px;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 13.4px;
+    }
+
+    .fb.ok { background: var(--green-soft); border: 1px solid #86efac; border-left: 4px solid var(--green); color: #064e3b; }
+    .fb.err { background: var(--red-soft); border: 1px solid #fecaca; border-left: 4px solid var(--red); color: #7f1d1d; }
+
+    .btn-dark {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 9px;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="hdr-top">
+        <div class="brand"><span class="brand-dot"></span> тчк баланса</div>
+        <div class="badge">Том 10 • Уровень главбуха</div>
+      </div>
+      <h1>🩻 ИИ-Мастерская бухгалтера: Рентген ОСВ, Excel и Договоры</h1>
+      <div class="tabs" id="tabsBar"></div>
+    </div>
+
+    <div class="victory" id="victoryBanner">
+      <div class="victory-row">
+        <div>
+          <h2>🏆 ИИ-Мастерская пройдена на уровне старшего главбуха!</h2>
+          <p>Все 5 ошибок ОСВ пойманы, 3 тонкие поломки формул Excel исправлены, а налоговые мины в договорах 2027 года обезврежены!</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+          <div class="code-box">
+            <span style="font-size:12px; color:#d1fae5;">Код Stepik:</span>
+            <span class="code-word" id="codeWord">РЕНТГЕН-ОСВ-2027</span>
+            <button class="btn-green" id="copyBtn" onclick="copyCode()">📋 Скопировать</button>
+          </div>
+          <button class="btn-dark" onclick="resetAll()" style="margin-top:0; background:rgba(255,255,255,0.14); font-size:12px; padding:5px 11px;">↺ Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelRoot"></div>
+
+    <div class="footer">© тчк баланса</div>
+  </div>
+
+  <script>
+    const OSV_ROWS = [
+      { id: 1, acc: `41.01`, name: `Товары на складах (Товар_А)`, dt: `− 140 000`, kt: `0`, err: true, msg: `Поймано! Отрицательное («красное») сальдо по активному счёту 41.01 — отгрузка проведена раньше поступления или пересортица, сломана себестоимость!` },
+      { id: 2, acc: `51`, name: `Расчётные счета (рублёвый счёт)`, dt: `4 820 000`, kt: `0`, err: false, msg: `Это нормальное рабочее дебетовое сальдо на расчётном счёте 51 — ошибки здесь нет!` },
+      { id: 3, acc: `60.01 / 60.02`, name: `Расчёты с Поставщиком_05 (по 2 договорам)`, dt: `500 000`, kt: `500 000`, err: true, msg: `Поймано! Развёрнутое сальдо по одному поставщику (аванс и УПД на разных договорах) искусственно раздувает Баланс на 500 000 ₽ в активе и пассиве!` },
+      { id: 4, acc: `62.02 / 76.АВ`, name: `Авансы полученные (2 440 000) / НДС 22%`, dt: `330 000 (76.АВ)`, kt: `2 440 000 (62.02)`, err: true, msg: `Поймано! При авансах 2 440 000 ₽ на счёте 76.АВ должно быть ровно 440 000 ₽ (22/122), а висит 330 000 ₽ — недоначислено 110 000 ₽ НДС (аванс 610 000 ₽)!` },
+      { id: 5, acc: `68.90`, name: `Единый налоговый счёт (ЕНС)`, dt: `150 000`, kt: `0`, err: false, msg: `Это нормальное положительное сальдо ЕНС (резерв/переплата в бюджет) — ошибки здесь нет!` },
+      { id: 6, acc: `26`, name: `Общехозяйственные расходы (после Закрытия)`, dt: `185 000`, kt: `0`, err: true, msg: `Поймано! Незакрытый остаток 185 000 ₽ на счёте 26 после регламентного закрытия месяца — прибыль завышена на 185 000 ₽!` },
+      { id: 7, acc: `97`, name: `Декабрьская рекламная кампания (как РБП)`, dt: `450 000`, kt: `0`, err: true, msg: `Поймано! С 2027 года понятия РБП не существует вообще (ФСБУ 9/2025 и 10/2026) — рекламу нельзя держать на счёте 97!` }
+    ];
+
+    const EXCEL_QS = [
+      {
+        title: `1. График аренды по ФСБУ 25/2018 (36 месяцев, платёж 200 000 ₽ в КОНЦЕ каждого месяца, ставка 18% годовых):`,
+        broken: `Формула чат-бота: =ПС(18%; 36; -200000)`,
+        opts: [
+          { text: `=ПС(18%/12; 36; -200000; 0; 0)`, ok: true },
+          { text: `=ПС(18%/12; 36; -200000; 0; 1)`, ok: false },
+          { text: `=ПС(18%/36; 36; -200000; 0; 0)`, ok: false }
+        ],
+        errFb: `Внимательно! Годовая ставка 18% при ежемесячных платежах делится строго на 12 (а не на 36!), а аргумент «1» в конце используется только для авансовых платежей в НАЧАЛЕ месяца — для конца месяца нужен «0»!`
+      },
+      {
+        title: `2. Сверка Акта поставщика, где УПД № 1408 (122 000 ₽) разбит на 2 строки по 61 000 ₽ (B — чистый номер, C — сумма):`,
+        broken: `Формула чат-бота: =ВПР(B2; Акт!$B$2:$C$600; 2; ЛОЖЬ) - C2`,
+        opts: [
+          { text: `=ПРОСМОТРX(B2; Акт!$B$2:$B$600; Акт!$C$2:$C$600; 0) - C2`, ok: false },
+          { text: `=СУММЕСЛИМН(Акт!$C$2:$C$600; Акт!$B$2:$B$600; B2) - C2`, ok: true },
+          { text: `=СЧЁТЕСЛИ(Акт!$B$2:$B$600; B2) - C2`, ok: false }
+        ],
+        errFb: `Тонкий подвох! ПРОСМОТРX (как и ВПР) вернёт только первую строку 61 000 ₽, а СЧЁТЕСЛИ вернёт количество строк (2), а не сумму! Сложит обе части разбитой поставки только СУММЕСЛИМН!`
+      },
+      {
+        title: `3. Матрица налогового резерва по сомнительным долгам по ст. 266 НК РФ (B2 — сумма долга, C2 — дней просрочки):`,
+        broken: `Формула чат-бота: =ЕСЛИ(C2>90; B2; ЕСЛИ(C2>=30; B2*0,5; 0))`,
+        opts: [
+          { text: `=ЕСЛИ(C2>=90; B2; ЕСЛИ(C2>=45; B2*0,25; 0))`, ok: false },
+          { text: `=ЕСЛИ(C2>90; B2*0,5; ЕСЛИ(C2>=45; B2*0,1; 0))`, ok: false },
+          { text: `=ЕСЛИ(C2>90; B2; ЕСЛИ(C2>=45; B2*0,5; 0))`, ok: true }
+        ],
+        errFb: `Проверьте п. 4 ст. 266 НК РФ: просрочка до 45 дней — 0%, от 45 до 90 дней включительно — 50%, свыше 90 дней (>90) — 100%! (А 10% — это общий потолок от выручки, а не процент резерва по строке!).`
+      }
+    ];
+
+    const CONTRACT_QS = [
+      {
+        title: `1. Договор поставки ООО «тчк баланса» (ОСНО, НДС 22%) на крупную партию кирпича:`,
+        quote: `«Общая стоимость партии товара составляет 10 000 000 (десять миллионов) рублей.» (Слова про НДС пропущены!)`,
+        opts: [
+          { text: `По ст. 168 НК РФ продавец вправе в одностороннем порядке выставить УПД на 12 200 000 ₽ сверху без допсоглашения.`, ok: false },
+          { text: `По позиции ВС РФ НДС считается включённым в цену (1 803 278,69 ₽ по 22/122 за счёт выручки) — нужна правка до подписи.`, ok: true },
+          { text: `НДС исчисляется по ставке 22/122, но покупатель обязан доплатить его сверху после подписания акта сверки.`, ok: false }
+        ],
+        errFb: `Опасное заблуждение! Если в договоре не указано, что НДС начисляется сверху, суды (позиция ВС РФ) считают налог уже сидящим внутри 10 млн ₽ (1 803 278,69 ₽ по 22/122), и требовать 2,2 млн ₽ сверху продавец не сможет!`
+      },
+      {
+        title: `2. Договор поставки в у.е. (100 000 у.е., НДС 22%, постоплата 30 дней: курс на отгрузку 90 ₽, на оплату 95 ₽):`,
+        quote: `«Оплата производится в рублях по курсу ЦБ РФ на дату платежа.» Как определяется база НДС 22%?`,
+        opts: [
+          { text: `База НДС 22% пересчитывается по курсу 95 ₽ на дату оплаты с выставлением корректировочного документа (УКД).`, ok: false },
+          { text: `База НДС 22% переоценивается на конец каждого месяца одновременно с переоценкой дебиторки по ПБУ 3/2006.`, ok: false },
+          { text: `База НДС 22% жёстко фиксируется на дату отгрузки (курс 90 ₽) по п. 4 ст. 153 НК РФ и при оплате не меняется.`, ok: true }
+        ],
+        errFb: `Запомните п. 4 ст. 153 НК РФ! При постоплате в у.е. база НДС фиксируется строго на дату отгрузки (курс 90 ₽) и позже при росте курса до 95 ₽ не пересчитывается и УКД не выставляется (возникает только курсовая разница!).`
+      },
+      {
+        title: `3. Проект договора с самозанятым (плательщиком НПД, 422-ФЗ):`,
+        quote: `«Исполнитель соблюдает график офиса 5/2 с 09:00 до 18:00 и получает фиксированные выплаты 10-го и 25-го числа.»`,
+        opts: [
+          { text: `Убрать график и регулярные даты выплат, привязав оплату к конкретному акту результата работ + чеку НПД.`, ok: true },
+          { text: `Оставить график 5/2, но добавить в договор оговорку о возмещении потерь по ст. 406.1 ГК РФ на случай спора.`, ok: false },
+          { text: `Если проверять статус НПД на npd.nalog.gov.ru каждый месяц, график 5/2 сам по себе налоговых рисков не несёт.`, ok: false }
+        ],
+        errFb: `Ни справка статуса НПД, ни оговорка по ст. 406.1 ГК РФ не спасут от переквалификации в трудовой договор, если прямо в тексте договора написаны график 5/2 и выплаты 10-го и 25-го числа (ст. 15 ТК РФ)!`
+      }
+    ];
+
+    let tab = 0;
+    let osvFound = {};
+    let osvWrongId = null;
+    let osvMsg = ``;
+    let osvMsgOk = false;
+
+    let exState = EXCEL_QS.map(() => ({ ok: false, pick: null, err: false }));
+    let ctState = CONTRACT_QS.map(() => ({ ok: false, pick: null, err: false }));
+
+    function isTabDone(i) {
+      if (i === 0) return OSV_ROWS.filter(r => r.err).every(r => osvFound[r.id]);
+      if (i === 1) return exState.every(s => s.ok);
+      return ctState.every(s => s.ok);
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById(`tabsBar`);
+      const labels = [
+        { nm: `1. Рентген ОСВ (5 ошибок)`, st: `Найдено: ` + Object.keys(osvFound).length + ` / 5` },
+        { nm: `2. Почини Excel от бота`, st: `Исправлено: ` + exState.filter(s => s.ok).length + ` / 3` },
+        { nm: `3. Вычитка договора 2027`, st: `Разобрано: ` + ctState.filter(s => s.ok).length + ` / 3` }
+      ];
+      bar.innerHTML = ``;
+      labels.forEach((l, i) => {
+        const done = isTabDone(i);
+        const btn = document.createElement(`button`);
+        btn.className = `tab-btn` + (tab === i ? ` active` : ``) + (done ? ` done` : ``);
+        btn.innerHTML = `<span class="t-nm">${l.nm}</span><span class="t-st">${done ? `✅ Готово` : l.st}</span>`;
+        btn.onclick = () => { tab = i; render(); };
+        bar.appendChild(btn);
+      });
+
+      const allDone = isTabDone(0) && isTabDone(1) && isTabDone(2);
+      const vBanner = document.getElementById(`victoryBanner`);
+      if (allDone) vBanner.classList.add(`show`);
+      else vBanner.classList.remove(`show`);
+    }
+
+    function clickOsv(id) {
+      const r = OSV_ROWS.find(x => x.id === id);
+      if (!r || osvFound[id]) return;
+      if (r.err) {
+        osvFound[id] = true;
+        osvWrongId = null;
+        osvMsg = r.msg;
+        osvMsgOk = true;
+      } else {
+        osvWrongId = id;
+        osvMsg = r.msg;
+        osvMsgOk = false;
+      }
+      render();
+    }
+
+    function pickExcel(qi, oi) {
+      if (exState[qi].ok) return;
+      exState[qi].pick = oi;
+      if (EXCEL_QS[qi].opts[oi].ok) {
+        exState[qi].ok = true;
+        exState[qi].err = false;
+      } else {
+        exState[qi].err = true;
+      }
+      render();
+    }
+
+    function pickContract(qi, oi) {
+      if (ctState[qi].ok) return;
+      ctState[qi].pick = oi;
+      if (CONTRACT_QS[qi].opts[oi].ok) {
+        ctState[qi].ok = true;
+        ctState[qi].err = false;
+      } else {
+        ctState[qi].err = true;
+      }
+      render();
+    }
+
+    function renderPanel() {
+      const root = document.getElementById(`panelRoot`);
+
+      if (tab === 0) {
+        let rows = ``;
+        OSV_ROWS.forEach(r => {
+          let cls = ``;
+          if (osvFound[r.id]) cls = `found`;
+          else if (osvWrongId === r.id) cls = `wrong`;
+          rows += `
+            <tr class="${cls}" onclick="clickOsv(${r.id})">
+              <td><strong>${r.acc}</strong></td>
+              <td>${r.name}</td>
+              <td>${r.dt}</td>
+              <td>${r.kt}</td>
+            </tr>
+          `;
+        });
+        root.innerHTML = `
+          <div class="p-h">🩻 Вкладка 1: Рентген обезличенной ОСВ ООО «тчк баланса» (ОСНО, НДС 22%)</div>
+          <div class="p-sub">Кликните по <strong>5 строкам с ошибками закрытия квартала</strong> (осторожно: 2 строки — абсолютно нормальные рабочие остатки!).</div>
+          <div class="tbl-wrap">
+            <table class="osv">
+              <thead>
+                <tr><th>Счёт</th><th>Наименование / аналитика</th><th>Сальдо Дт, ₽</th><th>Сальдо Кт, ₽</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+          ${osvMsg ? `<div class="fb ${osvMsgOk ? `ok` : `err`}">${osvMsg}</div>` : ``}
+          ${isTabDone(0) ? `<button class="btn-dark" onclick="tab=1; render();">Вкладка 1 готова! Перейти к починке формул Excel →</button>` : ``}
+        `;
+      } else if (tab === 1) {
+        let html = `
+          <div class="p-h">📐 Вкладка 2: Почини 3 формулы русского Excel от чат-бота</div>
+          <div class="p-sub">В каждой формуле нейросеть допустила тонкую профессиональную ошибку — выберите математически верную формулу!</div>
+        `;
+        EXCEL_QS.forEach((q, qi) => {
+          const st = exState[qi];
+          let oHtml = ``;
+          q.opts.forEach((o, oi) => {
+            let cls = `opt-btn`;
+            if (st.pick === oi) cls += o.ok ? ` ok` : ` bad`;
+            oHtml += `<button class="${cls}" ${st.ok ? `disabled` : ``} onclick="pickExcel(${qi}, ${oi})"><code>${o.text}</code></button>`;
+          });
+          html += `
+            <div class="q-card">
+              <div class="q-title">${st.ok ? `✅ ` : ``}${q.title}</div>
+              <div class="broken-code">${q.broken}</div>
+              <div class="opts">${oHtml}</div>
+              ${st.err ? `<div class="fb err">${q.errFb}</div>` : ``}
+            </div>
+          `;
+        });
+        if (isTabDone(1)) {
+          html += `<button class="btn-dark" onclick="tab=2; render();">Вкладка 2 готова! Перейти к вычитке договора →</button>`;
+        }
+        root.innerHTML = html;
+      } else {
+        let html = `
+          <div class="p-h">📑 Вкладка 3: Вычитка 3 пунктов договора глазами главбуха</div>
+          <div class="p-sub">Юрист поставил визу «Чисто!» — выберите единственно точное бухгалтерское заключение по каждому пункту.</div>
+        `;
+        CONTRACT_QS.forEach((q, qi) => {
+          const st = ctState[qi];
+          let oHtml = ``;
+          q.opts.forEach((o, oi) => {
+            let cls = `opt-btn`;
+            if (st.pick === oi) cls += o.ok ? ` ok` : ` bad`;
+            oHtml += `<button class="${cls}" ${st.ok ? `disabled` : ``} onclick="pickContract(${qi}, ${oi})">${o.text}</button>`;
+          });
+          html += `
+            <div class="q-card">
+              <div class="q-title">${st.ok ? `✅ ` : ``}${q.title}</div>
+              <div class="contract-quote">${q.quote}</div>
+              <div class="opts">${oHtml}</div>
+              ${st.err ? `<div class="fb err">${q.errFb}</div>` : ``}
+            </div>
+          `;
+        });
+        if (isTabDone(2)) {
+          const all = isTabDone(0) && isTabDone(1) && isTabDone(2);
+          html += `<div class="fb ok"><strong>✅ Вкладка 3 пройдена!</strong> ${all ? `Все 3 вкладки завершены — забирайте кодовое слово наверху! 🏆` : `Закройте оставшиеся вкладки, чтобы открыть кодовое слово!`}</div>`;
+        }
+        root.innerHTML = html;
+      }
+    }
+
+    function copyCode() {
+      const code = document.getElementById(`codeWord`).textContent;
+      const btn = document.getElementById(`copyBtn`);
+      const ok = () => {
+        btn.textContent = `✅ Скопировано!`;
+        setTimeout(() => { btn.textContent = `📋 Скопировать`; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok).catch(() => fallbackCopy(code, ok));
+      } else {
+        fallbackCopy(code, ok);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand(`copy`); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function resetAll() {
+      tab = 0;
+      osvFound = {};
+      osvWrongId = null;
+      osvMsg = ``;
+      osvMsgOk = false;
+      exState = EXCEL_QS.map(() => ({ ok: false, pick: null, err: false }));
+      ctState = CONTRACT_QS.map(() => ({ ok: false, pick: null, err: false }));
+      render();
+    }
+
+    function render() {
+      renderTabs();
+      renderPanel();
+    }
+
+    render();
+  </script>
+</body>
+</html>
