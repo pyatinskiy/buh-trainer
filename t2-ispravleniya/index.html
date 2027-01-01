@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Хирург первички: Скорая помощь бумаге и ЭДО — ООО «тчк баланса»</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .app { max-width: 1100px; margin: 0 auto; padding: 14px; }
+
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 15px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    margin-bottom: 14px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #ccfbf1; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.24); }
+
+  /* Clinic Layout */
+  .clinic {
+    display: grid;
+    grid-template-columns: 315px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .clinic { grid-template-columns: 1fr; }
+  }
+
+  /* Left Patient Queue */
+  .ward {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .ward-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 11px 14px;
+    font-weight: 700;
+    font-size: 13.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .p-card {
+    padding: 10px 13px;
+    border-bottom: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: background 0.14s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .p-card:last-child { border-bottom: none; }
+  .p-card:hover { background: #f8fafc; }
+  .p-card.active {
+    background: var(--teal-soft);
+    border-left: 4px solid var(--teal);
+    padding-left: 9px;
+  }
+  .p-card.cured { background: var(--green-soft); }
+  .p-card.active.cured { border-left: 4px solid var(--green); }
+  .p-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #e2e8f0; color: #334155;
+    font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .p-card.active .p-num { background: var(--teal); color: #fff; }
+  .p-card.cured .p-num { background: var(--green); color: #fff; }
+  .p-meta { font-size: 11px; color: #64748b; margin-bottom: 2px; font-weight: 600; }
+  .p-name { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+
+  /* Operating Table */
+  .table-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    min-height: 460px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+  .tag.edo { background: var(--blue-soft); color: #1e40af; border-color: #bfdbfe; }
+  .tag.ok { background: var(--green-soft); color: #166534; border-color: #bbf7d0; }
+  .chart-title { margin: 4px 0 0; font-size: 17px; font-weight: 700; }
+
+  /* Medical Chart of Document */
+  .medcard {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-left: 4px solid var(--teal);
+    border-radius: 10px;
+    padding: 13px 15px;
+    margin-bottom: 15px;
+    font-size: 13.5px;
+  }
+  .med-grid {
+    display: grid;
+    grid-template-columns: 145px 1fr;
+    gap: 6px 10px;
+    margin-bottom: 8px;
+    font-size: 12.8px;
+  }
+  @media (max-width: 520px) {
+    .med-grid { grid-template-columns: 1fr; }
+  }
+  .mk { color: #64748b; font-weight: 700; }
+  .mv { color: #0f172a; font-weight: 600; }
+  .symptom {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    color: #1e293b;
+  }
+
+  /* Surgical Tray */
+  .tray-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 9px;
+  }
+  .tools { display: flex; flex-direction: column; gap: 9px; }
+  .tool-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.14s;
+    line-height: 1.38;
+  }
+  .tool-btn:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-soft); }
+  .tool-btn.correct { border-color: var(--green); background: var(--green-soft); color: #14532d; font-weight: 600; }
+  .tool-btn.wrong { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+  .fb {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13.2px;
+    display: none;
+  }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--green-soft); border-left: 4px solid var(--green); color: #14532d; }
+  .fb.err { background: var(--red-soft); border-left: 4px solid var(--red); color: #7f1d1d; }
+
+  .btn-next {
+    margin-top: 12px;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-next:hover { background: #0f766e; }
+
+  /* Victory */
+  .victory {
+    display: none;
+    margin-top: 14px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #f0fdfa 100%);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(22, 163, 74, 0.14);
+  }
+  .victory.show { display: block; }
+  .code-card {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #0f172a; color: #fff; padding: 12px 20px; border-radius: 12px;
+    margin: 12px 0; font-size: 19px; font-weight: 800; letter-spacing: 0.06em;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .copy-btn {
+    background: var(--green); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .footer { text-align: center; font-size: 12px; color: #64748b; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div>
+      <span class="brand-tag">ООО «тчк баланса» • Том 2. Раздел 6 «Исправление ошибок» (2027)</span>
+      <h1>🩺 Хирург первички: Скорая помощь бумаге и ЭДО</h1>
+      <p>Вылечите всех 7 «пациентов» правильным законным методом — и заблокируйте запрещённые приёмы!</p>
+    </div>
+    <div class="stats">
+      <div class="pill" id="curedPill">Вылечено: 0 / 7</div>
+      <div class="pill" id="errPill">Ошибок: 0</div>
+      <button class="btn-reset" onclick="location.reload()">Сброс</button>
+    </div>
+  </div>
+
+  <!-- Clinic Workspace -->
+  <div class="clinic">
+    <!-- Left Queue -->
+    <div class="ward">
+      <div class="ward-head">
+        <span>🚑 Приёмное отделение</span>
+        <span style="font-size:11.5px; color:#64748b;">7 пациентов</span>
+      </div>
+      <div id="wardList"></div>
+    </div>
+
+    <!-- Right Operating Table -->
+    <div class="table-box" id="opTable"></div>
+  </div>
+
+  <!-- Victory -->
+  <div class="victory" id="victoryBox">
+    <div style="font-size:44px; margin-bottom:4px;">🩺🏆✨</div>
+    <h2 style="margin:0 0 8px; color:#14532d;">Все 7 документов успешно вылечены — ни одного штрафа!</h2>
+    <p style="margin:0 auto 10px; max-width:620px; font-size:14px; color:#334155;">
+      Вы безошибочно запретили правки в РКО, применили корректурный способ в бумажной ТОРГ-12, поймали ошибку до подписи через Универсальное сообщение, чётко разделили <strong>Исправленный УПД 5.03 (строка 1а)</strong> и <strong>Корректировочный УКД</strong>, оформили двустороннее аннулирование дубля и «вылечили» 1С красным сторно!
+    </p>
+    <div style="font-size:13px; color:#475569;">Введите кодовое слово в поле ответа на Stepik:</div>
+    <div class="code-card">
+      <span id="secretCode">ХИРУРГ-2027</span>
+      <button class="copy-btn" onclick="copyCode()">Скопировать</button>
+    </div>
+    <div id="copyMsg" style="font-size:12.5px; color:#16a34a; min-height:18px; font-weight:600;"></div>
+    <button class="btn-reset" style="background:#0f172a; margin-top:6px;" onclick="location.reload()">Принять новую смену</button>
+  </div>
+
+  <div class="footer">© тчк баланса • Бухгалтерская энциклопедия, Том 2 «Документы»</div>
+</div>
+
+<script>
+const PATIENTS = [
+  {
+    id: 1,
+    env: "Бумага • Касса",
+    isEdo: false,
+    short: "РКО КО-2: ошибка в сумме",
+    title: "Пациент #1: Бумажный Расходный кассовый ордер (РКО № 14)",
+    docType: "РКО (унифицированная форма КО-2), бумажный",
+    sigs: "Оформляется кассиром «ООО тчк баланса — Розница»",
+    symptom: "Кассир ошибся в сумме на выдачу в подотчёт: написал 10 000 ₽ вместо 12 000 ₽!",
+    tools: [
+      { text: "✍️ Зачеркнуть 10 000 ₽ одной тонкой чертой, написать сверху 12 000 ₽, «Исправлено», дата и подписи (корректурный способ).", ok: false, msg: "Запрещено! Пункт 4.7 Указания ЦБ РФ № 3210-У категорически запрещает вносить ЛЮБЫЕ исправления в кассовые документы (ПКО и РКО)!" },
+      { text: "🧴 Аккуратно замазать цифру 10 000 ₽ белым корректором-штрихом и вписать 12 000 ₽.", ok: false, msg: "Подчистки и замазка запрещены вообще во ВСЕХ первичных документах (ФСБУ 27/2021)!" },
+      { text: "🆕 Аннулировать испорченный РКО № 14 и выписать абсолютно НОВЫЙ чистый РКО на 12 000 ₽!", ok: true, msg: "Хирургическая точность! Кассовые ордера (ПКО/РКО) и банковские платёжки при любой ошибке переписываются исключительно заново!" }
+    ]
+  },
+  {
+    id: 2,
+    env: "Бумага • Склад",
+    isEdo: false,
+    short: "ТОРГ-12: описка 100 → 102 мешка",
+    title: "Пациент #2: Бумажная товарная накладная ТОРГ-12",
+    docType: "Товарная накладная ТОРГ-12 (бумажная, на складе)",
+    sigs: "Кладовщик ООО «тчк баланса» и водитель поставщика оба на месте",
+    symptom: "В накладной указано «100 мешков цемента», а фактически привезли и пересчитали 102 мешка (нужно исправить бумагу на месте!).",
+    tools: [
+      { text: "✍️ Применить корректурный способ (п. 20 ФСБУ 27/2021): зачеркнуть «100» одной чертой, сверху написать «102», добавить «Исправлено», дату и подписи с ФИО и должностями обеих сторон!", ok: true, msg: "Идеально! Именно для обычной бумажной первички (накладных, актов) закон прямо разрешает корректурный способ — главное, чтобы старое читалось, и расписались обе стороны!" },
+      { text: "🧴 Замазать «100» белым корректором и допечатать «102» на принтере.", ok: false, msg: "Нельзя! Замазки и подчистки делают бумажную первичку недействительной по п. 20 ФСБУ 27/2021!" },
+      { text: "🔄 Выставить электронный УКД через оператора ЭДО на бумажную накладную.", ok: false, msg: "Сначала исправляют саму описку в количестве при приёмке (и для ошибки при отгрузке УКД вообще не используется!)." }
+    ]
+  },
+  {
+    id: 3,
+    env: "ЭДО • До подписи",
+    isEdo: true,
+    short: "УПД 5.03 с опечаткой ДО подписи",
+    title: "Пациент #3: Входящий XML УПД 5.03 (ещё НЕ подписан покупателем!)",
+    docType: "Электронный XML УПД 5.03 (статус «1»), 610 000 ₽",
+    sigs: "Подписан Титул продавца; Титул покупателя ООО «тчк баланса» ЕЩЁ НЕ ПОДПИСАН!",
+    symptom: "Главбух ООО «тчк баланса» заметил опечатку в номере договора и лишнюю позицию в таблице до подписания документа.",
+    tools: [
+      { text: "✍️ Сначала подписать Титул покупателя своей УКЭП, а потом просить у поставщика Исправленный УПД (ИУПД).", ok: false, msg: "Зачем создавать себе двойную работу с ИУПД и доплистами, если вы ещё даже не подписали документ?!" },
+      { text: "📨 НЕ подписывать документ, а отправить поставщику Универсальное сообщение (УС) с кодом уточнения / отказом — пусть пришлёт новый чистый XML УПД 5.03!", ok: true, msg: "Точно в цель! Самый быстрый и безболезненный способ в ЭДО — вернуть кривой файл через Универсальное сообщение ДО подписания Титула покупателя!" },
+      { text: "💻 Открыть XML в Блокноте, поправить номер договора и подписать своей УКЭП.", ok: false, msg: "Сломает хэш и аннулирует УКЭП продавца!" }
+    ]
+  },
+  {
+    id: 4,
+    env: "ЭДО • Ошибка НДС",
+    isEdo: true,
+    short: "УПД 5.03: НДС 20% вместо 22%",
+    title: "Пациент #4: Подписанный УПД 5.03 со старой ставкой НДС 20%!",
+    docType: "Электронный XML УПД 5.03 (статус «1»), отгрузка в марте 2027 г.",
+    sigs: "Подписан УКЭП ОБЕИХ сторон (документооборот завершён!)",
+    symptom: "Через неделю после подписания обнаружили, что менеджер ООО «тчк баланса» по ошибке поставил старую ставку НДС 20% вместо действующей 22% и ошибся в сумме налога!",
+    tools: [
+      { text: "🔄 Выставить Корректировочный УКД (КСФ) на разницу 2% НДС.", ok: false, msg: "Ловушка Постановления № 1137! УКД НЕ применяется для исправления технических и арифметических ошибок при отгрузке — налоговая снимет вычет НДС!" },
+      { text: "🔧 Выставить Исправленный УПД 5.03 (ИУПД со строкой 1а «Исправление № 1 от ...») со всеми правильными строками и ставкой НДС 22%!", ok: true, msg: "Браво! Изначальная ошибка (ставка 20% вместо 22%, ИНН, арифметика) после подписания лечится ТОЛЬКО Исправленным УПД (строка 1а, п. 19 ФСБУ 27/2021 + ПП № 1137)!" },
+      { text: "🗑️ Удалить ошибочный УПД из Диадока и прислать новый без строки 1а.", ok: false, msg: "Подписанный двумя сторонами УПД нельзя просто удалить из ЭДО!" }
+    ]
+  },
+  {
+    id: 5,
+    env: "ЭДО • Скидка",
+    isEdo: true,
+    short: "УПД 5.03: ретро-скидка 5% позже",
+    title: "Пациент #5: Идеальный УПД 5.03 + согласованная ретро-скидка 5%",
+    docType: "Электронный XML УПД 5.03 (статус «1»), 1 220 000 ₽ (НДС 22%)",
+    sigs: "Подписан УКЭП обеих сторон в феврале 2027 г. (ошибок не было!)",
+    symptom: "В марте 2027 г. покупатель выполнил квартальный план закупок кирпича, и стороны подписали допсоглашение о ретро-скидке 5% (минус 61 000 ₽).",
+    tools: [
+      { text: "🔧 Выставить Исправленный УПД (строка 1а) и подать уточнённую декларацию за прошлый период.", ok: false, msg: "Нет! Ошибки при отгрузке не было — цена изменилась позже по соглашению сторон! ИУПД здесь не применяется!" },
+      { text: "🔄 Выставить Универсальный корректировочный документ (УКД / КСФ) на уменьшение цены на 5% (отражается в текущем квартале без уточнёнки)!", ok: true, msg: "Бинго! Последующее согласованное изменение цены или объёма (ретро-скидка, возврат брака по ТОРГ-2) — это классический случай для Корректировочного УКД!" },
+      { text: "❌ Направить Соглашение об аннулировании февральского УПД.", ok: false, msg: "Отгрузка реально состоялась — аннулировать её нельзя!" }
+    ]
+  },
+  {
+    id: 6,
+    env: "ЭДО • Дубль",
+    isEdo: true,
+    short: "Задвоенный УПД с 2 подписями",
+    title: "Пациент #6: Ошибочно задвоенный УПД 5.03 (подписан обеими сторонами!)",
+    docType: "Электронный XML УПД 5.03 (лишний дубль отгрузки № 89)",
+    sigs: "По невнимательности подписан УКЭП и продавца, и покупателя!",
+    symptom: "Реально была 1 фура кирпича (УПД № 88), но менеджер случайно отправил второй УПД № 89 на ту же фуру — и покупатель его тоже подписал!",
+    tools: [
+      { text: "🗑️ Продавцу в одностороннем порядке нажать «Удалить» в личном кабинете оператора ЭДО.", ok: false, msg: "В доверенном ЭДО невозможно в одностороннем порядке удалить документ, уже подписанный УКЭП обеих сторон!" },
+      { text: "🔄 Выставить Корректировочный УКД на ноль рублей.", ok: false, msg: "УКД корректирует реальную сделку, а здесь самого факта второй отгрузки не существовало!" },
+      { text: "❌ Оформить в ЭДО двустороннее Соглашение об аннулировании УПД № 89 (подписывается УКЭП ОБЕИХ сторон)!", ok: true, msg: "Безупречно! Отмена завершённого двустороннего документа в ЭДО возможна исключительно через двустороннее Соглашение об аннулировании с подписями обеих сторон!" }
+    ]
+  },
+  {
+    id: 7,
+    env: "1С • Регистры",
+    isEdo: true,
+    short: "Проводка в 1С: не тот счёт + сумма ×10",
+    title: "Пациент #7: Ошибочная проводка в электронном регистре 1С",
+    docType: "Учётный регистр в 1С:Бухгалтерии (закрытый прошлый месяц)",
+    sigs: "Регистр за февраль 2027 г. уже подписан и закрыт датой запрета редактирования",
+    symptom: "В марте 2027 г. обнаружили, что вместо Дт 44 Кт 60 на 44 000 ₽ бухгалтер по ошибке провёл Дт 20 Кт 60 на 440 000 ₽ (перепутал и счёт, и сумму в 10 раз!).",
+    tools: [
+      { text: "➕ Сделать Дополнительную запись (допровести разницу).", ok: false, msg: "Допзапись работает, ТОЛЬКО когда счета верны, а сумма занижена! Здесь перепутан счёт (20 вместо 44) и сумма завышена в 10 раз!" },
+      { text: "⏪ Оформить Бухгалтерскую справку + «Красное сторно» ошибочной проводки (Дт 20 Кт 60 на −440 000 ₽) + правильную проводку Дт 44 Кт 60 на 44 000 ₽!", ok: true, msg: "Мастер-класс! «Красное сторно» (бухгалтерский Ctrl+Z) полностью обнуляет ошибочную запись, а следом ложится верная проводка — строго по п. 21 ФСБУ 27/2021!" },
+      { text: "✍️ Распечатать карточку счёта 20, зачеркнуть 440 000 ₽ одной чертой ручкой и положить в стол.", ok: false, msg: "Бумажное зачёркивание распечатки не исправляет данные в электронном регистре 1С (п. 21 ФСБУ 27/2021)!" }
+    ]
+  }
+];
+
+let cured = new Set();
+let activeId = 1;
+let errors = 0;
+
+function renderWard() {
+  const list = document.getElementById("wardList");
+  list.innerHTML = "";
+  PATIENTS.forEach(p => {
+    const isOk = cured.has(p.id);
+    const el = document.createElement("div");
+    el.className = "p-card" + (activeId === p.id ? " active" : "") + (isOk ? " cured" : "");
+    el.onclick = () => openPatient(p.id);
+    el.innerHTML = `
+      <div class="p-num">${isOk ? "✓" : p.id}</div>
+      <div>
+        <div class="p-meta">${p.env} • ${isOk ? "Вылечен ✓" : "Ждёт врача"}</div>
+        <div class="p-name">${p.short}</div>
+      </div>`;
+    list.appendChild(el);
+  });
+  document.getElementById("curedPill").textContent = `Вылечено: ${cured.size} / ${PATIENTS.length}`;
+  document.getElementById("errPill").textContent = `Ошибок: ${errors}`;
+}
+
+function openPatient(id) {
+  activeId = id;
+  renderWard();
+  const p = PATIENTS.find(x => x.id === id);
+  const isOk = cured.has(id);
+
+  let html = `
+    <div class="chart-head">
+      <div>
+        <span class="tag ${isOk ? "ok" : (p.isEdo ? "edo" : "")}">${isOk ? "✅ Пациент вылечен" : p.env}</span>
+        <h2 class="chart-title">${p.title}</h2>
+      </div>
+    </div>
+    <div class="medcard">
+      <div class="med-grid">
+        <span class="mk">Документ:</span><span class="mv">${p.docType}</span>
+        <span class="mk">Статус подписей:</span><span class="mv">${p.sigs}</span>
+      </div>
+      <div class="symptom"><strong>🚨 Симптом (что сломалось):</strong> ${p.symptom}</div>
+    </div>
+    <div class="tray-label">🧰 Выберите правильный инструмент лечения:</div>
+    <div class="tools">
+  `;
+  p.tools.forEach((t, idx) => {
+    const cls = (isOk && t.ok) ? " correct" : "";
+    const dis = isOk ? "disabled" : "";
+    html += `<button class="tool-btn${cls}" id="tb-${idx}" ${dis} onclick="applyTool(${p.id}, ${idx})">${t.text}</button>`;
+  });
+  html += `</div>`;
+  const okTool = p.tools.find(t => t.ok);
+  html += `<div class="fb ${isOk ? "show ok" : ""}" id="fbArea">${isOk ? `<strong>Операция прошла успешно!</strong> ${okTool.msg}` : ""}</div>`;
+  if (isOk && cured.size < PATIENTS.length) {
+    html += `<button class="btn-next" onclick="nextPatient()">Следующий пациент →</button>`;
+  }
+  document.getElementById("opTable").innerHTML = html;
+}
+
+function applyTool(pId, idx) {
+  const p = PATIENTS.find(x => x.id === pId);
+  const t = p.tools[idx];
+  const btn = document.getElementById("tb-" + idx);
+  const fb = document.getElementById("fbArea");
+
+  if (t.ok) {
+    btn.classList.add("correct");
+    document.querySelectorAll(".tool-btn").forEach(b => b.disabled = true);
+    fb.className = "fb show ok";
+    fb.innerHTML = `<strong>Операция прошла успешно!</strong> ${t.msg}`;
+    cured.add(pId);
+    renderWard();
+
+    if (cured.size === PATIENTS.length) {
+      setTimeout(() => {
+        const v = document.getElementById("victoryBox");
+        v.classList.add("show");
+        v.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 320);
+    } else {
+      const nb = document.createElement("button");
+      nb.className = "btn-next";
+      nb.textContent = "Следующий пациент →";
+      nb.onclick = nextPatient;
+      document.getElementById("opTable").appendChild(nb);
+    }
+  } else {
+    errors++;
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    fb.className = "fb show err";
+    fb.innerHTML = `<strong>Осторожно — врачебная ошибка!</strong> ${t.msg}`;
+    renderWard();
+  }
+}
+
+function nextPatient() {
+  for (const p of PATIENTS) {
+    if (!cured.has(p.id)) {
+      openPatient(p.id);
+      return;
+    }
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById("secretCode").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById("copyMsg").textContent = "✓ Кодовое слово «ХИРУРГ-2027» скопировано!";
+    });
+  } else {
+    document.getElementById("copyMsg").textContent = "Скопируйте вручную: " + code;
+  }
+}
+
+openPatient(1);
+</script>
+</body>
+</html>
