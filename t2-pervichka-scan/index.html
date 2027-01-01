@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Рентген первички: УПД 5.03 (2027) — ООО «тчк баланса»</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --sky: #0284c7;
+    --sky-soft: #f0f9ff;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #0f4c81 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 15px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    margin-bottom: 14px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1; }
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .pill.money {
+    background: rgba(22, 163, 74, 0.25);
+    border-color: rgba(134, 239, 172, 0.5);
+    color: #dcfce7;
+  }
+  .btn-reset {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.24); }
+
+  /* Legend strip */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .legend-chips { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* Layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.42fr 0.88fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* UPD Document Sheet */
+  .sheet-wrap {
+    background: #e2e8f0;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .upd {
+    background: #fff;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    padding: 16px 18px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    font-size: 12.5px;
+    color: #0f172a;
+  }
+  .upd-top {
+    display: grid;
+    grid-template-columns: 155px 1fr;
+    gap: 12px;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    align-items: start;
+  }
+  @media (max-width: 560px) {
+    .upd-top { grid-template-columns: 1fr; }
+  }
+  .upd-left-box {
+    border-right: 1px solid #94a3b8;
+    padding-right: 10px;
+  }
+  @media (max-width: 560px) {
+    .upd-left-box { border-right: none; border-bottom: 1px solid #cbd5e1; padding: 0 0 8px; }
+  }
+  .upd-label {
+    font-weight: 800;
+    font-size: 11.5px;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .status-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .status-num {
+    display: inline-block;
+    border: 2px solid #0f172a;
+    padding: 2px 9px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .upd-meta { font-size: 12.5px; line-height: 1.5; }
+  .upd-meta-row { margin-bottom: 4px; }
+
+  /* Hot zones */
+  .zone {
+    position: relative;
+    border: 2px dashed #f59e0b;
+    background: rgba(254, 243, 199, 0.5);
+    border-radius: 6px;
+    padding: 5px 7px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .zone:hover {
+    background: rgba(253, 230, 138, 0.78);
+    border-color: #d97706;
+  }
+  .zone.selected {
+    border: 2px solid var(--blue);
+    background: rgba(219, 234, 254, 0.7);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  }
+  .zone.fixed-crit {
+    border: 1.5px solid var(--green);
+    background: rgba(240, 253, 244, 0.75);
+  }
+  .zone.fixed-ok {
+    border: 1.5px solid var(--sky);
+    background: rgba(240, 249, 255, 0.78);
+  }
+  .z-badge {
+    position: absolute;
+    top: -9px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #d97706;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    z-index: 3;
+  }
+  .zone.selected .z-badge { background: var(--blue); }
+  .zone.fixed-crit .z-badge { background: var(--green); }
+  .zone.fixed-ok .z-badge { background: var(--sky); }
+
+  /* Parties grid */
+  .parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 580px) {
+    .parties { grid-template-columns: 1fr; }
+  }
+  .party-box { font-size: 11.8px; line-height: 1.4; }
+  .bad-val { color: #b91c1c; font-weight: 700; text-decoration: underline wavy #ef4444; }
+  .good-val { color: #166534; font-weight: 700; }
+
+  /* UPD Table */
+  .tbl-wrap { overflow-x: auto; margin: 10px 0; }
+  table.upd-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.3px;
+    min-width: 520px;
+  }
+  table.upd-tbl th, table.upd-tbl td {
+    border: 1px solid #94a3b8;
+    padding: 5px 6px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  table.upd-tbl th {
+    background: #f1f5f9;
+    font-weight: 700;
+    text-align: center;
+    font-size: 10.5px;
+  }
+  table.upd-tbl td.num { text-align: right; white-space: nowrap; }
+  table.upd-tbl td.ctr { text-align: center; }
+  tr.row-zone { cursor: pointer; background: rgba(254, 243, 199, 0.55); transition: background 0.15s; }
+  tr.row-zone:hover { background: rgba(253, 230, 138, 0.8); }
+  tr.row-zone.selected { background: rgba(219, 234, 254, 0.78); outline: 2px solid var(--blue); }
+  tr.row-zone.fixed-crit { background: rgba(240, 253, 244, 0.82); }
+  .row-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #d97706;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-right: 4px;
+  }
+  tr.row-zone.selected .row-tag { background: var(--blue); }
+  tr.row-zone.fixed-crit .row-tag { background: var(--green); }
+  tr.total-row { background: #f8fafc; font-weight: 800; }
+
+  /* Lower part of UPD */
+  .lower-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 2px solid #0f172a;
+  }
+  @media (max-width: 580px) {
+    .lower-grid { grid-template-columns: 1fr; }
+  }
+  .mp-box {
+    border: 1px dashed #64748b;
+    border-radius: 50%;
+    width: 68px;
+    height: 68px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #475569;
+    text-align: center;
+    line-height: 1.15;
+    flex-shrink: 0;
+  }
+
+  /* Inspector panel */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    position: sticky;
+    top: 12px;
+  }
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .z-dot {
+    text-align: center;
+    padding: 6px 0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .z-dot.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .z-dot.done-crit { border-color: var(--green); background: var(--green); color: #fff; }
+  .z-dot.done-ok { border-color: var(--sky); background: var(--sky); color: #fff; }
+
+  .panel-title { font-size: 15.5px; font-weight: 700; margin: 0 0 6px; }
+  .panel-desc { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .case-note {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    color: #1e293b;
+    margin-bottom: 12px;
+  }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.14s;
+    line-height: 1.38;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+  .opt-btn.correct { border-color: var(--green); background: var(--green-soft); color: #14532d; font-weight: 600; }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+  .fb {
+    margin-top: 11px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-size: 12.8px;
+    display: none;
+  }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--green-soft); border-left: 4px solid var(--green); color: #14532d; }
+  .fb.err { background: var(--red-soft); border-left: 4px solid var(--red); color: #7f1d1d; }
+
+  .next-btn {
+    margin-top: 10px;
+    width: 100%;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .next-btn:hover { background: #1d4ed8; }
+
+  /* Victory */
+  .victory {
+    display: none;
+    margin-top: 14px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(22, 163, 74, 0.14);
+  }
+  .victory.show { display: block; }
+  .code-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin: 12px 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .copy-btn {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #15803d; }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 16px;
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="topbar">
+    <div>
+      <span class="brand-tag">ООО «тчк баланса» • Том 2. Документы (2027)</span>
+      <h1>🔬 Рентген первички: проверка входящего УПД (статус «1»)</h1>
+      <p>Отделите 5 критичных ошибок (снимут вычет НДС 22% и расходы!) от 3 некритичных мелочей</p>
+    </div>
+    <div class="stats">
+      <div class="pill" id="progPill">Проверено: 0 / 8</div>
+      <div class="pill money" id="savedPill">Спасено от ФНС: 0 ₽</div>
+      <div class="pill" id="errPill">Промахов: 0</div>
+      <button class="btn-reset" onclick="location.reload()">Сброс</button>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <span><strong>Вводная:</strong> Поставщик ООО «КирпичСтрой» прислал УПД за поставку кирпича и разгрузку (фактически груз привезли <strong>31.03.2027</strong>). На кону — вычет НДС 220 000 ₽ и налог на прибыль 250 000 ₽!</span>
+    <div class="legend-chips">
+      <span class="chip"><span class="dot" style="background:#d97706;"></span> Не проверено</span>
+      <span class="chip"><span class="dot" style="background:#16a34a;"></span> Критично — исправлено</span>
+      <span class="chip"><span class="dot" style="background:#0284c7;"></span> Некритично — принято</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="workspace" id="mainWorkspace">
+    <!-- Left: UPD Document -->
+    <div class="sheet-wrap">
+      <div class="upd">
+        <!-- Top row: Status + Number (Zone 1) -->
+        <div class="upd-top">
+          <div class="upd-left-box">
+            <div class="upd-label">Универсальный передаточный документ</div>
+            <div class="status-box">Статус: <span class="status-num">1</span></div>
+            <div style="font-size:10px; color:#475569; margin-top:4px;">1 — счёт-фактура и передаточный документ (акт)</div>
+          </div>
+          <div class="zone upd-meta" id="zone-1" onclick="selectZone(1)">
+            <span class="z-badge" id="badge-1">1</span>
+            <div class="upd-meta-row"><strong>Счёт-фактура № 0046</strong> от <strong>05.04.2027</strong> <span style="color:#64748b; font-size:11px;">(№ 45 в журнале поставщика пропущен)</span></div>
+            <div class="upd-meta-row">Исправление № — от — &nbsp;|&nbsp; Валюта: Российский рубль, код 643</div>
+          </div>
+        </div>
+
+        <!-- Parties: Seller (Zone 2) & Buyer (Zone 3) -->
+        <div class="parties">
+          <div class="zone party-box" id="zone-2" onclick="selectZone(2)">
+            <span class="z-badge" id="badge-2">2</span>
+            <div id="content-2">
+              <strong>Продавец:</strong> ООО «КирпичСтрой»<br />
+              <strong>Адрес:</strong> 115114, г. Москва, Дербеневская наб., д. 7<br />
+              <strong>ИНН/КПП продавца:</strong> <span class="bad-val">770911223</span> / 770901001
+            </div>
+          </div>
+
+          <div class="zone party-box" id="zone-3" onclick="selectZone(3)">
+            <span class="z-badge" id="badge-3">3</span>
+            <div id="content-3">
+              <strong>Покупатель:</strong> ООО «ТЧК БАЛАНСА»<br />
+              <strong>Адрес:</strong> 127055, г. Москва, ул. Леснвя, д. 5<br />
+              <strong>ИНН/КПП покупателя:</strong> 7701234567 / 770101001
+            </div>
+          </div>
+        </div>
+
+        <!-- Table: Row 1 (Zone 4) & Row 2 (Zone 5) -->
+        <div class="tbl-wrap">
+          <table class="upd-tbl">
+            <thead>
+              <tr>
+                <th style="width:32%;">Наименование товара / услуги</th>
+                <th>Ед. изм.</th>
+                <th>Кол-во</th>
+                <th>Цена</th>
+                <th>Без НДС</th>
+                <th>Ставка НДС</th>
+                <th>Сумма НДС</th>
+                <th>Всего с НДС</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-zone" id="zone-4" onclick="selectZone(4)">
+                <td><span class="row-tag" id="badge-4">4</span>Кирпич облицовочный М-150</td>
+                <td class="ctr">шт. (796)</td>
+                <td class="num">20 000</td>
+                <td class="num">45,00</td>
+                <td class="num">900 000,00</td>
+                <td class="ctr" id="z4-rate"><span class="bad-val">20%</span></td>
+                <td class="num" id="z4-vat"><span class="bad-val">180 000,00</span></td>
+                <td class="num" id="z4-tot"><span class="bad-val">1 080 000,00</span></td>
+              </tr>
+              <tr class="row-zone" id="zone-5" onclick="selectZone(5)">
+                <td id="z5-name"><span class="row-tag" id="badge-5">5</span><span class="bad-val">Услуги (прочие)</span></td>
+                <td class="ctr" id="z5-unit"><span class="bad-val">—</span></td>
+                <td class="num" id="z5-qty"><span class="bad-val">—</span></td>
+                <td class="num">100 000,00</td>
+                <td class="num">100 000,00</td>
+                <td class="ctr">22%</td>
+                <td class="num">22 000,00</td>
+                <td class="num">122 000,00</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="4" style="text-align:right;">Всего к оплате (9):</td>
+                <td class="num">1 000 000,00</td>
+                <td class="ctr">X</td>
+                <td class="num" id="tot-vat">202 000,00</td>
+                <td class="num" id="tot-all">1 202 000,00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Date of Shipment (Zone 6) -->
+        <div class="zone" id="zone-6" onclick="selectZone(6)" style="margin-bottom:8px;">
+          <span class="z-badge" id="badge-6">6</span>
+          <div id="content-6">
+            <strong>[8] Основание передачи:</strong> Договор поставки № 12 от 10.01.2027<br />
+            <strong>[11] Дата отгрузки, передачи (сдачи):</strong> <span class="bad-val">[не заполнено — оставлено пустым!]</span>
+          </div>
+        </div>
+
+        <!-- Signatures (Zone 7) & Stamp (Zone 8) -->
+        <div class="lower-grid">
+          <div class="zone" id="zone-7" onclick="selectZone(7)">
+            <span class="z-badge" id="badge-7">7</span>
+            <div id="content-7">
+              <strong>[10] Товар (груз) передал / услуги сдал:</strong><br />
+              Должность: <span class="bad-val">[пусто]</span><br />
+              Подпись: <em>(закорючка)</em> &nbsp; ФИО: <span class="bad-val">[пусто]</span>
+            </div>
+          </div>
+
+          <div class="zone" id="zone-8" onclick="selectZone(8)" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span class="z-badge" id="badge-8">8</span>
+            <div id="content-8" style="font-size:11.5px;">
+              <strong>[15] Товар (груз) получил:</strong><br />
+              Кладовщик ООО «тчк баланса»<br />
+              <em>(подпись)</em> Д.И. Орлов (дов. № 3)<br />
+              Дата получения: <strong>31.03.2027</strong>
+            </div>
+            <div class="mp-box" id="mpBox">М.П.<br /><em>(печати<br />нет)</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Inspector -->
+    <div class="panel">
+      <div class="dots" id="dotsRow"></div>
+      <div id="inspector">
+        <div class="panel-title">🩺 Пульт главбуха ООО «тчк баланса»</div>
+        <p class="panel-desc">Кликайте по <strong>8 жёлтым зонам</strong> на бланке УПД слева (или по номерам 1–8 выше) и выносите вердикт: вернуть поставщику на исправление или принять без паники!</p>
+        <div class="case-note">
+          <strong>Напоминание из Урока 2.4 (2027):</strong><br />
+          • Критично (5 зон): ошибки в ИНН, ставке/сумме НДС (22%!), размытая суть услуг, отсутствие даты факта хозяйственной жизни на стыке кварталов, подпись без должности и ФИО.<br />
+          • Некритично (3 зоны): пропуск номера, регистр букв/опечатка в 1 букве адреса при верном ИНН, отсутствие круглой печати!
+        </div>
+      </div>
+      <div class="fb" id="fbBox"></div>
+      <button class="next-btn" id="nextUncheckedBtn" style="display:none;" onclick="goNextUnchecked()">К следующей непроверенной зоне →</button>
+    </div>
+  </div>
+
+  <!-- Victory Banner -->
+  <div class="victory" id="victoryBox">
+    <div style="font-size:44px; margin-bottom:4px;">🛡️🏆</div>
+    <h2 style="margin:0 0 8px; color:#14532d;">Бюджет ООО «тчк баланса» спасён на все 470 000 ₽!</h2>
+    <p style="margin:0 auto 10px; max-width:620px; font-size:14px; color:#334155;">
+      Вы безошибочно отловили <strong>все 5 критичных дефектов</strong> (пропущенную цифру в ИНН, старую ставку НДС 20% вместо 22%, «услуги прочие», пустую дату отгрузки 31.03.2027 и анонимную закорючку без должности/ФИО) и при этом мудро <strong>приняли 3 некритичные мелочи</strong>, не тратя время на бессмысленные споры!
+    </p>
+    <div style="font-size:13px; color:#475569;">Введите кодовое слово в поле ответа на Stepik:</div>
+    <div class="code-card">
+      <span id="secretCode">ПЕРВИЧКА-2027</span>
+      <button class="copy-btn" onclick="copyCode()">Скопировать</button>
+    </div>
+    <div id="copyMsg" style="font-size:12.5px; color:#16a34a; min-height:18px; font-weight:600;"></div>
+    <button class="btn-reset" style="background:#0f172a; margin-top:6px;" onclick="location.reload()">Пройти рентген ещё раз</button>
+  </div>
+
+  <div class="footer">© тчк баланса • Бухгалтерская энциклопедия, Том 2 «Документы»</div>
+</div>
+
+<script>
+const ZONES = {
+  1: {
+    type: "ok",
+    title: "Зона 1: Статус «1» и сбой нумерации (№ 0046 без № 45)",
+    note: "Поставщик работает на ОСНО с НДС 22%, выбрал статус УПД «1», но ранее случайно удалил черновик № 45, поэтому после № 44 пошёл № 0046.",
+    opts: [
+      { text: "🚨 Критично: вернуть! Пропуск номера № 45 делает УПД № 0046 недействительным.", ok: false, msg: "Неверно! Единичный пропуск номера у поставщика НЕ лишает УПД юридической силы и НЕ мешает вычету по п. 2 ст. 169 НК РФ." },
+      { text: "🟢 Некритично — принять! Статус «1» выбран верно (первичка + счёт-фактура), а сбой нумерации у контрагента не мешает учёту и вычету НДС.", ok: true, msg: "Точно! Спокойно принимаем: статус «1» идеально подходит для плательщика НДС, а пропуск № 45 у поставщика — не ваша проблема и не повод снимать вычет." },
+      { text: "🚨 Критично: заставить сменить статус «1» на статус «2».", ok: false, msg: "Опасно! При статусе «2» УПД теряет функцию счёта-фактуры — без отдельного счёта-фактуры мы вообще потеряем вычет НДС 220 000 ₽!" }
+    ],
+    fix: () => {}
+  },
+  2: {
+    type: "crit",
+    save: 100000,
+    title: "Зона 2: ИНН продавца (9 цифр вместо 10!)",
+    note: "В графе продавца указано: ООО «КирпичСтрой», ИНН 770911223 (всего 9 знаков — пропущена последняя цифра!).",
+    opts: [
+      { text: "🟢 Некритично — принять! Название компании же написано правильно, налоговая сама догадается.", ok: false, msg: "Опасная ошибка! Система АСК НДС-2 сверяет декларации именно по ИНН — при неверном ИНН продавца сразу придёт автотребование и отказ в вычете НДС!" },
+      { text: "🚨 Критично — вернуть на исправление! Неверный ИНН продавца мешает идентифицировать контрагента по п. 2 ст. 169 НК РФ.", ok: true, msg: "В яблочко! Ошибка в ИНН (9 цифр вместо 10 у юрлица) — одна из самых опасных критичных ошибок. Исправляем на верный ИНН 7709112233!" },
+      { text: "🚨 Критично — но только если у продавца нет круглой печати.", ok: false, msg: "Печать здесь вообще ни при чём — 10-значный ИНН юрлица обязателен всегда!" }
+    ],
+    fix: () => {
+      document.getElementById("content-2").innerHTML = `
+        <strong>Продавец:</strong> ООО «КирпичСтрой»<br/>
+        <strong>Адрес:</strong> 115114, г. Москва, Дербеневская наб., д. 7<br/>
+        <strong>ИНН/КПП продавца:</strong> <span class="good-val">7709112233</span> / 770901001 ✓`;
+    }
+  },
+  3: {
+    type: "ok",
+    title: "Зона 3: Покупатель — заглавные буквы и опечатка в адресе",
+    note: "Написано «ООО «ТЧК БАЛАНСА»» (капсом вместо строчных) и «ул. Леснвя» вместо «ул. Лесная», но наш ИНН 7701234567 и КПП 770101001 абсолютно точны!",
+    opts: [
+      { text: "🚨 Критично — срочно переделать! Из-за заглавных букв и опечатки в 1 букве улицы ФНС снимет вычет НДС.", ok: false, msg: "Спокойно, без паники! По п. 2 ст. 169 НК РФ и письмам Минфина регистр букв и мелкая опечатка в адресе при верном ИНН/КПП НЕ мешают идентифицировать покупателя!" },
+      { text: "🟢 Некритично — принять! При верном ИНН/КПП регистр букв («ТЧК БАЛАНСА») и опечатка в 1 букве улицы не препятствуют вычету и расходам.", ok: true, msg: "Мудрое решение главбуха! Не тратим нервы на переоформление — по п. 2 ст. 169 НК РФ идентифицировать ООО «тчк баланса» по точному ИНН/КПП проще простого." },
+      { text: "🚨 Критично — запрещено писать слова ЗАГЛАВНЫМИ буквами в первичных документах.", ok: false, msg: "Миф! Регистр букв в наименовании организации не влияет на юридическую силу УПД." }
+    ],
+    fix: () => {}
+  },
+  4: {
+    type: "crit",
+    save: 120000,
+    title: "Зона 4: Ставка НДС 20% в 2027 году (вместо 22%!)",
+    note: "На дворе 2027 год, основная ставка НДС с 01.01.2026 составляет 22%. Но менеджер поставщика по старой памяти выставил кирпич по ставке 20% (НДС 180 000 ₽ вместо 198 000 ₽)!",
+    opts: [
+      { text: "🟢 Некритично — принять к вычету 180 000 ₽, а 18 000 ₽ доначислить вручную бухсправкой.", ok: false, msg: "Категорически нельзя! При неверно указанной ставке НДС (20% вместо 22%) налоговая снимет ВЕСЬ вычет целиком по п. 2 ст. 169 НК РФ!" },
+      { text: "🚨 Критично — вернуть на исправление! В 2027 году основная ставка НДС — 22% (НДС должен быть 198 000 ₽, а не 180 000 ₽); ошибка в ставке и сумме НДС убивает вычет!", ok: true, msg: "Блестяще! Вы спасли вычет НДС! Смотрите на таблицу УПД слева: ставка исправлена на 22%, НДС пересчитан до 198 000 ₽, а итог по УПД стал ровно 1 220 000 ₽!" },
+      { text: "🟢 Некритично — для стройматериалов в 2027 году сохранили льготную ставку 20%.", ok: false, msg: "Неверно! Льготной ставки 20% не существует (есть 10% для отдельных соцтоваров, а основная ставка с 2026 года — строго 22%!)." }
+    ],
+    fix: () => {
+      document.getElementById("z4-rate").innerHTML = '<span class="good-val">22%</span>';
+      document.getElementById("z4-vat").innerHTML = '<span class="good-val">198 000,00</span>';
+      document.getElementById("z4-tot").innerHTML = '<span class="good-val">1 098 000,00</span>';
+      document.getElementById("tot-vat").innerHTML = '<span class="good-val">220 000,00</span>';
+      document.getElementById("tot-all").innerHTML = '<span class="good-val">1 220 000,00</span>';
+    }
+  },
+  5: {
+    type: "crit",
+    save: 90000,
+    title: "Зона 5: Размытое наименование «Услуги (прочие)» без единиц измерения",
+    note: "Во второй строке на 122 000 ₽ написано просто «Услуги (прочие)», а графы единиц измерения и количества заполнены прочерками!",
+    opts: [
+      { text: "🚨 Критично — вернуть на исправление! Нарушены реквизиты № 4 и № 5 ст. 9 402-ФЗ (нет конкретной сути услуги и единиц измерения) — ФНС легко снимет такие расходы по ст. 252 НК РФ!", ok: true, msg: "Точно в цель! «Услуги прочие» на 122 000 ₽ — любимая мишень налоговых проверок. Уточняем на «Разгрузка и укладка кирпича автокраном (дог. № 12) | 1 усл. (8 ч.)»!" },
+      { text: "🟢 Некритично — принять! Главное, что сумма 122 000 ₽ и ставка НДС 22% указаны верно.", ok: false, msg: "Опасно! Без конкретизации сути услуги и ссылки на договор инспекторы признают расход экономически не обоснованным и документально не подтверждённым." },
+      { text: "🚨 Критично — но только потому, что услуги вообще запрещено включать в один УПД вместе с товарами.", ok: false, msg: "Неверно! Включать товар и связанную с ним услугу (доставку/разгрузку) в один УПД законно — проблема именно в размытой формулировке и отсутствии единиц измерения." }
+    ],
+    fix: () => {
+      document.getElementById("z5-name").innerHTML = '<span class="row-tag" id="badge-5">✓</span><span class="good-val">Разгрузка и укладка кирпича автокраном (дог. № 12)</span>';
+      document.getElementById("z5-unit").innerHTML = '<span class="good-val">усл. (ч.)</span>';
+      document.getElementById("z5-qty").innerHTML = '<span class="good-val">1 (8 ч.)</span>';
+    }
+  },
+  6: {
+    type: "crit",
+    save: 80000,
+    title: "Зона 6: Пустая строка [11] «Дата отгрузки» на стыке кварталов!",
+    note: "УПД составлен 05.04.2027 (2 квартал), а реально кирпич доставлен и принят на склад 31.03.2027 (1 квартал). Строка [11] «Дата отгрузки» оставлена пустой!",
+    opts: [
+      { text: "🟢 Некритично — принять! Раз вверху стоит 05.04.2027, проведём поступление просто во 2 квартале.", ok: false, msg: "Нарушение п. 8 ФСБУ 27/2021 и искажение отчётного периода! Если дата составления и дата факта хозяйственной жизни разные — обязательны ОБЕ даты (иначе поедет учёт по ФСБУ 9/2025, 10/2026 и НДС!)." },
+      { text: "🚨 Критично — вернуть на заполнение! По п. 8 ФСБУ 27/2021 нужно указать фактическую дату передачи 31.03.2027 (наряду с датой составления 05.04.2027), чтобы верно закрыть 1 квартал!", ok: true, msg: "Отлично! Проставляем дату отгрузки 31.03.2027 — теперь стык 1 и 2 кварталов закрыт безупречно по ФСБУ 27/2021!" },
+      { text: "🚨 Критично — заставить поставщика перепечатать дату составления в шапке задним числом на 31.03.2027.", ok: false, msg: "Не нужно подделывать дату составления! ФСБУ 27/2021 как раз легально разрешает составить УПД 05.04.2027, указав в строке [11] реальную дату отгрузки 31.03.2027." }
+    ],
+    fix: () => {
+      document.getElementById("content-6").innerHTML = `
+        <strong>[8] Основание передачи:</strong> Договор поставки № 12 от 10.01.2027<br/>
+        <strong>[11] Дата отгрузки, передачи (сдачи):</strong> <span class="good-val">31.03.2027 ✓ (обе даты указаны по ФСБУ 27/2021)</span>`;
+    }
+  },
+  7: {
+    type: "crit",
+    save: 80000,
+    title: "Зона 7: Анонимная подпись продавца без должности и ФИО",
+    note: "В строке [10] «Товар передал» стоит неразборчивая закорючка, но поля «Должность» и «Фамилия, инициалы» пустые, полномочия не подтверждены!",
+    opts: [
+      { text: "🟢 Некритично — принять! Главное, что хоть какая-то чернильная закорючка на бумаге есть.", ok: false, msg: "Грубая ошибка! Нарушены сразу два из 7 обязательных реквизитов (пп. 6–7 ч. 2 ст. 9 402-ФЗ): должность и ФИО ответственного лица обязательны!" },
+      { text: "🚨 Критично — вернуть на дооформление! Без должности, фамилии с инициалами и подтверждения полномочий (приказ/доверенность) документ не соответствует ст. 9 Закона № 402-ФЗ!", ok: true, msg: "Супер! Неизвестная закорючка заменена на «Начальник склада С.П. Волков (дов. № 7 от 09.01.2027)» — теперь «святая семёрка» реквизитов 402-ФЗ выполнена на 100%!" },
+      { text: "🟢 Некритично — если наш кладовщик Орлов расписался справа, подпись продавца вообще не нужна.", ok: false, msg: "Двусторонний передаточный документ требует надлежащих подписей с ОБЕИХ сторон!" }
+    ],
+    fix: () => {
+      document.getElementById("content-7").innerHTML = `
+        <strong>[10] Товар (груз) передал / услуги сдал:</strong><br/>
+        Должность: <span class="good-val">Начальник склада</span><br/>
+        Подпись: <em>(подпись)</em> &nbsp; <span class="good-val">С.П. Волков (дов. № 7) ✓</span>`;
+    }
+  },
+  8: {
+    type: "ok",
+    title: "Зона 8: Отсутствует круглая синяя печать (М.П.)",
+    note: "Наш кладовщик Орлов принял груз 31.03.2027 по доверенности, подписи в порядке, но в графе М.П. нет круглой печати (в договоре № 12 обязательность печати не прописана).",
+    opts: [
+      { text: "🚨 Критично — срочно требовать синюю печать! Без неё любой бумажный УПД недействителен.", ok: false, msg: "Устаревший миф! По Закону № 82-ФЗ печать для ООО не обязательна, и её нет в списке 7 обязательных реквизитов первички (ст. 9 402-ФЗ)!" },
+      { text: "🟢 Некритично — принять! Печать не входит в обязательные реквизиты 402-ФЗ (и как в ЭДО нет «электронной печати», так и на бумаге главная сила — за подписью уполномоченного лица!).", ok: true, msg: "Браво! Современный подход 2027 года: если договор не обязывает ставить печать, её отсутствие абсолютно некритично — главное, что есть надлежащие подписи и доверенности!" },
+      { text: "🚨 Критично — нужно распечатать печать на цветном принтере и вырезать.", ok: false, msg: "Ой, вот так точно делать не надо! 😂" }
+    ],
+    fix: () => {
+      document.getElementById("mpBox").innerHTML = 'Б/П<br/><strong style="color:#0284c7;">ОК ✓</strong>';
+      document.getElementById("mpBox").style.borderColor = "#0284c7";
+    }
+  }
+};
+
+let resolved = {}; // id -> "crit" | "ok"
+let activeId = null;
+let savedMoney = 0;
+let mistakes = 0;
+
+function renderDots() {
+  const row = document.getElementById("dotsRow");
+  row.innerHTML = "";
+  for (let i = 1; i <= 8; i++) {
+    const d = document.createElement("div");
+    let cls = "z-dot";
+    if (resolved[i] === "crit") cls += " done-crit";
+    else if (resolved[i] === "ok") cls += " done-ok";
+    if (activeId === i) cls += " active";
+    d.className = cls;
+    d.textContent = resolved[i] ? "✓" : i;
+    d.onclick = () => selectZone(i);
+    row.appendChild(d);
+  }
+}
+
+function updateTopStats() {
+  const count = Object.keys(resolved).length;
+  document.getElementById("progPill").textContent = `Проверено: ${count} / 8`;
+  document.getElementById("savedPill").textContent = `Спасено от ФНС: ${savedMoney.toLocaleString("ru-RU")} ₽`;
+  document.getElementById("errPill").textContent = `Промахов: ${mistakes}`;
+}
+
+function selectZone(id) {
+  activeId = id;
+  document.querySelectorAll(".zone, .row-zone").forEach(el => el.classList.remove("selected"));
+  const el = document.getElementById("zone-" + id);
+  if (el) el.classList.add("selected");
+  renderDots();
+
+  const z = ZONES[id];
+  const fb = document.getElementById("fbBox");
+  fb.className = "fb";
+  fb.innerHTML = "";
+  document.getElementById("nextUncheckedBtn").style.display = "none";
+
+  if (resolved[id]) {
+    const label = resolved[id] === "crit" ? "✅ Критичная ошибка найдена и исправлена!" : "✅ Некритично — мудро принято к учёту!";
+    document.getElementById("inspector").innerHTML = `
+      <div class="panel-title">${label}</div>
+      <p class="panel-desc"><strong>${z.title}</strong></p>
+      <div class="case-note">${z.note}</div>
+      <p style="font-size:13px; color:#475569;">Выберите следующую жёлтую зону на бланке УПД слева.</p>
+    `;
+    return;
+  }
+
+  let html = `
+    <div class="panel-title">🔎 ${z.title}</div>
+    <div class="case-note">${z.note}</div>
+    <div class="opts">
+  `;
+  z.opts.forEach((o, idx) => {
+    html += `<button class="opt-btn" id="opt-${idx}" onclick="answer(${id}, ${idx})">${o.text}</button>`;
+  });
+  html += `</div>`;
+  document.getElementById("inspector").innerHTML = html;
+}
+
+function answer(id, idx) {
+  const z = ZONES[id];
+  const o = z.opts[idx];
+  const btn = document.getElementById("opt-" + idx);
+  const fb = document.getElementById("fbBox");
+
+  if (o.ok) {
+    btn.classList.add("correct");
+    document.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+    fb.className = "fb show ok";
+    fb.innerHTML = `<strong>Верно!</strong> ${o.msg}`;
+
+    resolved[id] = z.type;
+    if (z.save) savedMoney += z.save;
+    z.fix();
+
+    const zEl = document.getElementById("zone-" + id);
+    if (zEl) {
+      zEl.classList.remove("selected");
+      zEl.classList.add(z.type === "crit" ? "fixed-crit" : "fixed-ok");
+    }
+    const bEl = document.getElementById("badge-" + id);
+    if (bEl) bEl.textContent = "✓";
+
+    renderDots();
+    updateTopStats();
+
+    if (Object.keys(resolved).length === 8) {
+      setTimeout(() => {
+        document.getElementById("victoryBox").classList.add("show");
+        document.getElementById("victoryBox").scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 350);
+    } else {
+      document.getElementById("nextUncheckedBtn").style.display = "block";
+    }
+  } else {
+    mistakes++;
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    fb.className = "fb show err";
+    fb.innerHTML = `<strong>Промах!</strong> ${o.msg}`;
+    updateTopStats();
+  }
+}
+
+function goNextUnchecked() {
+  for (let i = 1; i <= 8; i++) {
+    if (!resolved[i]) {
+      selectZone(i);
+      return;
+    }
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById("secretCode").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById("copyMsg").textContent = "✓ Кодовое слово «ПЕРВИЧКА-2027» скопировано!";
+    });
+  } else {
+    document.getElementById("copyMsg").textContent = "Скопируйте вручную: " + code;
+  }
+}
+
+renderDots();
+updateTopStats();
+</script>
+</body>
+</html>
