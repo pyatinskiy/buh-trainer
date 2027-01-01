@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Пульт ЭДО и МЧД 2027 — ООО «тчк баланса»</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 15px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    margin-bottom: 14px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.24); }
+
+  /* Helpdesk Layout */
+  .desk {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .desk { grid-template-columns: 1fr; }
+  }
+
+  /* Left Queue */
+  .queue {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .queue-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 11px 14px;
+    font-weight: 700;
+    font-size: 13.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .t-item {
+    padding: 11px 13px;
+    border-bottom: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: background 0.14s;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .t-item:last-child { border-bottom: none; }
+  .t-item:hover { background: #f8fafc; }
+  .t-item.active {
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    padding-left: 9px;
+  }
+  .t-item.solved {
+    background: var(--green-soft);
+  }
+  .t-item.active.solved {
+    border-left: 4px solid var(--green);
+  }
+  .t-icon {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #e2e8f0; color: #334155;
+    font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .t-item.active .t-icon { background: var(--blue); color: #fff; }
+  .t-item.solved .t-icon { background: var(--green); color: #fff; }
+  .t-meta { font-size: 11px; color: #64748b; display: flex; gap: 6px; align-items: center; margin-bottom: 2px; }
+  .t-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+
+  /* Right Ticket View */
+  .view {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    min-height: 460px;
+  }
+  .t-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+  }
+  .t-badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+  .t-badge.warn { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+  .t-badge.info { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+  .t-badge.ok { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+
+  .t-view-title { margin: 4px 0 0; font-size: 17px; font-weight: 700; }
+  .t-story {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: #1e293b;
+    margin-bottom: 14px;
+  }
+
+  /* Artifact Cards (Mock EDO / MCHD / 1C UI) */
+  .artifact {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-family: "Courier New", monospace;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+    line-height: 1.55;
+  }
+  .artifact-light {
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .artifact-head {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    font-family: -apple-system, sans-serif;
+    font-weight: 700;
+  }
+  .mchd-grid {
+    display: grid;
+    grid-template-columns: 155px 1fr;
+    gap: 5px 10px;
+    font-size: 12.5px;
+  }
+  @media (max-width: 520px) {
+    .mchd-grid { grid-template-columns: 1fr; }
+  }
+  .mchd-k { color: #64748b; font-weight: 600; }
+  .mchd-v { color: #0f172a; font-weight: 600; }
+  .tag-green { color: #16a34a; font-weight: 700; }
+  .tag-red { color: #dc2626; font-weight: 700; }
+
+  /* Options */
+  .opts { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.14s;
+    line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+  .opt-btn.correct { border-color: var(--green); background: var(--green-soft); color: #14532d; font-weight: 600; }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+  /* Router Ticket (#6) */
+  .router-row {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+  }
+  .router-label { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; display: block; }
+  .router-select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .router-select.ok { border-color: var(--green); background: var(--green-soft); }
+  .router-select.err { border-color: var(--red); background: var(--red-soft); }
+
+  .fb {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13.2px;
+    display: none;
+  }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--green-soft); border-left: 4px solid var(--green); color: #14532d; }
+  .fb.err { background: var(--red-soft); border-left: 4px solid var(--red); color: #7f1d1d; }
+
+  .btn-primary {
+    margin-top: 12px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+
+  /* Victory */
+  .victory {
+    display: none;
+    margin-top: 14px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(22, 163, 74, 0.14);
+  }
+  .victory.show { display: block; }
+  .code-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin: 12px 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .copy-btn {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="topbar">
+    <div>
+      <span class="brand-tag">ООО «тчк баланса» • Том 2. Раздел 4 «ЭДО» (2027)</span>
+      <h1>🎧 Пульт ЭДО и МЧД 2027: Служба поддержки бухгалтерии</h1>
+      <p>Закройте все 6 реальных инцидентов: токены ФНС, PDF vs XML 5.03, проверка МЧД, CAdES в 1С, отзыв при увольнении и форматы!</p>
+    </div>
+    <div class="stats">
+      <div class="pill" id="solvedPill">Закрыто тикетов: 0 / 6</div>
+      <div class="pill" id="errPill">Ошибок: 0</div>
+      <button class="btn-reset" onclick="location.reload()">Сброс</button>
+    </div>
+  </div>
+
+  <!-- Main Helpdesk -->
+  <div class="desk">
+    <!-- Left Queue -->
+    <div class="queue">
+      <div class="queue-head">
+        <span>📥 Очередь заявок (2027)</span>
+        <span style="font-size:11.5px; color:#64748b;">Кликайте по порядку</span>
+      </div>
+      <div id="queueList"></div>
+    </div>
+
+    <!-- Right Ticket Details -->
+    <div class="view" id="ticketView"></div>
+  </div>
+
+  <!-- Victory -->
+  <div class="victory" id="victoryBox">
+    <div style="font-size:44px; margin-bottom:4px;">🛡️⚡🏆</div>
+    <h2 style="margin:0 0 8px; color:#14532d;">Все 6 инцидентов ЭДО и МЧД закрыты на уровне профи 2027!</h2>
+    <p style="margin:0 auto 10px; max-width:620px; font-size:14px; color:#334155;">
+      Вы спасли вычет НДС 22% от ловушки PDF, не дали аннулировать токен директора, поймали чужую МЧД без нужных полномочий, настроили <code>CAdES-T / X Long</code> для 5-летнего архива 1С, мгновенно отозвали МЧД уволенного сотрудника и безошибочно развели форматы <code>003</code>, ФНС <code>5.03</code> и ГИС ЭПД!
+    </p>
+    <div style="font-size:13px; color:#475569;">Введите кодовое слово в поле ответа на Stepik:</div>
+    <div class="code-card">
+      <span id="secretCode">МЧД-ЭДО-2027</span>
+      <button class="copy-btn" onclick="copyCode()">Скопировать</button>
+    </div>
+    <div id="copyMsg" style="font-size:12.5px; color:#16a34a; min-height:18px; font-weight:600;"></div>
+    <button class="btn-reset" style="background:#0f172a; margin-top:6px;" onclick="location.reload()">Пройти смену ещё раз</button>
+  </div>
+
+  <div class="footer">© тчк баланса • Бухгалтерская энциклопедия, Том 2 «Документы»</div>
+</div>
+
+<script>
+const TICKETS = [
+  {
+    id: 1,
+    code: "#101",
+    prio: "🔴 Срочно",
+    badgeCls: "",
+    short: "Запасной ключ ФНС для главбуха",
+    title: "Директор уезжает и просит «второй ключ ФНС» для главбуха",
+    story: "Генеральный директор ООО «тчк баланса» А.В. Соколов улетает в командировку и пишет в поддержку: «Сделайте мне в налоговой второй токен с моей УКЭП (на Рутокен Лайт), чтобы главбух Л.Н. Пименова могла подписывать УПД и сдавать НДС, пока я в отъезде!»",
+    artifact: `
+      <div class="artifact">
+        <div class="artifact-head">⚠️ Запрос руководителя в техподдержку ЭДО</div>
+        От: А.В. Соколов (Генеральный директор ООО «тчк баланса»)<br/>
+        Текущий ключ: УКЭП УЦ ФНС на Рутокен Лайт (действ. до 12.11.2027)<br/>
+        Задача: дать главбуху Л.Н. Пименовой право подписывать УПД 5.03 и декларацию НДС 22%.
+      </div>`,
+    opts: [
+      { text: "Выпустить в УЦ ФНС второй сертификат директора на запасной Рутокен Лайт и отдать его главбуху.", ok: false, msg: "Опасно! В УЦ ФНС действует правило «одного ключа»: при выпуске нового сертификата старый ключ директора АВТОМАТИЧЕСКИ аннулируется! К тому же передача чужой УКЭП запрещена ст. 10 Закона № 63-ФЗ." },
+      { text: "Просто скопировать файл ключа директора с его токена на обычную USB-флешку главбуха.", ok: false, msg: "Невозможно и незаконно! Ключ УЦ ФНС записывается как неэкспортируемый (физически не копируется), а работа под чужой УКЭП грозит блокировкой и субсидиарной ответственностью!" },
+      { text: "Главбуху оформить личную УКЭП физлица в аккредитованном УЦ (или «Госключе»), а директору выпустить на неё прямые МЧД: формата 003 (для УПД в ЭДО) и формата ФНС 5.03 (для сдачи НДС)!", ok: true, msg: "Безупречно! Ключ директора остаётся только у директора, а главбух законно подписывает документы своей личной УКЭП в связке с МЧД форматов 003 и ФНС 5.03!" }
+    ]
+  },
+  {
+    id: 2,
+    code: "#102",
+    prio: "🔴 Риск НДС 22%",
+    badgeCls: "",
+    short: "Входящий УПД-1 в формате PDF с УКЭП",
+    title: "Поставщик прислал УПД со статусом «1» в формате PDF + файл .sig",
+    story: "В Контур.Диадок ООО «тчк баланса» поступил УПД со статусом «1» от поставщика стройматериалов на 1 220 000 ₽ (в т.ч. НДС 22% — 220 000 ₽). Проверка показала: «УКЭП директора поставщика действительна!». Бухгалтер спрашивает: можно ли заявить вычет 220 000 ₽?",
+    artifact: `
+      <div class="artifact">
+        <div class="artifact-head">📦 Входящий пакет ЭДО (Контур.Диадок)</div>
+        Файл документа:  <span style="color:#fbbf24; font-weight:bold;">UPD_88_KirpichStroy.pdf</span>  (Неформализованный!)<br/>
+        Файл подписи:    UPD_88_KirpichStroy.pdf.sig  (<span style="color:#4ade80;">УКЭП валидна ✓</span>)<br/>
+        Сумма документа: 1 220 000,00 ₽ (в т.ч. НДС 22% — 220 000,00 ₽)
+      </div>`,
+    opts: [
+      { text: "Принять и заявить вычет НДС 220 000 ₽ — ведь УКЭП зелёная и действительная!", ok: false, msg: "Ловушка! По п. 1.1 ст. 169 НК РФ и письмам Минфина неформализованный PDF (даже с самой настоящей УКЭП!) НЕ даёт права на вычет НДС 22% — налоговая снимет все 220 000 ₽!" },
+      { text: "Отклонить для вычета НДС (направить Универсальное сообщение с запросом!) и попросить поставщика прислать формализованный XML УПД формата 5.03 (Приказ ФНС № ЕД-7-26/970@) либо бумажный оригинал!", ok: true, msg: "Браво! Вычет 220 000 ₽ спасён! В ЭДО для вычета НДС годится исключительно формализованный XML формата 5.03 (функция СЧФДОП или СЧФ), а PDF — это только визуализация." },
+      { text: "Вручную переименовать расширение файла с .pdf на .xml и загрузить в 1С.", ok: false, msg: "Технически сломает и сам файл, и криптографическую подпись .sig!" }
+    ]
+  },
+  {
+    id: 3,
+    code: "#103",
+    prio: "🟠 Аудит МЧД",
+    badgeCls: "warn",
+    short: "Проверка чужой МЧД на m4d.nalog.gov.ru",
+    title: "Рентген карточки МЧД поставщика в блокчейн-реестре ФНС",
+    story: "ООО «КирпичСтрой» прислало правильный XML УПД 5.03 (статус «1») на 610 000 ₽. Документ подписан личной УКЭП сотрудника Петрова И.П. (ИНН 771500112233) с приложенным GUID МЧД. Внимательно изучите карточку с портала ФНС ниже и вынесите вердикт!",
+    artifact: `
+      <div class="artifact-light">
+        <div class="artifact-head" style="color:#1e40af;">🏛️ Единое блокчейн-хранилище МЧД ФНС (m4d.nalog.gov.ru)</div>
+        <div class="mchd-grid">
+          <span class="mchd-k">GUID доверенности:</span><span class="mchd-v">7f3a91c2-4e10-4b88-9a21-0027a51f90e1 (формат 003)</span>
+          <span class="mchd-k">Статус:</span><span class="mchd-v tag-green">● Действует</span>
+          <span class="mchd-k">Срок действия:</span><span class="mchd-v">01.01.2027 — 31.12.2027</span>
+          <span class="mchd-k">Доверитель:</span><span class="mchd-v">ООО «КирпичСтрой» (ИНН 7709112233)</span>
+          <span class="mchd-k">Представитель:</span><span class="mchd-v">Петров Иван Петрович (ИНН 771500112233) — совпало с УКЭП ✓</span>
+          <span class="mchd-k">Полномочия (ЕСНСИ):</span><span class="mchd-v tag-red">1) Подписание актов сверки взаиморасчётов; 2) Получение почтовой корреспонденции.</span>
+        </div>
+      </div>`,
+    opts: [
+      { text: "Подписать Титул покупателя и принять УПД: статус «Действует», срок до конца 2027 г., ФИО и ИНН Петрова совпали!", ok: false, msg: "Попались! Посмотрите на последнюю строчку карточки «Полномочия (ЕСНСИ)» — имеет ли Петров право подписывать УПД и счета-фактуры?" },
+      { text: "Отклонить УПД (Универсальное сообщение с отказом)! У Петрова в МЧД НЕТ полномочий на подписание УПД / счетов-фактур — только акты сверки и почта!", ok: true, msg: "Орлиный глаз! При проверке МЧД смотрим ВСЕ 4 точки: статус, срок, личность И конкретный список полномочий. Подпись за пределами полномочий МЧД ставит под удар вычет НДС 22%!" },
+      { text: "Принять УПД, если менеджер поставщика пообещает в чате, что Петрову «вообще-то можно».", ok: false, msg: "Обещание в чате не расширяет машиночитаемые полномочия МЧД при проверке ФНС!" }
+    ]
+  },
+  {
+    id: 4,
+    code: "#104",
+    prio: "🟡 Настройка 1С",
+    badgeCls: "warn",
+    short: "Формат CAdES для 5-летних регистров",
+    title: "Какой формат CAdES включить в 1С для годовой ОСВ и Главной книги?",
+    story: "Главбух ООО «тчк баланса» подписывает электронные регистры за 2026 год (ОСВ, карточки счетов, налоговые регистры), которые обязаны храниться минимум 5 лет. Срок действия сертификата УКЭП главбуха истекает уже через 6 месяцев — в октябре 2027 года!",
+    artifact: `
+      <div class="artifact">
+        <div class="artifact-head">⚙️ 1С:Бухгалтерия — Настройка подписания электронных регистров</div>
+        Документы: ОСВ за 2026 г., Главная книга, Налоговые регистры (срок хранения: 5 лет)<br/>
+        Сертификат УКЭП истекает: 15.10.2027 (через 6 месяцев)<br/>
+        Задача: гарантировать успешную проверку подписи при выездной проверке ФНС в 2030 году!
+      </div>`,
+    opts: [
+      { text: "Выбрать CAdES-BES (базовая ЭП) — она быстрее всего и берёт дату прямо с часов Windows.", ok: false, msg: "Опасно для 5-летнего архива! Дату с часов ПК легко оспорить, а после 15.10.2027 (истечения сертификата) базовая CAdES-BES без метки времени не подтвердит легитимность подписи!" },
+      { text: "Выбрать CAdES-T или CAdES-X Long Type 1 (с доверенным штампом времени TSP и фиксацией статуса сертификата OCSP)!", ok: true, msg: "Точно в цель! Метка доверенного времени (TSP) и статус сертификата навсегда докажут в 2030 году, что в момент подписания в 2027-м ключ главбуха был действующим и не отозванным!" },
+      { text: "Подписать регистры Простой ЭП (ПЭП — логин и пароль в 1С).", ok: false, msg: "ПЭП не содержит криптографии и не гарантирует неизменность электронного регистра в течение 5 лет хранения." }
+    ]
+  },
+  {
+    id: 5,
+    code: "#105",
+    prio: "🔴 Инцидент ИБ!",
+    badgeCls: "",
+    short: "Увольнение менеджера с МЧД",
+    title: "Сотрудник с действующей МЧД уволился в 17:00 — что делать срочно?!",
+    story: "Менеджер по закупкам Соколов Д.А. (имел личную УКЭП физлица и МЧД формата 003 на заключение договоров поставки до 1 000 000 ₽) сегодня уволился со скандалом. Кадровик спрашивает техподдержку ЭДО: «Забирать у него токен с УКЭП или МЧД сама аннулируется после приказа в 1С:ЗУП?»",
+    artifact: `
+      <div class="artifact">
+        <div class="artifact-head">🚨 Тревога информационной безопасности</div>
+        Сотрудник: Соколов Д.А. (уволен 15.04.2027)<br/>
+        Ключ: Личная УКЭП физлица (оформлена на самого Соколова)<br/>
+        Активная МЧД: Формат 003, лимит сделок до 1 000 000 ₽, срок до 31.12.2027!
+      </div>`,
+    opts: [
+      { text: "Ничего не делать — приказ об увольнении в 1С:ЗУП автоматически отменит МЧД в ФНС.", ok: false, msg: "Опаснейший миф! Реестр МЧД ФНС ничего не знает о вашем кадровом приказе в 1С:ЗУП — МЧД останется активной до 31.12.2027!" },
+      { text: "Отобрать у сотрудника его личный USB-токен с УКЭП физлица и уничтожить его.", ok: false, msg: "Незаконно! Личная УКЭП физического лица принадлежит самому гражданину (он может использовать её на Госуслугах и на новом месте работы)." },
+      { text: "Токен физлица не трогать, но ДИРЕКТОРУ немедленно (в день увольнения!) подать электронное заявление на ОТЗЫВ МЧД в Реестре ФНС (m4d.nalog.gov.ru) / у оператора ЭДО!", ok: true, msg: "Сработали как профи ИБ! Отзыв МЧД вступает в силу мгновенно — с этой секунды уволенный сотрудник больше не сможет подписать от имени ООО «тчк баланса» ни одной бумаги!" }
+    ]
+  },
+  {
+    id: 6,
+    code: "#106",
+    prio: "🔵 Финал-роутер",
+    badgeCls: "info",
+    short: "Маршрутизатор форматов 2027",
+    title: "Соберите правильные технологические связки для 3 потоков ООО «тчк баланса»",
+    story: "Финальная задача смены! В 2027 году ООО «тчк баланса» запускает одновременно три электронных контура. Выберите единственно правильную связку форматов и сервисов для каждого потока:",
+    isRouter: true,
+    rows: [
+      {
+        id: "r1",
+        label: "1. Отгрузка кирпича с НДС 22% покупателю, который работает в другом операторе ЭДО (Saby, а у нас — Диадок):",
+        correct: "upd_roam",
+        choices: [
+          { v: "", t: "— Выберите связку —" },
+          { v: "torg551", t: "Электронная ТОРГ-12 (формат 551) + покупка второго кабинета Saby" },
+          { v: "upd_roam", t: "XML УПД формата 5.03 (статус «1») + Роуминг + МЧД 003" },
+          { v: "pdf_mail", t: "PDF с УКЭП по обычной электронной почте + МЧД 002" }
+        ]
+      },
+      {
+        id: "r2",
+        label: "2. Сдача главбухом декларации по НДС 22% и электронной описи в ИФНС:",
+        correct: "fns503",
+        choices: [
+          { v: "", t: "— Выберите связку —" },
+          { v: "fns503", t: "Личная УКЭП главбуха + налоговая МЧД формата ФНС 5.03 (КНД 1110310)" },
+          { v: "sfr_mchd", t: "УНЭП главбуха + формат МЧД СФР" },
+          { v: "no_mchd", t: "Личная УКЭП главбуха вообще без МЧД (по приказу о приёме)" }
+        ]
+      },
+      {
+        id: "r3",
+        label: "3. Обязательная автоперевозка партии стройматериалов по РФ (действует с 01.09.2026):",
+        correct: "epd",
+        choices: [
+          { v: "", t: "— Выберите связку —" },
+          { v: "paper_1t", t: "Только бумажная ТТН 1-Т, подписанная простым карандашом" },
+          { v: "epd", t: "Электронная транспортная накладная (ЭТрН) через оператора ИС ЭПД (в ГИС ЭПД)" },
+          { v: "pep_sms", t: "Скан маршрута в мессенджере, подтверждённый SMS (ПЭП)" }
+        ]
+      }
+    ]
+  }
+];
+
+let solved = new Set();
+let activeId = 1;
+let errors = 0;
+
+function renderQueue() {
+  const wrap = document.getElementById("queueList");
+  wrap.innerHTML = "";
+  TICKETS.forEach(t => {
+    const isDone = solved.has(t.id);
+    const div = document.createElement("div");
+    div.className = "t-item" + (activeId === t.id ? " active" : "") + (isDone ? " solved" : "");
+    div.onclick = () => openTicket(t.id);
+    div.innerHTML = `
+      <div class="t-icon">${isDone ? "✓" : t.id}</div>
+      <div>
+        <div class="t-meta"><strong>${t.code}</strong><span>•</span><span>${isDone ? "Закрыт ✓" : t.prio}</span></div>
+        <div class="t-title">${t.short}</div>
+      </div>`;
+    wrap.appendChild(div);
+  });
+  document.getElementById("solvedPill").textContent = `Закрыто тикетов: ${solved.size} / ${TICKETS.length}`;
+  document.getElementById("errPill").textContent = `Ошибок: ${errors}`;
+}
+
+function openTicket(id) {
+  activeId = id;
+  renderQueue();
+  const t = TICKETS.find(x => x.id === id);
+  const view = document.getElementById("ticketView");
+  const isDone = solved.has(id);
+
+  let html = `
+    <div class="t-header">
+      <div>
+        <span class="t-badge ${isDone ? "ok" : t.badgeCls}">${isDone ? "✅ Тикет закрыт" : t.prio} • ${t.code}</span>
+        <h2 class="t-view-title">${t.title}</h2>
+      </div>
+    </div>
+    <div class="t-story">${t.story}</div>
+    ${t.artifact || ""}
+  `;
+
+  if (t.isRouter) {
+    t.rows.forEach(r => {
+      html += `<div class="router-row"><label class="router-label" for="${r.id}">${r.label}</label><select class="router-select ${isDone ? "ok" : ""}" id="${r.id}" ${isDone ? "disabled" : ""}>`;
+      r.choices.forEach(c => {
+        const sel = (isDone && c.v === r.correct) ? "selected" : "";
+        html += `<option value="${c.v}" ${sel}>${c.t}</option>`;
+      });
+      html += `</select></div>`;
+    });
+    if (!isDone) {
+      html += `<button class="btn-primary" onclick="checkRouter()">Проверить маршрутизацию ✓</button>`;
+    }
+    html += `<div class="fb ${isDone ? "show ok" : ""}" id="fbArea">${isDone ? "<strong>Идеально!</strong> Все 3 технологические связки ЭДО 2027 года настроены безупречно!" : ""}</div>`;
+  } else {
+    html += `<div class="opts">`;
+    t.opts.forEach((o, idx) => {
+      const cls = (isDone && o.ok) ? " correct" : "";
+      const dis = isDone ? "disabled" : "";
+      html += `<button class="opt-btn${cls}" id="opt-${idx}" ${dis} onclick="chooseOpt(${t.id}, ${idx})">${o.text}</button>`;
+    });
+    html += `</div>`;
+    const okOpt = t.opts.find(o => o.ok);
+    html += `<div class="fb ${isDone ? "show ok" : ""}" id="fbArea">${isDone ? `<strong>Верно!</strong> ${okOpt.msg}` : ""}</div>`;
+  }
+
+  if (isDone && solved.size < TICKETS.length) {
+    html += `<button class="btn-primary" onclick="nextOpenTicket()">К следующему открытому тикету →</button>`;
+  }
+
+  view.innerHTML = html;
+}
+
+function chooseOpt(tId, idx) {
+  const t = TICKETS.find(x => x.id === tId);
+  const o = t.opts[idx];
+  const btn = document.getElementById("opt-" + idx);
+  const fb = document.getElementById("fbArea");
+
+  if (o.ok) {
+    btn.classList.add("correct");
+    document.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+    fb.className = "fb show ok";
+    fb.innerHTML = `<strong>Верно!</strong> ${o.msg}`;
+    solved.add(tId);
+    renderQueue();
+    checkVictory();
+    if (solved.size < TICKETS.length) {
+      const nextBtn = document.createElement("button");
+      nextBtn.className = "btn-primary";
+      nextBtn.textContent = "К следующему открытому тикету →";
+      nextBtn.onclick = nextOpenTicket;
+      document.getElementById("ticketView").appendChild(nextBtn);
+    }
+  } else {
+    errors++;
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    fb.className = "fb show err";
+    fb.innerHTML = `<strong>Неверно:</strong> ${o.msg}`;
+    renderQueue();
+  }
+}
+
+function checkRouter() {
+  const t = TICKETS.find(x => x.id === 6);
+  let allOk = true;
+  const msgs = [];
+  t.rows.forEach((r, i) => {
+    const sel = document.getElementById(r.id);
+    sel.classList.remove("ok", "err");
+    if (sel.value === r.correct) {
+      sel.classList.add("ok");
+    } else {
+      allOk = false;
+      sel.classList.add("err");
+      msgs.push(`Строка ${i + 1}: проверьте актуальный формат 2027 года!`);
+    }
+  });
+  const fb = document.getElementById("fbArea");
+  if (allOk) {
+    solved.add(6);
+    t.rows.forEach(r => document.getElementById(r.id).disabled = true);
+    fb.className = "fb show ok";
+    fb.innerHTML = "<strong>Идеально!</strong> Все 3 технологические связки (УПД 5.03 + роуминг + МЧД 003; ФНС 5.03; ЭТрН через ИС ЭПД) настроены точно по стандартам 2027 года!";
+    renderQueue();
+    checkVictory();
+  } else {
+    errors++;
+    fb.className = "fb show err";
+    fb.innerHTML = `<strong>Есть ошибки в маршрутизации:</strong> ${msgs.join(" ")} (напоминание: старая ТОРГ-12 формата 551 отменена с 01.01.2026, в ФНС работает МЧД 5.03, а перевозки идут через ИС ЭПД!).`;
+    renderQueue();
+  }
+}
+
+function nextOpenTicket() {
+  for (const t of TICKETS) {
+    if (!solved.has(t.id)) {
+      openTicket(t.id);
+      return;
+    }
+  }
+}
+
+function checkVictory() {
+  if (solved.size === TICKETS.length) {
+    setTimeout(() => {
+      const v = document.getElementById("victoryBox");
+      v.classList.add("show");
+      v.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById("secretCode").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById("copyMsg").textContent = "✓ Кодовое слово «МЧД-ЭДО-2027» скопировано!";
+    });
+  } else {
+    document.getElementById("copyMsg").textContent = "Скопируйте вручную: " + code;
+  }
+}
+
+openTicket(1);
+</script>
+</body>
+</html>
