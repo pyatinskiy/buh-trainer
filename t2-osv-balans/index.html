@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Из живой ОСВ в Баланс и ОФР (ФСБУ 4/2023) — ООО «тчк баланса»</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 15px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    margin-bottom: 14px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn-ghost {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+  .btn-ghost.active-hint { background: #f59e0b; border-color: #fbbf24; color: #0f172a; }
+
+  /* Stages */
+  .stages { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .stage-pill {
+    flex: 1;
+    min-width: 240px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .stage-pill.active { border-color: var(--blue); background: var(--blue-soft); color: #1e40af; }
+  .stage-pill.done { border-color: var(--green); background: var(--green-soft); color: #166534; }
+  .s-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--border); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+  }
+  .stage-pill.active .s-num { background: var(--blue); }
+  .stage-pill.done .s-num { background: var(--green); }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-head h2 { margin: 0; font-size: 15.5px; }
+  .unit-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e40af;
+    background: var(--blue-soft);
+    border: 1px solid #bfdbfe;
+    padding: 3px 9px;
+    border-radius: 8px;
+  }
+
+  /* OSV Table */
+  .tbl-wrap { overflow-x: auto; }
+  table.osv {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+    min-width: 660px;
+  }
+  table.osv th, table.osv td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+  }
+  table.osv th {
+    background: #f1f5f9;
+    text-align: center;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+  table.osv td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.osv td.ctr { text-align: center; font-weight: 700; }
+  table.osv tr.hl {
+    background: #fef3c7 !important;
+    outline: 2px solid #f59e0b;
+  }
+  table.osv tr.income-row { background: #f8fafc; }
+  table.osv tr.tot-row { background: #e2e8f0; font-weight: 800; }
+
+  /* Form Grid */
+  .bal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 780px) {
+    .bal-grid { grid-template-columns: 1fr; }
+  }
+  .side-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .side-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 9px 12px;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #1e293b;
+    display: flex;
+    justify-content: space-between;
+  }
+  .line-row {
+    display: grid;
+    grid-template-columns: 50px 1fr 122px;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+  }
+  .line-row:last-child { border-bottom: none; }
+  .line-code {
+    font-family: monospace;
+    font-weight: 700;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 3px 6px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .line-sub { display: block; font-size: 11px; color: #64748b; font-weight: 400; }
+  .inp {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .inp:focus { border-color: var(--blue); background: var(--blue-soft); }
+  .inp.ok { border-color: var(--green); background: var(--green-soft); color: #14532d; }
+  .inp.err { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+  .side-foot {
+    background: #f1f5f9;
+    border-top: 2px solid #94a3b8;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  /* Scale Meter */
+  .scale-bar {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .scale-bar.balanced { background: var(--green-soft); border-color: var(--green); color: #14532d; }
+  .scale-bar.unbalanced { background: var(--amber-soft); border-color: #f59e0b; color: #92400e; }
+
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-green {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-green:hover { background: #15803d; }
+
+  .msg-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .msg {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .msg.err { background: var(--red-soft); border-left: 4px solid var(--red); color: #7f1d1d; }
+  .msg.ok { background: var(--green-soft); border-left: 4px solid var(--green); color: #14532d; }
+
+  /* OFR */
+  .ofr-wrap { max-width: 680px; margin: 0 auto; }
+  .calc-val {
+    font-size: 14.5px;
+    font-weight: 800;
+    text-align: right;
+    padding: 6px 9px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Victory */
+  .victory {
+    display: none;
+    background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(22, 163, 74, 0.14);
+  }
+  .victory.show { display: block; }
+  .code-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin: 12px 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .copy-btn {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="topbar">
+    <div>
+      <span class="brand-tag">ООО «тчк баланса» • Том 2. Документы (ФСБУ 4/2023)</span>
+      <h1>📊 Конструктор отчётности: из живой ОСВ в Баланс и ОФР</h1>
+      <p>ОСНО (НДС 22%, прибыль 25%) • Все суммы в <strong>тыс. ₽</strong> — как в настоящей годовой отчётности!</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn-ghost" id="hintToggleBtn" onclick="toggleHint()">💡 Подсветка счетов: ВЫКЛ</button>
+      <button class="btn-ghost" onclick="location.reload()">Сбросить</button>
+    </div>
+  </div>
+
+  <!-- Stage pills -->
+  <div class="stages">
+    <div class="stage-pill active" id="st1">
+      <span class="s-num">1</span>
+      <span>Собери Бухгалтерский баланс на 31.12.2026 (6 строк)</span>
+    </div>
+    <div class="stage-pill" id="st2">
+      <span class="s-num">2</span>
+      <span>Собери ОФР за 2026 год и сверь Чистую прибыль со счётом 84</span>
+    </div>
+  </div>
+
+  <!-- Always-visible OSV -->
+  <div class="card">
+    <div class="card-head">
+      <h2>📒 Оборотно-сальдовая ведомость ООО «тчк баланса» за 2026 год</h2>
+      <span class="unit-tag">Единица измерения: тыс. ₽</span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="osv">
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:52px;">Счёт</th>
+            <th rowspan="2" style="text-align:left;">Наименование счёта</th>
+            <th colspan="2">Сальдо на 01.01.2026</th>
+            <th colspan="2">Обороты за 2026 год</th>
+            <th colspan="2">Сальдо на 31.12.2026</th>
+          </tr>
+          <tr>
+            <th>Дебет</th><th>Кредит</th>
+            <th>Дебет</th><th>Кредит</th>
+            <th>Дебет</th><th>Кредит</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="row-01"><td class="ctr">01</td><td>Основные средства</td><td class="num">1 500</td><td class="num">—</td><td class="num">500</td><td class="num">—</td><td class="num"><strong>2 000</strong></td><td class="num">—</td></tr>
+          <tr id="row-02"><td class="ctr">02</td><td>Амортизация основных средств <em>(контрактивный!)</em></td><td class="num">—</td><td class="num">300</td><td class="num">—</td><td class="num">200</td><td class="num">—</td><td class="num"><strong>500</strong></td></tr>
+          <tr id="row-41"><td class="ctr">41</td><td>Товары (стройматериалы на складе)</td><td class="num">600</td><td class="num">—</td><td class="num">1 400</td><td class="num">1 200</td><td class="num"><strong>800</strong></td><td class="num">—</td></tr>
+          <tr id="row-51"><td class="ctr">51</td><td>Расчётные счета</td><td class="num">400</td><td class="num">—</td><td class="num">3 000</td><td class="num">2 040</td><td class="num"><strong>1 360</strong></td><td class="num">—</td></tr>
+          <tr id="row-60"><td class="ctr">60</td><td>Расчёты с поставщиками</td><td class="num">—</td><td class="num">500</td><td class="num">1 500</td><td class="num">1 900</td><td class="num">—</td><td class="num"><strong>900</strong></td></tr>
+          <tr id="row-62"><td class="ctr">62</td><td>Расчёты с покупателями <em>(на конец года — полученный аванс!)</em></td><td class="num">300</td><td class="num">—</td><td class="num">2 440</td><td class="num">3 000</td><td class="num">—</td><td class="num"><strong>260</strong></td></tr>
+          <tr id="row-68"><td class="ctr">68</td><td>Расчёты по налогам и сборам (ЕНС)</td><td class="num">—</td><td class="num">—</td><td class="num">540</td><td class="num">590</td><td class="num">—</td><td class="num"><strong>50</strong></td></tr>
+          <tr id="row-80"><td class="ctr">80</td><td>Уставный капитал</td><td class="num">—</td><td class="num">100</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>100</strong></td></tr>
+          <tr id="row-84"><td class="ctr">84</td><td>Нераспределённая прибыль</td><td class="num">—</td><td class="num">1 900</td><td class="num">—</td><td class="num">450</td><td class="num">—</td><td class="num"><strong>2 350</strong></td></tr>
+          <tr id="row-90-1" class="income-row"><td class="ctr">90.1</td><td>Выручка (с НДС 22%)</td><td class="num">—</td><td class="num">—</td><td class="num">2 440</td><td class="num"><strong>2 440</strong></td><td class="num">—</td><td class="num">—</td></tr>
+          <tr id="row-90-2" class="income-row"><td class="ctr">90.2</td><td>Себестоимость продаж (товары + амортизация)</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>1 400</strong></td><td class="num">1 400</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr id="row-90-3" class="income-row"><td class="ctr">90.3</td><td>Налог на добавленную стоимость (НДС 22%)</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>440</strong></td><td class="num">440</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr id="row-90-9" class="income-row"><td class="ctr">90.9</td><td>Прибыль / убыток от продаж (закрытие)</td><td class="num">—</td><td class="num">—</td><td class="num">2 440</td><td class="num">2 440</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr id="row-99" class="income-row"><td class="ctr">99</td><td>Прибыли и убытки (в т.ч. налог на прибыль 25% = 150)</td><td class="num">—</td><td class="num">—</td><td class="num">600</td><td class="num">600</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr class="tot-row">
+            <td colspan="2">ИТОГО ПО ОСВ (все 3 равенства сошлись!)</td>
+            <td class="num">2 800</td><td class="num">2 800</td>
+            <td class="num">16 700</td><td class="num">16 700</td>
+            <td class="num">4 160</td><td class="num">4 160</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STAGE 1: BALANCE -->
+  <div class="card" id="stage1Card">
+    <div class="card-head">
+      <h2>🏛️ Этап 1. Бухгалтерский баланс ООО «тчк баланса» на 31.12.2026 (ФСБУ 4/2023)</h2>
+      <span style="font-size:12.5px; color:#475569;">Заполните 6 строк по <strong>конечным остаткам</strong> ОСВ (в тыс. ₽)</span>
+    </div>
+
+    <div class="bal-grid">
+      <!-- ASSET -->
+      <div class="side-box">
+        <div class="side-head"><span>АКТИВ (что есть у компании)</span><span>тыс. ₽</span></div>
+        <div class="line-row">
+          <span class="line-code">1150</span>
+          <div><strong>Основные средства</strong><span class="line-sub">Помните про балансовую стоимость!</span></div>
+          <input class="inp" id="f1150" placeholder="0" oninput="recalcBal()" onfocus="hlRows(['01','02'])" onblur="clearHl()" />
+        </div>
+        <div class="line-row">
+          <span class="line-code">1210</span>
+          <div><strong>Запасы</strong><span class="line-sub">Стройматериалы на складе</span></div>
+          <input class="inp" id="f1210" placeholder="0" oninput="recalcBal()" onfocus="hlRows(['41'])" onblur="clearHl()" />
+        </div>
+        <div class="line-row">
+          <span class="line-code">1250</span>
+          <div><strong>Денежные средства и эквиваленты</strong><span class="line-sub">Остаток денег на счетах</span></div>
+          <input class="inp" id="f1250" placeholder="0" oninput="recalcBal()" onfocus="hlRows(['51'])" onblur="clearHl()" />
+        </div>
+        <div class="side-foot">
+          <span>БАЛАНС — ИТОГО АКТИВ (1600):</span>
+          <span id="sumA">0</span>
+        </div>
+      </div>
+
+      <!-- PASSIVE -->
+      <div class="side-box">
+        <div class="side-head"><span>ПАССИВ (капитал и обязательства)</span><span>тыс. ₽</span></div>
+        <div class="line-row">
+          <span class="line-code">1310</span>
+          <div><strong>Уставный капитал</strong><span class="line-sub">Вклад учредителей</span></div>
+          <input class="inp" id="f1310" placeholder="0" oninput="recalcBal()" onfocus="hlRows(['80'])" onblur="clearHl()" />
+        </div>
+        <div class="line-row">
+          <span class="line-code">1370</span>
+          <div><strong>Нераспределённая прибыль</strong><span class="line-sub">С учётом чистой прибыли 2026 года</span></div>
+          <input class="inp" id="f1370" placeholder="0" oninput="recalcBal()" onfocus="hlRows(['84'])" onblur="clearHl()" />
+        </div>
+        <div class="line-row">
+          <span class="line-code">1520</span>
+          <div><strong>Кредиторская задолженность</strong><span class="line-sub">Осторожно: проверьте ВСЕ долги и авансы!</span></div>
+          <input class="inp" id="f1520" placeholder="0" oninput="recalcBal()" onfocus="hlRows(['60','62','68'])" onblur="clearHl()" />
+        </div>
+        <div class="side-foot">
+          <span>БАЛАНС — ИТОГО ПАССИВ (1700):</span>
+          <span id="sumP">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scale-bar" id="scaleBar">
+      <span id="scaleText">⚖️ Весы Баланса: введите суммы в Актив и Пассив</span>
+      <button class="btn-primary" onclick="checkBalance()">Проверить Баланс ✓</button>
+    </div>
+
+    <div class="msg-list" id="balMsgs"></div>
+    <div style="text-align:right; margin-top:12px;">
+      <button class="btn-green" id="toStage2Btn" style="display:none;" onclick="goStage2()">Баланс сошёлся! Перейти к Этапу 2 (ОФР) →</button>
+    </div>
+  </div>
+
+  <!-- STAGE 2: OFR -->
+  <div class="card" id="stage2Card" style="display:none;">
+    <div class="card-head">
+      <h2>📈 Этап 2. Отчёт о финансовых результатах (ОФР) за 2026 год (ФСБУ 4/2023)</h2>
+      <span style="font-size:12.5px; color:#475569;">Заполните 3 показателя по <strong>оборотам</strong> ОСВ (в тыс. ₽, расходы вводите просто цифрой!)</span>
+    </div>
+
+    <div class="ofr-wrap">
+      <div class="side-box">
+        <div class="side-head"><span>Показатель ОФР ООО «тчк баланса»</span><span>тыс. ₽</span></div>
+
+        <div class="line-row">
+          <span class="line-code">2110</span>
+          <div><strong>Выручка</strong><span class="line-sub">Осторожно: очищена ли она от НДС 22%?</span></div>
+          <input class="inp" id="f2110" placeholder="0" oninput="recalcOfr()" onfocus="hlRows(['90-1','90-3'])" onblur="clearHl()" />
+        </div>
+
+        <div class="line-row">
+          <span class="line-code">2120</span>
+          <div><strong>Себестоимость продаж</strong><span class="line-sub">В отчёте вычитается (в круглых скобках)</span></div>
+          <input class="inp" id="f2120" placeholder="0" oninput="recalcOfr()" onfocus="hlRows(['90-2'])" onblur="clearHl()" />
+        </div>
+
+        <div class="line-row" style="background:#f8fafc;">
+          <span class="line-code">2300</span>
+          <div><strong>Прибыль до налогообложения (авторасчёт)</strong><span class="line-sub">Выручка − Себестоимость</span></div>
+          <div class="calc-val" id="calc2300">0</div>
+        </div>
+
+        <div class="line-row">
+          <span class="line-code">2410</span>
+          <div><strong>Налог на прибыль (25%)</strong><span class="line-sub">25% от прибыли до налогообложения (см. счёт 99!)</span></div>
+          <input class="inp" id="f2410" placeholder="0" oninput="recalcOfr()" onfocus="hlRows(['99'])" onblur="clearHl()" />
+        </div>
+
+        <div class="side-foot" style="background:#f0fdf4;">
+          <span>2400 ЧИСТАЯ ПРИБЫЛЬ (авторасчёт):</span>
+          <span id="calc2400">0</span>
+        </div>
+      </div>
+
+      <div class="scale-bar" id="ofrCheckBar">
+        <span id="ofrCheckText">🔎 Сверка со счётом 84: прирост прибыли в Балансе (2 350 − 1 900) = <strong>450 тыс. ₽</strong></span>
+        <button class="btn-primary" onclick="checkOfr()">Проверить ОФР и завершить ✓</button>
+      </div>
+
+      <div class="msg-list" id="ofrMsgs"></div>
+    </div>
+  </div>
+
+  <!-- VICTORY -->
+  <div class="victory" id="victoryBox">
+    <div style="font-size:44px; margin-bottom:4px;">🏆🎉</div>
+    <h2 style="margin:0 0 8px; color:#14532d;">Отчётность ООО «тчк баланса» по ФСБУ 4/2023 собрана идеально!</h2>
+    <p style="margin:0 auto 12px; max-width:620px; font-size:14px; color:#334155;">
+      <strong>Все контрольные точки сошлись до рубля:</strong><br />
+      ✅ Актив (1600) = Пассив (1700) = <strong>3 660 тыс. ₽</strong> (с вычетом амортизации 02 и учётом аванса Кт 62!)<br />
+      ✅ Выручка очищена от НДС 22% (<strong>2 000 тыс. ₽</strong>), налог на прибыль 25% (<strong>150 тыс. ₽</strong>)<br />
+      ✅ Чистая прибыль ОФР (<strong>450 тыс. ₽</strong>) = прирост нераспределённой прибыли по счёту 84 (2 350 − 1 900)!
+    </p>
+    <div style="font-size:13px; color:#475569;">Введите кодовое слово в поле ответа на Stepik:</div>
+    <div class="code-card">
+      <span id="secretCode">БАЛАНС-ОСВ-2027</span>
+      <button class="copy-btn" onclick="copyCode()">Скопировать</button>
+    </div>
+    <div id="copyMsg" style="font-size:12.5px; color:#16a34a; min-height:18px; font-weight:600;"></div>
+    <button class="btn-ghost" style="background:#0f172a; margin-top:6px;" onclick="location.reload()">Собрать ещё раз</button>
+  </div>
+
+  <div class="footer">© тчк баланса • Бухгалтерская энциклопедия, Том 2 «Документы»</div>
+</div>
+
+<script>
+let hintEnabled = false;
+
+function toggleHint() {
+  hintEnabled = !hintEnabled;
+  const btn = document.getElementById("hintToggleBtn");
+  btn.textContent = hintEnabled ? "💡 Подсветка счетов: ВКЛ" : "💡 Подсветка счетов: ВЫКЛ";
+  btn.classList.toggle("active-hint", hintEnabled);
+  if (!hintEnabled) clearHl();
+}
+
+function hlRows(ids) {
+  clearHl();
+  if (!hintEnabled) return;
+  ids.forEach(id => {
+    const el = document.getElementById("row-" + id);
+    if (el) el.classList.add("hl");
+  });
+}
+
+function clearHl() {
+  document.querySelectorAll("table.osv tr.hl").forEach(r => r.classList.remove("hl"));
+}
+
+function parseNum(id) {
+  const raw = (document.getElementById(id).value || "").replace(/\s+/g, "").replace(/[(),]/g, "");
+  const n = parseFloat(raw);
+  return isNaN(n) ? 0 : Math.abs(Math.round(n));
+}
+
+function fmt(n) {
+  return n.toLocaleString("ru-RU");
+}
+
+function recalcBal() {
+  const a = parseNum("f1150") + parseNum("f1210") + parseNum("f1250");
+  const p = parseNum("f1310") + parseNum("f1370") + parseNum("f1520");
+  document.getElementById("sumA").textContent = fmt(a);
+  document.getElementById("sumP").textContent = fmt(p);
+
+  const bar = document.getElementById("scaleBar");
+  const txt = document.getElementById("scaleText");
+  if (a === 0 && p === 0) {
+    bar.className = "scale-bar";
+    txt.textContent = "⚖️ Весы Баланса: введите суммы в Актив и Пассив";
+  } else if (a === p) {
+    bar.className = "scale-bar balanced";
+    txt.innerHTML = `⚖️ Актив (${fmt(a)}) = Пассив (${fmt(p)}) — равенство есть! Нажмите «Проверить Баланс»`;
+  } else {
+    bar.className = "scale-bar unbalanced";
+    txt.innerHTML = `⚖️ Пока не сходится: Актив ${fmt(a)} vs Пассив ${fmt(p)} (разница ${fmt(Math.abs(a - p))} тыс. ₽)`;
+  }
+}
+
+function setFieldState(id, isOk) {
+  const el = document.getElementById(id);
+  el.classList.remove("ok", "err");
+  el.classList.add(isOk ? "ok" : "err");
+}
+
+function checkBalance() {
+  const v1150 = parseNum("f1150");
+  const v1210 = parseNum("f1210");
+  const v1250 = parseNum("f1250");
+  const v1310 = parseNum("f1310");
+  const v1370 = parseNum("f1370");
+  const v1520 = parseNum("f1520");
+
+  const errs = [];
+
+  // 1150 = 2000 - 500 = 1500
+  if (v1150 === 1500) { setFieldState("f1150", true); }
+  else {
+    setFieldState("f1150", false);
+    if (v1150 === 2000) errs.push("Строка 1150 (ОС): вы взяли сальдо счёта 01 (2 000), но забыли вычесть контрактивный счёт 02 «Амортизация» (500)! В Баланс идёт балансовая стоимость: 2 000 − 500.");
+    else errs.push("Строка 1150 (ОС): проверьте конечные остатки счетов 01 (Дебет) минус 02 (Кредит)!");
+  }
+
+  // 1210 = 800
+  if (v1210 === 800) { setFieldState("f1210", true); }
+  else {
+    setFieldState("f1210", false);
+    errs.push("Строка 1210 (Запасы): посмотрите конечное дебетовое сальдо по счёту 41 «Товары» на 31.12.2026.");
+  }
+
+  // 1250 = 1360
+  if (v1250 === 1360) { setFieldState("f1250", true); }
+  else {
+    setFieldState("f1250", false);
+    errs.push("Строка 1250 (Денежные средства): возьмите конечное дебетовое сальдо счёта 51 «Расчётные счета» на 31.12.2026.");
+  }
+
+  // 1310 = 100
+  if (v1310 === 100) { setFieldState("f1310", true); }
+  else {
+    setFieldState("f1310", false);
+    errs.push("Строка 1310 (Уставный капитал): посмотрите конечное кредитовое сальдо счёта 80.");
+  }
+
+  // 1370 = 2350
+  if (v1370 === 2350) { setFieldState("f1370", true); }
+  else {
+    setFieldState("f1370", false);
+    errs.push("Строка 1370 (Нераспределённая прибыль): возьмите конечное кредитовое сальдо счёта 84 на 31.12.2026 (а не на начало года!).");
+  }
+
+  // 1520 = 900 + 260 + 50 = 1210
+  if (v1520 === 1210) { setFieldState("f1520", true); }
+  else {
+    setFieldState("f1520", false);
+    if (v1520 === 900) errs.push("Строка 1520 (Кредиторка): 900 — это только поставщики (Кт 60)! Не забудьте прибавить аванс от покупателей (Кт 62 = 260) и долг по налогам (Кт 68 = 50)!");
+    else if (v1520 === 1160) errs.push("Строка 1520 (Кредиторка): отлично, что не забыли аванс Кт 62 (260), но добавьте ещё долг перед бюджетом по Кт 68 (50)!");
+    else if (v1520 === 950) errs.push("Строка 1520 (Кредиторка): вы учли Кт 60 (900) и Кт 68 (50), но забыли кредитовое сальдо по счёту 62 (полученный аванс 260 — это тоже кредиторка!)!");
+    else errs.push("Строка 1520 (Кредиторская задолженность): сложите ВСЕ конечные кредитовые долги: Кт 60 (поставщики) + Кт 62 (аванс от покупателей) + Кт 68 (налоги к уплате)!");
+  }
+
+  const box = document.getElementById("balMsgs");
+  box.innerHTML = "";
+  if (errs.length === 0) {
+    box.innerHTML = '<div class="msg ok"><strong>🎉 Браво! Все 6 строк Баланса заполнены безупречно!</strong> Актив (3 660 тыс. ₽) = Пассив (3 660 тыс. ₽). Переходите к Этапу 2 (сборка ОФР)!</div>';
+    document.getElementById("toStage2Btn").style.display = "inline-block";
+    document.getElementById("st1").classList.remove("active");
+    document.getElementById("st1").classList.add("done");
+  } else {
+    errs.forEach(e => {
+      box.innerHTML += `<div class="msg err">❌ ${e}</div>`;
+    });
+  }
+}
+
+function goStage2() {
+  document.getElementById("stage1Card").style.display = "none";
+  document.getElementById("stage2Card").style.display = "block";
+  document.getElementById("st2").classList.add("active");
+  document.getElementById("stage2Card").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function recalcOfr() {
+  const rev = parseNum("f2110");
+  const cost = parseNum("f2120");
+  const tax = parseNum("f2410");
+  const pbt = rev - cost;
+  const net = pbt - tax;
+  document.getElementById("calc2300").textContent = fmt(pbt);
+  document.getElementById("calc2400").textContent = fmt(net);
+}
+
+function checkOfr() {
+  const v2110 = parseNum("f2110");
+  const v2120 = parseNum("f2120");
+  const v2410 = parseNum("f2410");
+  const errs = [];
+
+  if (v2110 === 2000) { setFieldState("f2110", true); }
+  else {
+    setFieldState("f2110", false);
+    if (v2110 === 2440) errs.push("Строка 2110 (Выручка): осторожно! 2 440 — это выручка вместе с НДС 22%! По ФСБУ 9/2025 и 4/2023 из Кт 90.1 (2 440) нужно вычесть Дт 90.3 НДС (440)!");
+    else errs.push("Строка 2110 (Выручка): возьмите оборот Кт 90.1 (2 440) и вычтите НДС 22% со счёта 90.3 (440)!");
+  }
+
+  if (v2120 === 1400) { setFieldState("f2120", true); }
+  else {
+    setFieldState("f2120", false);
+    errs.push("Строка 2120 (Себестоимость продаж): посмотрите дебетовый оборот по счёту 90.2 за 2026 год (1 400 тыс. ₽).");
+  }
+
+  if (v2410 === 150) { setFieldState("f2410", true); }
+  else {
+    setFieldState("f2410", false);
+    errs.push("Строка 2410 (Налог на прибыль): ставка налога на прибыль — 25% от прибыли до налогообложения (600 × 25% = 150 тыс. ₽; см. также подсказку в строке счёта 99 ОСВ!).");
+  }
+
+  const box = document.getElementById("ofrMsgs");
+  box.innerHTML = "";
+  if (errs.length === 0) {
+    document.getElementById("st2").classList.remove("active");
+    document.getElementById("st2").classList.add("done");
+    document.getElementById("stage2Card").style.display = "none";
+    document.getElementById("victoryBox").classList.add("show");
+    document.getElementById("victoryBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  } else {
+    errs.forEach(e => {
+      box.innerHTML += `<div class="msg err">❌ ${e}</div>`;
+    });
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById("secretCode").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById("copyMsg").textContent = "✓ Кодовое слово «БАЛАНС-ОСВ-2027» скопировано!";
+    });
+  } else {
+    document.getElementById("copyMsg").textContent = "Скопируйте вручную: " + code;
+  }
+}
+</script>
+</body>
+</html>
