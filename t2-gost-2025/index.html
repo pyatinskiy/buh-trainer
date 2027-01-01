@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Тест-драйв реквизитов по ГОСТ Р 7.0.97-2025 — ООО «тчк баланса»</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .app {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    margin-bottom: 16px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .topbar p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .btn-reset {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.24); }
+
+  /* Stage indicator */
+  .stages {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .stage-tab {
+    flex: 1;
+    min-width: 220px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .stage-tab.active {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: #1e40af;
+  }
+  .stage-tab.done {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: #166534;
+  }
+  .stage-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--border);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .stage-tab.active .stage-num { background: var(--blue); }
+  .stage-tab.done .stage-num { background: var(--green); }
+
+  /* Workspace Grid */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.28fr 0.92fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* A4 Sheet */
+  .sheet-wrap {
+    background: #e2e8f0;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .sheet-hint {
+    font-size: 12px;
+    color: #334155;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .a4 {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 24px 26px 22px 32px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 14px;
+    color: #111827;
+    position: relative;
+  }
+
+  /* Interactive Hot Zones */
+  .zone {
+    position: relative;
+    border: 2px dashed #f59e0b;
+    background: rgba(254, 243, 199, 0.45);
+    border-radius: 6px;
+    padding: 6px 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .zone:hover {
+    background: rgba(253, 230, 138, 0.72);
+    border-color: #d97706;
+    transform: translateY(-1px);
+  }
+  .zone.selected {
+    border: 2px solid var(--blue);
+    background: rgba(219, 234, 254, 0.65);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  }
+  .zone.fixed {
+    border: 1.5px solid #86efac;
+    background: rgba(240, 253, 244, 0.65);
+  }
+  .zone-badge {
+    position: absolute;
+    top: -10px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #d97706;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  .zone.selected .zone-badge { background: var(--blue); }
+  .zone.fixed .zone-badge { background: var(--green); }
+
+  /* Document Layout Elements */
+  .doc-top-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 520px) {
+    .doc-top-grid { grid-template-columns: 1fr; }
+  }
+  .org-header {
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .org-name {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .grif-box {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .doc-type {
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    margin: 10px 0 8px;
+  }
+  .date-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+  }
+  .city-row {
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 12px;
+    color: #374151;
+  }
+  .doc-title-zone {
+    margin-bottom: 12px;
+    font-size: 13.5px;
+  }
+  .placeholder-text {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    color: #92400e;
+    font-style: italic;
+  }
+  .doc-body {
+    position: relative;
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    text-align: justify;
+  }
+  .doc-body p { margin: 0 0 8px; }
+
+  /* Overlapping EP Stamp */
+  .ep-stamp {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: #1d4ed8;
+    border: 2px solid #2563eb;
+    background: rgba(239, 246, 255, 0.92);
+    border-radius: 6px;
+    padding: 6px 8px;
+    max-width: 245px;
+  }
+  .ep-stamp strong {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    margin-bottom: 2px;
+  }
+  .ep-bad-pos {
+    position: absolute;
+    right: 8px;
+    top: 26px;
+    z-index: 4;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+  .ep-good-wrap {
+    margin-top: 10px;
+  }
+
+  .sig-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 12px;
+    font-size: 13.5px;
+  }
+  .sig-line {
+    border-bottom: 1px solid #334155;
+    width: 70px;
+    display: inline-block;
+    text-align: center;
+    font-style: italic;
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  .bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dotted #cbd5e1;
+  }
+  .executor {
+    font-size: 11.5px;
+    color: #475569;
+  }
+  .qr-zone {
+    min-width: 118px;
+    text-align: center;
+  }
+  .qr-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-family: -apple-system, sans-serif;
+    font-size: 10px;
+    color: #166534;
+    font-weight: 600;
+  }
+
+  /* Inspector Panel */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    position: sticky;
+    top: 14px;
+  }
+  .panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-sub {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .opt-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .opt-btn.correct {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: #14532d;
+    font-weight: 600;
+  }
+  .opt-btn.wrong {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: #7f1d1d;
+  }
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok {
+    background: var(--green-soft);
+    border-left: 4px solid var(--green);
+    color: #14532d;
+  }
+  .feedback.err {
+    background: var(--red-soft);
+    border-left: 4px solid var(--red);
+    color: #7f1d1d;
+  }
+
+  .primary-btn {
+    margin-top: 14px;
+    width: 100%;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .primary-btn:hover { background: #1d4ed8; }
+
+  /* Progress mini-dots */
+  .zone-list {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .z-dot {
+    text-align: center;
+    padding: 6px 0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .z-dot.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .z-dot.done { border-color: var(--green); background: var(--green); color: #fff; }
+
+  /* Stage 2: Blitz */
+  .blitz-box {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  }
+  .blitz-box.show { display: block; }
+  .blitz-quote {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--purple);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: "Courier New", monospace;
+    font-size: 13.5px;
+    margin: 12px 0 16px;
+    white-space: pre-line;
+  }
+  .blitz-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 600px) {
+    .blitz-actions { grid-template-columns: 1fr; }
+  }
+  .blitz-btn {
+    padding: 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .blitz-btn:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  /* Victory */
+  .victory {
+    display: none;
+    background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 26px 22px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(22, 163, 74, 0.12);
+  }
+  .victory.show { display: block; }
+  .code-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin: 14px 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .copy-btn {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #15803d; }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 18px;
+    padding-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div>
+      <span class="brand-tag">ООО «тчк баланса» • Том 2. Документы</span>
+      <h1>Тест-драйв реквизитов по ГОСТ Р 7.0.97-2025</h1>
+      <p>Проверьте приказ на листе А4, почините ляпы в реквизитах и пройдите блиц «Гриф vs Виза»</p>
+    </div>
+    <div class="stats">
+      <div class="pill" id="progressPill">Этап 1: 0 / 7 зон</div>
+      <div class="pill" id="mistakesPill">Ошибок: 0</div>
+      <button class="btn-reset" onclick="resetGame()">Сбросить</button>
+    </div>
+  </div>
+
+  <!-- Stage Tabs -->
+  <div class="stages">
+    <div class="stage-tab active" id="tab1">
+      <span class="stage-num">1</span>
+      <span>Рентген Приказа А4 (7 зон — есть 1 правильная ловушка!)</span>
+    </div>
+    <div class="stage-tab" id="tab2">
+      <span class="stage-num">2</span>
+      <span>Финал-блиц: Гриф утверждения, Виза или Резолюция? (3 кейса)</span>
+    </div>
+  </div>
+
+  <!-- STAGE 1 -->
+  <div class="workspace" id="stage1">
+    <div class="sheet-wrap">
+      <div class="sheet-hint">
+        <span>👆 <strong>Кликайте по жёлтым зонам (1–7)</strong> на бланке приказа:</span>
+        <span style="color:#64748b;">Документ исправляется в реальном времени!</span>
+      </div>
+
+      <div class="a4">
+        <!-- Top grid: Org + Grif -->
+        <div class="doc-top-grid">
+          <!-- Zone 1: Org Header (Correct trap!) -->
+          <div class="zone org-header" id="zone-1" onclick="selectZone(1)">
+            <span class="zone-badge">1</span>
+            <div class="org-name">ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ<br />«тчк баланса»</div>
+            <div>ул. Лесная, д. 5, г. Москва, 127055<br />ИНН 7701234567 • Тел. (495) 123-45-67</div>
+          </div>
+
+          <!-- Zone 2: Wrong Grif on Order -->
+          <div class="zone grif-box" id="zone-2" onclick="selectZone(2)">
+            <span class="zone-badge">2</span>
+            <div id="content-2">
+              <strong>«Утверждаю:»</strong><br />
+              Генеральный директор<br />
+              ООО «тчк баланса»<br />
+              Соколов А.В.<br />
+              06.04.2027
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-type">ПРИКАЗ</div>
+
+        <!-- Zone 3: Date & Number -->
+        <div class="zone date-row" id="zone-3" onclick="selectZone(3)">
+          <span class="zone-badge">3</span>
+          <div id="content-3" style="width:100%; display:flex; justify-content:space-between;">
+            <span>шестое апреля 2027 года</span>
+            <span>№ б/н</span>
+          </div>
+        </div>
+
+        <div class="city-row">г. Москва</div>
+
+        <!-- Zone 4: Missing Title -->
+        <div class="zone doc-title-zone" id="zone-4" onclick="selectZone(4)">
+          <span class="zone-badge">4</span>
+          <div id="content-4">
+            <span class="placeholder-text">[Заголовок к тексту отсутствует — секретарь решил, что «и так понятно»]</span>
+          </div>
+        </div>
+
+        <!-- Body + Overlapping EP stamp (Zone 6 starts here!) -->
+        <div class="doc-body">
+          <p>В целях организации своевременного поступления первичных учётных документов в бухгалтерию ООО «тчк баланса» и соблюдения требований ФСБУ 27/2021</p>
+          <p><strong>ПРИКАЗЫВАЮ:</strong></p>
+          <p>1. Утвердить прилагаемый График документооборота ООО «тчк баланса» на 2027 год.</p>
+          <p>2. Ввести указанный График в действие с 12 апреля 2027 года. Ответственным за ознакомление сотрудников назначить главного бухгалтера Л.Н. Пименову.</p>
+
+          <!-- Zone 6: Overlapping EP Stamp -->
+          <div class="zone ep-stamp ep-bad-pos" id="zone-6" onclick="selectZone(6)">
+            <span class="zone-badge">6</span>
+            <div id="content-6">
+              <strong>ДОКУМЕНТ ПОДПИСАН ЭЛЕКТРОННОЙ ПОДПИСЬЮ</strong>
+              Сертификат: 01D8F4A2...9C<br />
+              Владелец: Соколов А.В.<br />
+              Действителен: с 01.01.2027 по 01.04.2028
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone 5: Signature -->
+        <div class="zone sig-row" id="zone-5" onclick="selectZone(5)">
+          <span class="zone-badge">5</span>
+          <div id="content-5" style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span>Генеральный директор</span>
+            <span class="sig-line">подпись</span>
+            <span><strong>Соколов А. В.</strong></span>
+          </div>
+        </div>
+
+        <!-- Good EP landing spot (hidden until Zone 6 fixed) -->
+        <div class="ep-good-wrap" id="epGoodSlot" style="display:none;"></div>
+
+        <!-- Bottom row: Executor + Zone 7 QR -->
+        <div class="bottom-row">
+          <div class="executor">
+            Исп.: Смирнова А.А.<br />
+            Тел.: (495) 123-45-67 (доб. 104)
+          </div>
+          <div class="zone qr-zone" id="zone-7" onclick="selectZone(7)">
+            <span class="zone-badge">7</span>
+            <div id="content-7">
+              <span class="placeholder-text">Пустая зона СЭД<br />(реквизит 31?)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Inspector Panel -->
+    <div class="panel">
+      <div class="zone-list" id="zoneDots"></div>
+      <div id="inspectorContent">
+        <div class="panel-title">🔍 Инспектор ГОСТ Р 7.0.97-2025</div>
+        <p class="panel-sub">Нажмите на любую подсвеченную зону <strong>1–7</strong> на листе приказа слева (или на цифру выше), чтобы проверить реквизит. Внимание: <strong>одна из семи зон оформлена верно</strong> — не попадитесь в ловушку!</p>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; font-size:13px; color:#334155;">
+          <strong>Подсказка главбуха:</strong> обращайте внимание на гриф на приказе, формат даты, обязательность заголовка, порядок инициалов в подписи, расположение штампа ЭП и новый 31-й реквизит ГОСТ-2025.
+        </div>
+      </div>
+      <div class="feedback" id="feedbackBox"></div>
+      <button class="primary-btn" id="goStage2Btn" style="display:none;" onclick="startStage2()">Перейти к Этапу 2: Блиц «Гриф vs Виза» →</button>
+    </div>
+  </div>
+
+  <!-- STAGE 2: BLITZ -->
+  <div class="blitz-box" id="stage2">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h2 style="margin:0; font-size:18px;">⚡ Этап 2. Блиц: Гриф утверждения, Виза или Резолюция?</h2>
+      <span class="pill" style="background:#eff6ff; color:#1e40af; border-color:#bfdbfe;" id="blitzCounter">Кейс 1 из 3</span>
+    </div>
+    <p id="blitzPrompt" style="margin:10px 0 6px; font-size:14.5px; color:#334155;"></p>
+    <div class="blitz-quote" id="blitzQuote"></div>
+    <div class="blitz-actions" id="blitzActions"></div>
+    <div class="feedback" id="blitzFeedback"></div>
+    <button class="primary-btn" id="nextBlitzBtn" style="display:none; max-width:300px;" onclick="nextBlitz()">Следующий кейс →</button>
+  </div>
+
+  <!-- VICTORY -->
+  <div class="victory" id="victoryBox">
+    <div style="font-size:44px; margin-bottom:6px;">🏆</div>
+    <h2 style="margin:0 0 8px; color:#14532d;">Безупречный тест-драйв пройден!</h2>
+    <p style="margin:0 auto 10px; max-width:560px; color:#334155; font-size:14.5px;">
+      Вы починили все 6 ляпов на приказе ООО «тчк баланса», не попались на верной шапке бланка и безошибочно различили гриф утверждения, визу и резолюцию по <strong>ГОСТ Р 7.0.97-2025</strong>!
+    </p>
+    <div style="font-size:13px; color:#475569;">Введите это кодовое слово в поле ответа на Stepik:</div>
+    <div class="code-card">
+      <span id="secretCode">ГОСТ-2027</span>
+      <button class="copy-btn" onclick="copyCode()">Скопировать</button>
+    </div>
+    <div id="copyMsg" style="font-size:12.5px; color:#16a34a; min-height:18px; font-weight:600;"></div>
+    <button class="btn-reset" style="background:#0f172a; margin-top:8px;" onclick="resetGame()">Пройти тренажёр ещё раз</button>
+  </div>
+
+  <div class="footer">© ООО «тчк баланса» • Бухгалтерская энциклопедия, Том 2 «Документы»</div>
+</div>
+
+<script>
+const ZONES = {
+  1: {
+    title: "Зона 1: Шапка бланка организации",
+    question: "Внимательно проверьте заголовочную зону: полное наименование ООО «тчк баланса», почтовый адрес, ИНН и телефон. Есть ли здесь ошибка по ГОСТ Р 7.0.97-2025?",
+    options: [
+      { text: "Да, на приказе нельзя указывать ИНН и телефон компании.", ok: false, msg: "Неверно! Справочные данные организации (адрес, ИНН, телефон) вполне допустимы на бланке — это реквизит 8 ГОСТа." },
+      { text: "Нет, эта зона оформлена абсолютно корректно (ловушка пройдена!).", ok: true, msg: "Точно! Зоркий глаз! Заголовочная зона бланка заполнена чисто: полное наименование и справочные данные на своих местах." },
+      { text: "Да, наименование компании нужно перенести в самый низ под подпись.", ok: false, msg: "Неверно! Наименование организации всегда располагается в верхней заголовочной части бланка." }
+    ],
+    applyFix: () => {}
+  },
+  2: {
+    title: "Зона 2: Гриф «Утверждаю:» на самом приказе",
+    question: "Секретарь поставил в правом верхнем углу ПРИКАЗА гриф «Утверждаю:» с кавычками и двоеточием. Что нужно сделать по ГОСТ Р 7.0.97-2025?",
+    options: [
+      { text: "Просто убрать кавычки и двоеточие, оставив слово УТВЕРЖДАЮ на приказе.", ok: false, msg: "Почти, но мимо главного! Подумайте: разве сам ПРИКАЗ утверждают грифом УТВЕРЖДАЮ?" },
+      { text: "Полностью убрать гриф утверждения с бланка приказа! Приказ вступает в силу подписью директора внизу, а гриф ставится на прилагаемом Графике документооборота.", ok: true, msg: "Браво! Это классическая ловушка: на самом приказе гриф УТВЕРЖДАЮ не ставится. А вот на Графике документооборота появится «УТВЕРЖДЁН приказом ООО «тчк баланса» от 06.04.2027 № 14-ОД»!" },
+      { text: "Перенести гриф «Утверждаю:» в левый нижний угол под отметку об исполнителе.", ok: false, msg: "Нет: во-первых, на самом приказе гриф вообще лишний, во-вторых, гриф утверждения всегда ставят в правом верхнем углу." }
+    ],
+    applyFix: () => {
+      document.getElementById("content-2").innerHTML = '<span style="font-family:sans-serif; font-size:12px; color:#166534; font-weight:600;">✓ Лишний гриф убран.<br/>Приказ вводится в силу подписью директора!</span>';
+    }
+  },
+  3: {
+    title: "Зона 3: Дата и регистрационный номер",
+    question: "В шапке приказа написано «шестое апреля 2027 года» и «№ б/н». Как привести этот блок в порядок по ГОСТу?",
+    options: [
+      { text: "Оформить дату по стандарту (06.04.2027 или 06 апреля 2027 г.) и присвоить уникальный регистрационный номер из журнала приказов (например, № 14-ОД).", ok: true, msg: "Отлично! Цифровой (06.04.2027) или словесно-цифровой формат даты и уникальный номер делают приказ отслеживаемым и юридически чистым." },
+      { text: "Оставить «шестое апреля», но написать дату через косую черту 06/04/27.", ok: false, msg: "Нет! Косые черты в дате ГОСТ не допускает, а «№ б/н» превращает приказ в нерегистрируемый документ." },
+      { text: "Номер и дату на внутренних приказах можно вообще не ставить.", ok: false, msg: "Опасно! Без даты неясно, с какого дня действует приказ, а без номера на него невозможно сослаться." }
+    ],
+    applyFix: () => {
+      document.getElementById("content-3").innerHTML = '<span><strong>06.04.2027</strong></span><span><strong>№ 14-ОД</strong></span>';
+    }
+  },
+  4: {
+    title: "Зона 4: Отсутствует заголовок к тексту",
+    question: "Секретарь оставил место пустым: «Приказ короткий, всего два пункта — заголовок не нужен!». Как правильно по ГОСТ Р 7.0.97-2025?",
+    options: [
+      { text: "Согласиться: если в приказе меньше 5 строк, заголовок можно не писать.", ok: false, msg: "Устаревший миф! По ГОСТ Р 7.0.97-2025 заголовок к тексту обязателен (независимо от объёма текста)!" },
+      { text: "Добавить короткий заголовок «Разное».", ok: false, msg: "Слишком размыто: заголовок должен чётко отвечать на вопрос «о чём документ?»." },
+      { text: "Добавить обязательный конкретный заголовок: «Об утверждении Графика документооборота на 2027 год».", ok: true, msg: "В точку! По ГОСТ Р 7.0.97-2025 заголовок к тексту обязателен — он позволяет за секунду понять суть документа при поиске и в реестре." }
+    ],
+    applyFix: () => {
+      document.getElementById("content-4").innerHTML = '<strong>Об утверждении Графика документооборота на 2027 год</strong>';
+    }
+  },
+  5: {
+    title: "Зона 5: Расшифровка подписи руководителя",
+    question: "Внизу стоит подпись: «Генеральный директор (подпись) Соколов А. В.». Найдите и исправьте нарушение п. 5.22 ГОСТ Р 7.0.97-2025!",
+    options: [
+      { text: "Исправить на «А.В. Соколов» — сначала инициалы без пробела между ними, затем пробел, затем фамилия.", ok: true, msg: "Безупречно! Пункт 5.22 ГОСТ Р 7.0.97-2025 требует именно такой формат расшифровки подписи: И.О. Фамилия (А.В. Соколов)." },
+      { text: "Просто убрать пробел между инициалами: «Соколов А.В.».", ok: false, msg: "Неверно: в расшифровке подписи по ГОСТу сначала идут инициалы, а фамилия — после них!" },
+      { text: "Убрать инициалы совсем и оставить только фамилию «Соколов».", ok: false, msg: "Нельзя! Расшифровка подписи обязательно включает инициалы и фамилию." }
+    ],
+    applyFix: () => {
+      document.getElementById("content-5").innerHTML = '<span>Генеральный директор</span><span class="sig-line">подпись</span><span><strong>А.В. Соколов</strong></span>';
+    }
+  },
+  6: {
+    title: "Зона 6: Отметка об электронной подписи (реквизит 23)",
+    question: "Синий штамп ЭП наехал прямо на текст пункта 2 приказа и не содержит времени подписания. Как исправить визуализацию по ГОСТ Р 7.0.97-2025?",
+    options: [
+      { text: "Оставить как есть: главное, чтобы номер сертификата был виден.", ok: false, msg: "Нет! Пункт 5.23 ГОСТ Р 7.0.97-2025 запрещает наложение отметки об ЭП на текст и другие реквизиты." },
+      { text: "Переместить штамп ЭП в свободное поле под подписью, чтобы он НЕ перекрывал текст, и отобразить метку доверенного времени.", ok: true, msg: "Класс! По ГОСТ Р 7.0.97-2025 штамп ЭП размещается свободно без перекрытия реквизитов, а при наличии метки доверенного времени включает точную дату и время подписания." },
+      { text: "Скрыть штамп ЭП полностью и приложить вместо него скан паспорта директора.", ok: false, msg: "Абсолютно неверно: отметка об ЭП — официальный реквизит визуализации электронного документа." }
+    ],
+    applyFix: () => {
+      const badZone = document.getElementById("zone-6");
+      badZone.style.display = "none";
+      const slot = document.getElementById("epGoodSlot");
+      slot.style.display = "block";
+      slot.innerHTML = `
+        <div class="zone ep-stamp fixed" style="position:relative; max-width:310px;">
+          <span class="zone-badge">6</span>
+          <strong>ДОКУМЕНТ ПОДПИСАН ЭЛЕКТРОННОЙ ПОДПИСЬЮ</strong>
+          Сертификат: 01D8F4A2...9C • Владелец: А.В. Соколов<br/>
+          Действителен: 01.01.2027 – 01.04.2028<br/>
+          Метка времени: 06.04.2027 10:14:22 (МСК)
+        </div>`;
+    }
+  },
+  7: {
+    title: "Зона 7: Новый 31-й реквизит в правом нижнем углу",
+    question: "В ООО «тчк баланса» внедрили электронную СЭД. Какой новый 31-й реквизит появился в ГОСТ Р 7.0.97-2025 для быстрой машинной обработки и учёта документа в этой зоне?",
+    options: [
+      { text: "Круглая сургучная печать с гербом.", ok: false, msg: "Нет, такого реквизита в ГОСТ Р 7.0.97-2025 нет." },
+      { text: "Штрих-код или QR-код документа (реквизит 31 ГОСТ Р 7.0.97-2025).", ok: true, msg: "Бинго! Штрих-код / QR-код — главное пополнение списка реквизитов в ГОСТ Р 7.0.97-2025 (их стало 31 вместо прежних 30)." },
+      { text: "Поле «Оплачено наличными в кассу».", ok: false, msg: "Нет, это не реквизит организационно-распорядительных документов." }
+    ],
+    applyFix: () => {
+      document.getElementById("content-7").innerHTML = `
+        <div class="qr-box">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="7" height="7" stroke="#0f172a" stroke-width="2"/>
+            <rect x="4.5" y="4.5" width="2" height="2" fill="#0f172a"/>
+            <rect x="15" y="2" width="7" height="7" stroke="#0f172a" stroke-width="2"/>
+            <rect x="17.5" y="4.5" width="2" height="2" fill="#0f172a"/>
+            <rect x="2" y="15" width="7" height="7" stroke="#0f172a" stroke-width="2"/>
+            <rect x="4.5" y="17.5" width="2" height="2" fill="#0f172a"/>
+            <rect x="11" y="3" width="2" height="2" fill="#0f172a"/>
+            <rect x="11" y="7" width="2" height="4" fill="#0f172a"/>
+            <rect x="3" y="11" width="4" height="2" fill="#0f172a"/>
+            <rect x="9" y="11" width="6" height="2" fill="#0f172a"/>
+            <rect x="17" y="11" width="5" height="2" fill="#0f172a"/>
+            <rect x="11" y="15" width="2" height="7" fill="#0f172a"/>
+            <rect x="15" y="15" width="3" height="3" fill="#0f172a"/>
+            <rect x="19" y="15" width="3" height="2" fill="#0f172a"/>
+            <rect x="15" y="20" width="7" height="2" fill="#0f172a"/>
+          </svg>
+          <span>QR-код (рекв. 31)</span>
+        </div>`;
+    }
+  }
+};
+
+const BLITZ = [
+  {
+    prompt: "В правом верхнем углу новой Учётной политики ООО «тчк баланса» на 2027 год написано:",
+    quote: "УТВЕРЖДЕНА\nприказом ООО «тчк баланса»\nот 29.12.2026 № 1",
+    answer: "grif",
+    okMsg: "✅ Верно! Это Гриф утверждения (реквизит 16): именно он официально вводит Учётную политику в действие.",
+    errMsg: "❌ Не совсем! Слово «УТВЕРЖДЕНА приказом...» в правом верхнем углу — это Гриф утверждения (документ введён в силу)."
+  },
+  {
+    prompt: "На обороте проекта договора поставки кирпича юрист компании оставила пометку:",
+    quote: "Замечания на 1 л. прилагаются.\nНачальник юридического отдела  (подпись)  А.А. Петрова\n06.04.2027",
+    answer: "viza",
+    okMsg: "✅ В яблочко! Это Виза (реквизит 21) — внутреннее согласование проекта (даже если у юриста есть замечания!).",
+    errMsg: "❌ Попробуйте ещё: внутреннее согласование проекта специалистом компании (с замечаниями или без) — это Виза!"
+  },
+  {
+    prompt: "На входящем счёте поставщика цемента на 488 000 ₽ директор написал от руки вверху листа:",
+    quote: "Бухгалтерии: к оплате до 08.04.2027.\n(подпись)  А.В. Соколов\n06.04.2027",
+    answer: "rez",
+    okMsg: "✅ Точно в цель! Конкретное указание руководителя исполнителю («Бухгалтерии: к оплате...») — это Резолюция (реквизит 28 ГОСТа).",
+    errMsg: "❌ Не совсем: это не утверждение нормативного акта и не просто внутреннее согласие, а прямое поручение директора исполнителю — Резолюция!"
+  }
+];
+
+let fixedZones = new Set();
+let currentZone = null;
+let mistakes = 0;
+let blitzIndex = 0;
+let blitzAnswered = false;
+
+function renderDots() {
+  const wrap = document.getElementById("zoneDots");
+  wrap.innerHTML = "";
+  for (let i = 1; i <= 7; i++) {
+    const btn = document.createElement("div");
+    btn.className = "z-dot" + (fixedZones.has(i) ? " done" : "") + (currentZone === i ? " active" : "");
+    btn.textContent = fixedZones.has(i) ? "✓" : i;
+    btn.onclick = () => selectZone(i);
+    wrap.appendChild(btn);
+  }
+}
+
+function updateStats() {
+  document.getElementById("progressPill").textContent =
+    document.getElementById("stage2").classList.contains("show")
+      ? `Этап 2: ${blitzIndex} / ${BLITZ.length} кейсов`
+      : `Этап 1: ${fixedZones.size} / 7 зон`;
+  document.getElementById("mistakesPill").textContent = `Ошибок: ${mistakes}`;
+}
+
+function selectZone(id) {
+  currentZone = id;
+  document.querySelectorAll(".zone").forEach(z => z.classList.remove("selected"));
+  const el = document.getElementById("zone-" + id);
+  if (el) el.classList.add("selected");
+  renderDots();
+
+  const z = ZONES[id];
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  fb.innerHTML = "";
+
+  if (fixedZones.has(id)) {
+    document.getElementById("inspectorContent").innerHTML = `
+      <div class="panel-title">✅ ${z.title}</div>
+      <p class="panel-sub">Эта зона уже проверена и приведена в полное соответствие ГОСТ Р 7.0.97-2025! Выберите следующую жёлтую зону на приказе.</p>
+    `;
+    return;
+  }
+
+  let html = `<div class="panel-title">🔎 ${z.title}</div><p class="panel-sub">${z.question}</p><div class="options">`;
+  z.options.forEach((opt, idx) => {
+    html += `<button class="opt-btn" id="opt-${idx}" onclick="answerZone(${id}, ${idx})">${opt.text}</button>`;
+  });
+  html += `</div>`;
+  document.getElementById("inspectorContent").innerHTML = html;
+}
+
+function answerZone(zoneId, optIdx) {
+  const z = ZONES[zoneId];
+  const opt = z.options[optIdx];
+  const fb = document.getElementById("feedbackBox");
+  const btn = document.getElementById("opt-" + optIdx);
+
+  if (opt.ok) {
+    btn.classList.add("correct");
+    document.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+    fb.className = "feedback show ok";
+    fb.innerHTML = `<strong>Верно!</strong> ${opt.msg}`;
+
+    fixedZones.add(zoneId);
+    const zoneEl = document.getElementById("zone-" + zoneId);
+    if (zoneEl) {
+      zoneEl.classList.remove("selected");
+      zoneEl.classList.add("fixed");
+    }
+    z.applyFix();
+    renderDots();
+    updateStats();
+
+    if (fixedZones.size === 7) {
+      document.getElementById("goStage2Btn").style.display = "block";
+      document.getElementById("tab1").classList.remove("active");
+      document.getElementById("tab1").classList.add("done");
+    }
+  } else {
+    mistakes++;
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    fb.className = "feedback show err";
+    fb.innerHTML = `<strong>Не совсем:</strong> ${opt.msg}`;
+    updateStats();
+  }
+}
+
+function startStage2() {
+  document.getElementById("stage1").style.display = "none";
+  document.getElementById("stage2").classList.add("show");
+  document.getElementById("tab2").classList.add("active");
+  blitzIndex = 0;
+  renderBlitz();
+}
+
+function renderBlitz() {
+  blitzAnswered = false;
+  const item = BLITZ[blitzIndex];
+  document.getElementById("blitzCounter").textContent = `Кейс ${blitzIndex + 1} из ${BLITZ.length}`;
+  document.getElementById("blitzPrompt").textContent = item.prompt;
+  document.getElementById("blitzQuote").textContent = item.quote;
+  document.getElementById("blitzFeedback").className = "feedback";
+  document.getElementById("nextBlitzBtn").style.display = "none";
+
+  const choices = [
+    { key: "grif", label: "🦅 Гриф утверждения" },
+    { key: "viza", label: "🧳 Виза согласования" },
+    { key: "rez", label: "📌 Резолюция" }
+  ];
+  const act = document.getElementById("blitzActions");
+  act.innerHTML = "";
+  choices.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "blitz-btn";
+    b.textContent = c.label;
+    b.onclick = () => checkBlitz(c.key, b);
+    act.appendChild(b);
+  });
+  updateStats();
+}
+
+function checkBlitz(key, btnEl) {
+  if (blitzAnswered) return;
+  const item = BLITZ[blitzIndex];
+  const fb = document.getElementById("blitzFeedback");
+  if (key === item.answer) {
+    blitzAnswered = true;
+    btnEl.style.borderColor = "#16a34a";
+    btnEl.style.background = "#f0fdf4";
+    btnEl.style.color = "#14532d";
+    document.querySelectorAll(".blitz-btn").forEach(b => b.disabled = true);
+    fb.className = "feedback show ok";
+    fb.textContent = item.okMsg;
+    const nextBtn = document.getElementById("nextBlitzBtn");
+    nextBtn.style.display = "inline-block";
+    nextBtn.textContent = blitzIndex < BLITZ.length - 1 ? "Следующий кейс →" : "Получить кодовое слово 🏆";
+  } else {
+    mistakes++;
+    btnEl.style.borderColor = "#dc2626";
+    btnEl.style.background = "#fef2f2";
+    btnEl.style.color = "#7f1d1d";
+    btnEl.disabled = true;
+    fb.className = "feedback show err";
+    fb.textContent = item.errMsg;
+    updateStats();
+  }
+}
+
+function nextBlitz() {
+  blitzIndex++;
+  if (blitzIndex < BLITZ.length) {
+    renderBlitz();
+  } else {
+    document.getElementById("stage2").classList.remove("show");
+    document.getElementById("tab2").classList.remove("active");
+    document.getElementById("tab2").classList.add("done");
+    document.getElementById("victoryBox").classList.add("show");
+    document.getElementById("progressPill").textContent = "Готово: 100%!";
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById("secretCode").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById("copyMsg").textContent = "✓ Кодовое слово «ГОСТ-2027» скопировано!";
+    });
+  } else {
+    document.getElementById("copyMsg").textContent = "Скопируйте вручную: " + code;
+  }
+}
+
+function resetGame() {
+  location.reload();
+}
+
+renderDots();
+updateStats();
+</script>
+</body>
+</html>
