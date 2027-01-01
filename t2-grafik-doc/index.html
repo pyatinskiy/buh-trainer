@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Аудит и Конструктор Графика документооборота — ООО «тчк баланса»</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --sky: #0284c7;
+    --sky-soft: #f0f9ff;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .app { max-width: 1120px; margin: 0 auto; padding: 14px; }
+
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #065f46 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 15px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    margin-bottom: 14px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #d1fae5; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.24); }
+
+  /* Stages */
+  .stages { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .stage-tab {
+    flex: 1; min-width: 240px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+  }
+  .stage-tab.active { border-color: var(--blue); background: var(--blue-soft); color: #1e40af; }
+  .stage-tab.done { border-color: var(--green); background: var(--green-soft); color: #166534; }
+  .s-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--border); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+  }
+  .stage-tab.active .s-num { background: var(--blue); }
+  .stage-tab.done .s-num { background: var(--green); }
+
+  /* Stage 1 Layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .tbl-wrap { overflow-x: auto; }
+  table.sched {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.3px;
+    min-width: 540px;
+  }
+  table.sched th, table.sched td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 7px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  table.sched th {
+    background: #f1f5f9;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+  tr.s-row {
+    cursor: pointer;
+    background: rgba(254, 243, 199, 0.48);
+    transition: background 0.14s;
+  }
+  tr.s-row:hover { background: rgba(253, 230, 138, 0.78); }
+  tr.s-row.selected { background: rgba(219, 234, 254, 0.78); outline: 2px solid var(--blue); }
+  tr.s-row.fixed-err { background: rgba(240, 253, 244, 0.85); }
+  tr.s-row.fixed-ok { background: rgba(240, 249, 255, 0.85); }
+
+  .row-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #d97706; color: #fff; font-size: 11px; font-weight: 800;
+  }
+  tr.s-row.selected .row-badge { background: var(--blue); }
+  tr.s-row.fixed-err .row-badge { background: var(--green); }
+  tr.s-row.fixed-ok .row-badge { background: var(--sky); }
+
+  .bad-txt { color: #b91c1c; font-weight: 700; text-decoration: underline wavy #ef4444; }
+  .good-txt { color: #166534; font-weight: 700; }
+
+  /* Inspector */
+  .panel { position: sticky; top: 12px; }
+  .dots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+  .dot-btn {
+    text-align: center; padding: 6px 0; border-radius: 8px;
+    font-size: 12px; font-weight: 700;
+    border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted); cursor: pointer;
+  }
+  .dot-btn.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .dot-btn.done-err { border-color: var(--green); background: var(--green); color: #fff; }
+  .dot-btn.done-ok { border-color: var(--sky); background: var(--sky); color: #fff; }
+
+  .p-title { font-size: 15.5px; font-weight: 700; margin: 0 0 8px; }
+  .p-note {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--blue);
+    border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px;
+  }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    text-align: left; background: #f8fafc; border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--ink);
+    cursor: pointer; transition: all 0.14s; line-height: 1.38;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+  .opt-btn.correct { border-color: var(--green); background: var(--green-soft); color: #14532d; font-weight: 600; }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+
+  .fb { margin-top: 11px; padding: 11px 13px; border-radius: 10px; font-size: 13px; display: none; }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--green-soft); border-left: 4px solid var(--green); color: #14532d; }
+  .fb.err { background: var(--red-soft); border-left: 4px solid var(--red); color: #7f1d1d; }
+
+  .btn-primary {
+    margin-top: 12px; width: 100%; background: var(--blue); color: #fff;
+    border: none; border-radius: 10px; padding: 11px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-green {
+    margin-top: 12px; width: 100%; background: var(--green); color: #fff;
+    border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .btn-green:hover { background: #15803d; }
+
+  /* Stage 2: Route Builder */
+  .stage2 { display: none; }
+  .stage2.show { display: block; }
+  .route-slots {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 14px 0 18px;
+  }
+  @media (max-width: 760px) {
+    .route-slots { grid-template-columns: 1fr; }
+  }
+  .slot {
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 92px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 12.2px;
+    text-align: center;
+    color: #64748b;
+  }
+  .slot.filled {
+    border: 2px solid var(--green);
+    background: var(--green-soft);
+    color: #14532d;
+    font-weight: 600;
+    text-align: left;
+  }
+  .slot-num {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #334155;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+    align-self: flex-start;
+  }
+  .slot.filled .slot-num { background: var(--green); color: #fff; }
+
+  .pool { display: flex; flex-direction: column; gap: 9px; }
+  .step-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.14s;
+  }
+  .step-card:hover:not(.used) { border-color: var(--blue); background: var(--blue-soft); transform: translateX(2px); }
+  .step-card.used { opacity: 0.42; pointer-events: none; text-decoration: line-through; background: #f1f5f9; }
+  .step-card.shake { border-color: var(--red); background: var(--red-soft); }
+
+  /* Victory */
+  .victory {
+    display: none;
+    margin-top: 14px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(22, 163, 74, 0.14);
+  }
+  .victory.show { display: block; }
+  .code-card {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #0f172a; color: #fff; padding: 12px 20px; border-radius: 12px;
+    margin: 12px 0; font-size: 19px; font-weight: 800; letter-spacing: 0.06em;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .copy-btn {
+    background: var(--green); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .footer { text-align: center; font-size: 12px; color: #64748b; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="topbar">
+    <div>
+      <span class="brand-tag">ООО «тчк баланса» • Том 2. Раздел 5 «График документооборота»</span>
+      <h1>🧭 Конструктор Графика документооборота без пробок (2027)</h1>
+      <p>Почините 5 опасных ошибок в проекте графика (не попадитесь на 1 верной строке!) и соберите маршрут договора</p>
+    </div>
+    <div class="stats">
+      <div class="pill" id="progPill">Этап 1: 0 / 6 строк</div>
+      <div class="pill" id="errPill">Ошибок: 0</div>
+      <button class="btn-reset" onclick="location.reload()">Сбросить</button>
+    </div>
+  </div>
+
+  <!-- Stage Tabs -->
+  <div class="stages">
+    <div class="stage-tab active" id="tab1">
+      <span class="s-num">1</span>
+      <span>Аудит таблицы Графика ООО «тчк баланса» (5 ошибок + 1 верная строка!)</span>
+    </div>
+    <div class="stage-tab" id="tab2">
+      <span class="s-num">2</span>
+      <span>Собери идеальный 5-шаговый конвейер для Договора поставки</span>
+    </div>
+  </div>
+
+  <!-- STAGE 1 -->
+  <div class="workspace" id="stage1">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <strong style="font-size:14.5px;">📋 Проект Графика документооборота ООО «тчк баланса» (2027)</strong>
+        <span style="font-size:12px; color:#64748b;">Кликайте по жёлтым строкам 1–6:</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="sched">
+          <thead>
+            <tr>
+              <th style="width:36px; text-align:center;">№</th>
+              <th>Документ</th>
+              <th>Создаёт / Утверждает</th>
+              <th>Срок</th>
+              <th>Способ передачи</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="s-row" id="srow-1" onclick="selectRow(1)">
+              <td style="text-align:center;"><span class="row-badge" id="rb-1">1</span></td>
+              <td><strong>УПД 5.03 (исх., НДС 22%)</strong></td>
+              <td>Бухгалтер / Главбух (МЧД)</td>
+              <td id="fix-1"><span class="bad-txt">В течение 15 кал. дней после отгрузки</span></td>
+              <td>ЭДО (XML УПД 5.03)</td>
+            </tr>
+            <tr class="s-row" id="srow-2" onclick="selectRow(2)">
+              <td style="text-align:center;"><span class="row-badge" id="rb-2">2</span></td>
+              <td><strong>Поступление запасов + ЭТрН</strong></td>
+              <td>Поставщик / Кладовщик (УКЭП + МЧД 003)</td>
+              <td>В день приёмки на склад</td>
+              <td>ЭДО (УПД 5.03) + ЭТрН в ГИС ЭПД</td>
+            </tr>
+            <tr class="s-row" id="srow-3" onclick="selectRow(3)">
+              <td style="text-align:center;"><span class="row-badge" id="rb-3">3</span></td>
+              <td><strong>Акт / УПД на услуги аренды</strong></td>
+              <td>Исполнитель / Директор</td>
+              <td>До 3-го раб. дня след. месяца</td>
+              <td id="fix-3"><span class="bad-txt">Только PDF-скан на e-mail (оригинал не нужен)</span></td>
+            </tr>
+            <tr class="s-row" id="srow-4" onclick="selectRow(4)">
+              <td style="text-align:center;"><span class="row-badge" id="rb-4">4</span></td>
+              <td><strong>Приказ о командировке</strong></td>
+              <td id="fix-4a"><span class="bad-txt">Сам сотрудник</span> / Директор</td>
+              <td id="fix-4b"><span class="bad-txt">Через 2 дня ПОСЛЕ возвращения</span></td>
+              <td>Бумажный оригинал / КЭДО</td>
+            </tr>
+            <tr class="s-row" id="srow-5" onclick="selectRow(5)">
+              <td style="text-align:center;"><span class="row-badge" id="rb-5">5</span></td>
+              <td><strong>Авансовый отчёт (АО-1)</strong></td>
+              <td id="fix-5">Сотрудник / <span class="bad-txt">Утверждение: не требуется</span></td>
+              <td>В течение 3 раб. дней после командировки</td>
+              <td>Бумажный оригинал + чеки (ФФД 1.2)</td>
+            </tr>
+            <tr class="s-row" id="srow-6" onclick="selectRow(6)">
+              <td style="text-align:center;"><span class="row-badge" id="rb-6">6</span></td>
+              <td><strong>Ввод Графика в действие</strong></td>
+              <td>Главбух / Приказ директора</td>
+              <td>До 01.01.2027</td>
+              <td id="fix-6"><span class="bad-txt">Устное объявление на планёрке (без подписей)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="card panel">
+      <div class="dots" id="dotsWrap"></div>
+      <div id="inspBody">
+        <div class="p-title">🔎 Инспектор Графика документооборота</div>
+        <p style="font-size:13px; color:#475569; margin:0 0 10px;">Нажмите на любую из <strong>6 строк таблицы</strong> слева. Помните: 5 строк содержат серьёзные ошибки (сроки НК РФ, ФСБУ 27/2021, Пост. № 501, внутренний контроль), а <strong>1 строка составлена идеально</strong>!</p>
+      </div>
+      <div class="fb" id="fb1"></div>
+      <button class="btn-green" id="toStage2Btn" style="display:none;" onclick="startStage2()">Все 6 строк проверены! Перейти к Этапу 2 →</button>
+    </div>
+  </div>
+
+  <!-- STAGE 2 -->
+  <div class="card stage2" id="stage2">
+    <h2 style="margin:0 0 6px; font-size:17px;">🔗 Этап 2. Соберите идеальный маршрут «Договора поставки кирпича» (5 шагов)</h2>
+    <p style="margin:0 0 10px; font-size:13.5px; color:#475569;">Кликайте по карточкам внизу в <strong>строгом хронологическом порядке (от шага 1 до шага 5)</strong>, чтобы договор без потерь дошёл от менеджера до 1С и архива:</p>
+
+    <div class="route-slots" id="routeSlots">
+      <div class="slot" id="slot-1"><span class="slot-num">Шаг 1</span><span>Ожидает выбора...</span></div>
+      <div class="slot" id="slot-2"><span class="slot-num">Шаг 2</span><span>Ожидает выбора...</span></div>
+      <div class="slot" id="slot-3"><span class="slot-num">Шаг 3</span><span>Ожидает выбора...</span></div>
+      <div class="slot" id="slot-4"><span class="slot-num">Шаг 4</span><span>Ожидает выбора...</span></div>
+      <div class="slot" id="slot-5"><span class="slot-num">Шаг 5</span><span>Ожидает выбора...</span></div>
+    </div>
+
+    <div class="pool" id="stepPool"></div>
+    <div class="fb" id="fb2"></div>
+  </div>
+
+  <!-- VICTORY -->
+  <div class="victory" id="victoryBox">
+    <div style="font-size:44px; margin-bottom:4px;">🧭🏆</div>
+    <h2 style="margin:0 0 8px; color:#14532d;">Безупречный График документооборота ООО «тчк баланса» готов!</h2>
+    <p style="margin:0 auto 10px; max-width:620px; font-size:14px; color:#334155;">
+      Вы устранили все 5 «узких горлышек» (срок 5 дней по ст. 168 НК РФ, запрет ограничиваться PDF-сканом, приказ о командировке заранее, утверждение директора на АО-1 и Лист ознакомления под подпись) и собрали идеальный маршрут договора без потерь!
+    </p>
+    <div style="font-size:13px; color:#475569;">Введите кодовое слово в поле ответа на Stepik:</div>
+    <div class="code-card">
+      <span id="secretCode">ГРАФИК-2027</span>
+      <button class="copy-btn" onclick="copyCode()">Скопировать</button>
+    </div>
+    <div id="copyMsg" style="font-size:12.5px; color:#16a34a; min-height:18px; font-weight:600;"></div>
+    <button class="btn-reset" style="background:#0f172a; margin-top:6px;" onclick="location.reload()">Пройти ещё раз</button>
+  </div>
+
+  <div class="footer">© тчк баланса • Бухгалтерская энциклопедия, Том 2 «Документы»</div>
+</div>
+
+<script>
+const ROWS = {
+  1: {
+    type: "err",
+    title: "Строка 1: УПД 5.03 (исходящий с НДС 22%)",
+    note: "В проекте графика указан срок выставления УПД со статусом «1» — «в течение 15 календарных дней после отгрузки».",
+    opts: [
+      { text: "✅ Всё верно — по НК РФ даётся до 30 дней на выставление УПД.", ok: false, msg: "Неверно! Вспомните жёсткий срок п. 3 ст. 168 НК РФ для счетов-фактур и УПД со статусом «1»!" },
+      { text: "🔧 Исправить срок: не позднее 5 календарных дней со дня отгрузки (п. 3 ст. 168 НК РФ), а идеально в графике — в день отгрузки!", ok: true, msg: "В точку! График никогда не должен противоречить Налоговому кодексу: 5 календарных дней — жёсткий потолок по ст. 168 НК РФ!" },
+      { text: "🔧 Отменить выставление УПД совсем и ограничиться счётом на оплату.", ok: false, msg: "Счёт на оплату не заменяет первичку и счёт-фактуру!" }
+    ],
+    fix: () => {
+      document.getElementById("fix-1").innerHTML = '<span class="good-txt">В день отгрузки (макс. 5 кал. дней по НК РФ) ✓</span>';
+    }
+  },
+  2: {
+    type: "ok",
+    title: "Строка 2: Поступление запасов + ЭТрН",
+    note: "Кладовщик принимает груз в день поступления по своей УКЭП + МЧД 003, документы поступают в ЭДО (УПД 5.03) + обязательная ЭТрН в ГИС ЭПД.",
+    opts: [
+      { text: "🔧 Заменить ЭТрН на бумажную ТТН 1-Т, а УПД 5.03 — на электронную ТОРГ-12 формата 551.", ok: false, msg: "Нельзя! Электронный формат 551 отменён с 01.01.2026, а ЭТрН через ГИС ЭПД обязательна с 01.09.2026!" },
+      { text: "✅ Строка составлена абсолютно верно (ловушка пройдена!) — оставить без изменений!", ok: true, msg: "Браво! Всё на 100% соответствует 2027 году: кладовщик с МЧД 003, УПД 5.03, обязательная ЭТрН в ГИС ЭПД и приёмка день в день!" },
+      { text: "🔧 Убрать МЧД кладовщика — ему хватит устного разрешения.", ok: false, msg: "Без МЧД личная УКЭП кладовщика не подтверждает полномочия от имени ООО!" }
+    ],
+    fix: () => {}
+  },
+  3: {
+    type: "err",
+    title: "Строка 3: Акт / УПД на услуги аренды техники",
+    note: "В графе «Способ передачи» записано: «Только PDF-скан на e-mail (оригинал не нужен)».",
+    opts: [
+      { text: "✅ Оставить как есть — PDF-скан с почты полностью заменяет оригинал в расходах и НДС.", ok: false, msg: "Опасная ошибка! Минфин и ФСБУ 27/2021 прямо запрещают принимать скан вместо оригинала (тем более для НДС 22%!)." },
+      { text: "🔧 Исправить: «Через ЭДО (XML УПД 5.03) либо бумажный оригинал (скан — только оперативно с обязательной досылкой живого оригинала!)».", ok: true, msg: "Идеально! Так менеджеры не забудут довезти оригиналы, и компания не потеряет расходы и вычет НДС при проверке!" },
+      { text: "🔧 Указать «фотография экрана монитора в мессенджере».", ok: false, msg: "Такое «подтверждение» налоговая даже рассматривать не станет!" }
+    ],
+    fix: () => {
+      document.getElementById("fix-3").innerHTML = '<span class="good-txt">ЭДО (УПД 5.03) или бумажный оригинал ✓</span>';
+    }
+  },
+  4: {
+    type: "err",
+    title: "Строка 4: Приказ о направлении в командировку",
+    note: "В таблице указано: создаёт сам сотрудник «через 2 дня ПОСЛЕ возвращения из поездки»!",
+    opts: [
+      { text: "✅ Нормально — после поездки виднее, сколько дней сотрудник там пробыл.", ok: false, msg: "Нет! Приказ — это основание для направления работника и выдачи ему суточных и аванса ДО начала поездки (Постановление № 501)!" },
+      { text: "🔧 Исправить: создаёт Кадровик (по служебке) → подписывает Директор ЗАРАНЕЕ (минимум за 3 раб. дня ДО выезда в командировку)!", ok: true, msg: "Точно! Приказ издаёт работодатель до начала поездки, чтобы бухгалтерия успела перечислить суточные и аванс вовремя!" },
+      { text: "🔧 Перенести создание приказа на 31 декабря в конце года.", ok: false, msg: "Оформлять приказы о командировках в конце года незаконно!" }
+    ],
+    fix: () => {
+      document.getElementById("fix-4a").innerHTML = '<span class="good-txt">Кадровик (по служебке)</span> / Директор ✓';
+      document.getElementById("fix-4b").innerHTML = '<span class="good-txt">За 3 раб. дня ДО выезда ✓</span>';
+    }
+  },
+  5: {
+    type: "err",
+    title: "Строка 5: Авансовый отчёт (АО-1)",
+    note: "Срок 3 рабочих дня после командировки (№ 501) верный, но в графе утверждения написано: «Утверждение: не требуется»!",
+    opts: [
+      { text: "✅ Верно — достаточно проверки бухгалтера, директору АО-1 не показывают.", ok: false, msg: "Грубый провал внутреннего контроля! Неутверждённый руководителем АО-1 при проверке ФНС грозит доначислением НДФЛ и взносов на сотрудника!" },
+      { text: "🔧 Исправить: после проверки бухгалтером Авансовый отчёт АО-1 ОБЯЗАТЕЛЬНО утверждает Директор своей подписью!", ok: true, msg: "Отлично! Подпись бухгалтера о проверке + утверждение директора делают подотчётные расходы на 100% защищёнными!" },
+      { text: "🔧 Увеличить срок сдачи АО-1 после командировки до 60 дней.", ok: false, msg: "Постановление № 501 жёстко фиксирует срок — 3 рабочих дня после возвращения!" }
+    ],
+    fix: () => {
+      document.getElementById("fix-5").innerHTML = 'Сотрудник → Бухгалтер / <span class="good-txt">Утверждает Директор! ✓</span>';
+    }
+  },
+  6: {
+    type: "err",
+    title: "Строка 6: Ввод Графика документооборота в действие",
+    note: "Директор подписал приказ, но решили сэкономить бумагу и объявить график «устно на планёрке (без подписей)».",
+    opts: [
+      { text: "✅ Достаточно устно зачитать на планёрке — все же взрослые люди.", ok: false, msg: "При первом же срыве сроков сотрудник скажет «я не знал», и по ч. 3 ст. 9 402-ФЗ и ТК РФ наказать его будет невозможно!" },
+      { text: "🔧 Исправить: оформить Приказ директора об утверждении графика + Лист ознакомления с ЛИЧНЫМИ ПОДПИСЯМИ всех ответственных сотрудников (или ознакомить в КЭДО)!", ok: true, msg: "Браво! Письменное ознакомление под подпись превращает график из «пожелания» в обязательный регламент компании!" },
+      { text: "🔧 Отвезти график на регистрацию к нотариусу и в ИФНС.", ok: false, msg: "Ни нотариус, ни ИФНС внутренний график документооборота не регистрируют!" }
+    ],
+    fix: () => {
+      document.getElementById("fix-6").innerHTML = '<span class="good-txt">Приказ + Лист ознакомления под подпись! ✓</span>';
+    }
+  }
+};
+
+const ROUTE_STEPS = [
+  { order: 1, text: "📝 Менеджер по продажам готовит проект Договора поставки кирпича с клиентом" },
+  { order: 2, text: "🔍 Юрист и Главбух проверяют налоговые/юридические риски и ставят внутренние визы согласования" },
+  { order: 3, text: "✍️ Директор подписывает договор (УКЭП от УЦ ФНС или ручкой) и происходит подписание с контрагентом" },
+  { order: 4, text: "📨 Менеджер передаёт подписанный оригинал (или ЭДО-файл) в бухгалтерию в течение 3 раб. дней" },
+  { order: 5, text: "💻 Бухгалтер заводит договор в 1С (прикрепляет файл на «скрепку») и передаёт оригинал в структурированный архив" }
+];
+
+// Shuffled display order for Stage 2
+const DISPLAY_ORDER = [3, 1, 5, 2, 4];
+
+let resolved = {};
+let activeRow = null;
+let mistakes = 0;
+let nextExpectedOrder = 1;
+
+function renderDots() {
+  const w = document.getElementById("dotsWrap");
+  w.innerHTML = "";
+  for (let i = 1; i <= 6; i++) {
+    const b = document.createElement("div");
+    let cls = "dot-btn";
+    if (resolved[i] === "err") cls += " done-err";
+    else if (resolved[i] === "ok") cls += " done-ok";
+    if (activeRow === i) cls += " active";
+    b.className = cls;
+    b.textContent = resolved[i] ? "✓" : i;
+    b.onclick = () => selectRow(i);
+    w.appendChild(b);
+  }
+}
+
+function updateStats() {
+  const isS2 = document.getElementById("stage2").classList.contains("show");
+  document.getElementById("progPill").textContent = isS2
+    ? `Этап 2: ${nextExpectedOrder - 1} / 5 шагов`
+    : `Этап 1: ${Object.keys(resolved).length} / 6 строк`;
+  document.getElementById("errPill").textContent = `Ошибок: ${mistakes}`;
+}
+
+function selectRow(id) {
+  activeRow = id;
+  document.querySelectorAll("tr.s-row").forEach(r => r.classList.remove("selected"));
+  document.getElementById("srow-" + id).classList.add("selected");
+  renderDots();
+
+  const r = ROWS[id];
+  const fb = document.getElementById("fb1");
+  fb.className = "fb";
+  fb.innerHTML = "";
+
+  if (resolved[id]) {
+    document.getElementById("inspBody").innerHTML = `
+      <div class="p-title">✅ ${r.title}</div>
+      <div class="p-note">${r.note}</div>
+      <p style="font-size:13px; color:#166534; font-weight:600;">Эта строка уже проверена и доведена до идеала! Выберите следующую жёлтую строку.</p>`;
+    return;
+  }
+
+  let html = `<div class="p-title">🔎 ${r.title}</div><div class="p-note">${r.note}</div><div class="opts">`;
+  r.opts.forEach((o, idx) => {
+    html += `<button class="opt-btn" id="opt-${idx}" onclick="ansRow(${id}, ${idx})">${o.text}</button>`;
+  });
+  html += `</div>`;
+  document.getElementById("inspBody").innerHTML = html;
+}
+
+function ansRow(id, idx) {
+  const r = ROWS[id];
+  const o = r.opts[idx];
+  const btn = document.getElementById("opt-" + idx);
+  const fb = document.getElementById("fb1");
+
+  if (o.ok) {
+    btn.classList.add("correct");
+    document.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+    fb.className = "fb show ok";
+    fb.innerHTML = `<strong>Верно!</strong> ${o.msg}`;
+
+    resolved[id] = r.type;
+    r.fix();
+    const tr = document.getElementById("srow-" + id);
+    tr.classList.remove("selected");
+    tr.classList.add(r.type === "err" ? "fixed-err" : "fixed-ok");
+    document.getElementById("rb-" + id).textContent = "✓";
+
+    renderDots();
+    updateStats();
+
+    if (Object.keys(resolved).length === 6) {
+      document.getElementById("toStage2Btn").style.display = "block";
+      document.getElementById("tab1").classList.remove("active");
+      document.getElementById("tab1").classList.add("done");
+    }
+  } else {
+    mistakes++;
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    fb.className = "fb show err";
+    fb.innerHTML = `<strong>Не совсем:</strong> ${o.msg}`;
+    updateStats();
+  }
+}
+
+function startStage2() {
+  document.getElementById("stage1").style.display = "none";
+  document.getElementById("stage2").classList.add("show");
+  document.getElementById("tab2").classList.add("active");
+  renderPool();
+  updateStats();
+}
+
+function renderPool() {
+  const pool = document.getElementById("stepPool");
+  pool.innerHTML = "";
+  DISPLAY_ORDER.forEach(ord => {
+    const st = ROUTE_STEPS.find(x => x.order === ord);
+    const card = document.createElement("div");
+    card.className = "step-card";
+    card.id = "sc-" + ord;
+    card.innerHTML = `<span>${st.text}</span><span style="font-size:12px; color:#2563eb; font-weight:700; white-space:nowrap;">Выбрать →</span>`;
+    card.onclick = () => pickStep(ord, card);
+    pool.appendChild(card);
+  });
+}
+
+function pickStep(ord, cardEl) {
+  const fb = document.getElementById("fb2");
+  if (ord === nextExpectedOrder) {
+    const st = ROUTE_STEPS.find(x => x.order === ord);
+    const slot = document.getElementById("slot-" + ord);
+    slot.classList.add("filled");
+    slot.innerHTML = `<span class="slot-num">Шаг ${ord} ✓</span><span>${st.text}</span>`;
+    cardEl.classList.add("used");
+    fb.className = "fb show ok";
+    fb.innerHTML = `<strong>Отлично!</strong> Шаг ${ord} встал на своё место в маршруте.`;
+    nextExpectedOrder++;
+    updateStats();
+
+    if (nextExpectedOrder > 5) {
+      document.getElementById("tab2").classList.remove("active");
+      document.getElementById("tab2").classList.add("done");
+      setTimeout(() => {
+        document.getElementById("stage2").classList.remove("show");
+        document.getElementById("victoryBox").classList.add("show");
+        document.getElementById("progPill").textContent = "Готово: 100%!";
+      }, 450);
+    }
+  } else {
+    mistakes++;
+    cardEl.classList.add("shake");
+    setTimeout(() => cardEl.classList.remove("shake"), 500);
+    fb.className = "fb show err";
+    fb.innerHTML = `<strong>Рановато (нарушен порядок)!</strong> Сейчас мы ищем <strong>Шаг ${nextExpectedOrder}</strong> — подумайте, что должно произойти в логичной цепочке (Проект → Визы → Подписание → Передача в бухгалтерию → 1С и Архив)!`;
+    updateStats();
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById("secretCode").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById("copyMsg").textContent = "✓ Кодовое слово «ГРАФИК-2027» скопировано!";
+    });
+  } else {
+    document.getElementById("copyMsg").textContent = "Скопируйте вручную: " + code;
+  }
+}
+
+renderDots();
+updateStats();
+</script>
+</body>
+</html>
