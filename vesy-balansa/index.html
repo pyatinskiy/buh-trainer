@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажёр: Весы баланса — ООО «тчк баланса»</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+      color: #1e293b;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 840px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #ffffff;
+      padding: 16px 22px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.13);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .header h1 { font-size: 20px; margin-top: 8px; }
+    .header p { font-size: 13.5px; color: #cbd5e1; margin-top: 4px; }
+    .progress-wrap { background: #e2e8f0; height: 6px; width: 100%; }
+    .progress-bar {
+      background: linear-gradient(90deg, #0284c7, #16a34a);
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .content { padding: 18px 20px 20px; }
+
+    /* Operation Banner */
+    .op-card {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-left: 5px solid #eab308;
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+    }
+    .op-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .op-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #854d0e;
+      letter-spacing: 0.5px;
+    }
+    .op-amount {
+      background: #0f172a;
+      color: #fde047;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .op-text {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+
+    /* Animated Scale */
+    .scale-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 14px 12px;
+      margin-bottom: 14px;
+    }
+    .scale-visual {
+      position: relative;
+      width: 240px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scale-beam {
+      width: 200px;
+      height: 6px;
+      background: #334155;
+      border-radius: 4px;
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .scale-beam::before, .scale-beam::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      width: 28px;
+      height: 14px;
+      border: 2px solid #0284c7;
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      background: #e0f2fe;
+    }
+    .scale-beam::before { left: 4px; }
+    .scale-beam::after { right: 4px; border-color: #7c3aed; background: #ede9fe; }
+    .scale-pivot {
+      position: absolute;
+      bottom: 4px;
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-bottom: 20px solid #0f172a;
+    }
+    .scale-status {
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-top: 2px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+    .scale-status.balanced {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+    .scale-status.tilted {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Balance Sheet Grid */
+    .balance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 650px) {
+      .balance-grid { grid-template-columns: 1fr; }
+      .content { padding: 14px 12px; }
+    }
+    .side-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .side-header {
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .side-header.assets { background: #e0f2fe; color: #0c4a6e; border-bottom: 1px solid #bae6fd; }
+    .side-header.passives { background: #ede9fe; color: #4c1d95; border-bottom: 1px solid #ddd6fe; }
+
+    .line-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.2s ease;
+    }
+    .line-row:last-of-type { border-bottom: none; }
+    .line-row.changed-plus { background: #f0fdf4; }
+    .line-row.changed-minus { background: #fef2f2; }
+
+    .line-info { flex: 1; min-width: 0; }
+    .line-name { font-size: 13.5px; font-weight: 600; color: #1e293b; }
+    .line-val-wrap { display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+    .line-val { font-size: 14px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+    .delta-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .delta-tag.plus { background: #dcfce7; color: #15803d; }
+    .delta-tag.minus { background: #fee2e2; color: #b91c1c; }
+
+    .line-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .pm-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      color: #334155;
+    }
+    .pm-btn.minus:hover:not(:disabled) { border-color: #dc2626; color: #dc2626; background: #fef2f2; }
+    .pm-btn.plus:hover:not(:disabled) { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+    .pm-btn.active-minus { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .pm-btn.active-plus { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+    .pm-btn:disabled { opacity: 0.45; cursor: default; }
+
+    .side-total {
+      background: #f8fafc;
+      border-top: 2px solid #cbd5e1;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Step 2: Type selector */
+    .type-section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 580px) { .type-grid { grid-template-columns: 1fr; } }
+    .type-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+      transition: all 0.15s ease;
+    }
+    .type-btn:hover:not(:disabled) { border-color: #0284c7; background: #f0f9ff; }
+    .type-btn.selected { border-color: #0284c7; background: #e0f2fe; color: #0c4a6e; }
+    .type-btn span { display: block; font-size: 12px; color: #64748b; font-weight: 500; margin-top: 2px; }
+    .type-btn.selected span { color: #0369a1; }
+    .type-btn:disabled { opacity: 0.7; cursor: default; }
+
+    /* Feedback & Actions */
+    .feedback {
+      display: none;
+      padding: 12px 15px;
+      border-radius: 9px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .feedback.ok { display: block; background: #f0fdf4; border-left: 4px solid #16a34a; color: #14532d; }
+    .feedback.err { display: block; background: #fef2f2; border-left: 4px solid #dc2626; color: #7f1d1d; }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-success:hover { background: #15803d; }
+
+    /* Final screen */
+    .result-screen { display: none; text-align: center; padding: 14px 8px; }
+    .result-emoji { font-size: 50px; margin-bottom: 6px; }
+    .result-title { font-size: 22px; color: #0f172a; margin-bottom: 8px; }
+    .result-sub { font-size: 15px; color: #475569; margin-bottom: 16px; line-height: 1.55; }
+    .code-box {
+      background: #f0fdf4;
+      border: 2px dashed #16a34a;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px auto;
+      max-width: 440px;
+    }
+    .code-label { font-size: 13px; color: #166534; font-weight: 600; margin-bottom: 6px; }
+    .code-word {
+      font-family: "Courier New", monospace;
+      font-size: 23px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 1.2px;
+      margin-bottom: 10px;
+    }
+    .btn-copy {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy:hover { background: #15803d; }
+    .fail-box {
+      background: #fefce8;
+      border: 1px solid #facc15;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px auto;
+      max-width: 480px;
+      color: #713f12;
+      font-size: 14.5px;
+    }
+    .footer {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-top">
+        <span class="badge">Том 1 · Раздел 4 · Балансовое уравнение</span>
+        <div class="stats">
+          <span class="stat-pill">Операция: <span id="opNum">1</span>/8</span>
+          <span class="stat-pill">С 1-й попытки: <span id="firstTryNum">0</span></span>
+        </div>
+      </div>
+      <h1>⚖️ Весы баланса: проведи 8 операций ООО «тчк баланса»</h1>
+      <p>Нажимайте <strong>−</strong> и <strong>+</strong> прямо на строках Баланса, следите за равновесием весов и выбирайте тип изменения (нужно от 6 из 8 с первой попытки).</p>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div class="content">
+      <div id="gameScreen">
+        <div class="op-card">
+          <div class="op-top">
+            <span class="op-label" id="opLabel">Операция 1 из 8 · ООО «тчк баланса»</span>
+            <span class="op-amount" id="opAmount">Сумма: 30 000 ₽</span>
+          </div>
+          <div class="op-text" id="opText"></div>
+        </div>
+
+        <div class="scale-box">
+          <div class="scale-visual">
+            <div class="scale-beam" id="scaleBeam"></div>
+            <div class="scale-pivot"></div>
+          </div>
+          <div class="scale-status balanced" id="scaleStatus">⚖️ РАВНОВЕСИЕ: Активы = Пассивы</div>
+        </div>
+
+        <div class="balance-grid">
+          <div class="side-card">
+            <div class="side-header assets">
+              <span>📦 АКТИВЫ (Что есть)</span>
+              <span style="font-weight: 600; font-size: 12px;">Левая чаша</span>
+            </div>
+            <div id="assetsList"></div>
+            <div class="side-total">
+              <span>ИТОГО АКТИВ</span>
+              <span id="totalAssets">1 100 000 ₽</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-header passives">
+              <span>🏛️ ПАССИВЫ (Откуда взялось)</span>
+              <span style="font-weight: 600; font-size: 12px;">Правая чаша</span>
+            </div>
+            <div id="passivesList"></div>
+            <div class="side-total">
+              <span>ИТОГО ПАССИВ</span>
+              <span id="totalPassives">1 100 000 ₽</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="type-section-title">Шаг 2. К какому типу изменений баланса относится эта операция?</div>
+        <div class="type-grid" id="typeGrid">
+          <button class="type-btn" data-type="1">
+            Тип 1 · Активное (А − Х + Х = П)
+            <span>Меняются только Активы, итог прежний</span>
+          </button>
+          <button class="type-btn" data-type="2">
+            Тип 2 · Пассивное (А = П − Х + Х)
+            <span>Меняются только Пассивы, итог прежний</span>
+          </button>
+          <button class="type-btn" data-type="3">
+            Тип 3 · Акт.-пасс. увеличение (А + Х = П + Х)
+            <span>Растут и Актив, и Пассив, итог растёт</span>
+          </button>
+          <button class="type-btn" data-type="4">
+            Тип 4 · Акт.-пасс. уменьшение (А − Х = П − Х)
+            <span>Падают и Актив, и Пассив, итог меньше</span>
+          </button>
+        </div>
+
+        <div class="feedback" id="feedbackBox"></div>
+
+        <div class="actions">
+          <button class="btn-secondary" id="resetMoveBtn">↺ Сбросить выбор</button>
+          <div>
+            <button class="btn-primary" id="checkBtn">✅ Проверить операцию</button>
+            <button class="btn-success" id="nextBtn" style="display: none;">Следующая операция →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-screen" id="resultScreen">
+        <div class="result-emoji" id="resEmoji">🏆</div>
+        <h2 class="result-title" id="resTitle"></h2>
+        <p class="result-sub" id="resSub"></p>
+        <div id="resReward"></div>
+        <div style="margin-top: 16px;">
+          <button class="btn-primary" id="restartBtn">🔄 Пройти тренажёр заново</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">© тчк баланса · Бухгалтерская энциклопедия в 10 томах</div>
+
+  <script>
+    const INITIAL_STATE = {
+      assets: [
+        { id: "bank", name: "Расчётный счёт в банке", val: 500000 },
+        { id: "cash", name: "Касса (офисный сейф)", val: 50000 },
+        { id: "goods", name: "Стройматериалы на складе", val: 450000 },
+        { id: "receiv", name: "Долги покупателей (дебиторка)", val: 100000 }
+      ],
+      passives: [
+        { id: "capital", name: "Собственный капитал", val: 600000 },
+        { id: "suppliers", name: "Долг поставщикам (заводам)", val: 300000 },
+        { id: "loan", name: "Кредит банка", val: 120000 },
+        { id: "salary", name: "Долг сотрудникам по зарплате", val: 80000 },
+        { id: "ens", name: "Долг бюджету (ЕНС)", val: 0 }
+      ]
+    };
+
+    const OPERATIONS = [
+      {
+        amount: 30000,
+        text: "Сняли 30 000 ₽ наличными с расчётного счёта и положили их в офисную кассу (сейф) ООО «тчк баланса».",
+        expected: { bank: -1, cash: 1 },
+        type: "1",
+        ok: "Идеально! Это Тип 1 (А − Х + Х = П) — как переложить печеньки из коробки в корзинку. Деньги просто сменили карман внутри компании, итог баланса остался прежним (1 100 000 ₽)."
+      },
+      {
+        amount: 200000,
+        text: "Завод привёз на наш склад партию кирпича на 200 000 ₽ с отсрочкой платежа на 30 дней.",
+        expected: { goods: 1, suppliers: 1 },
+        type: "3",
+        ok: "Точно в цель! Тип 3 (А + Х = П + Х): как взять у друга ещё печенек в долг. Стройматериалов на складе прибавилось, но и долг поставщикам вырос. Баланс вырос с обеих сторон до 1 300 000 ₽!"
+      },
+      {
+        amount: 10000,
+        text: "Удержали НДФЛ 10 000 ₽ из уже начисленной зарплаты сотрудников (деньги в банк ещё не переводили: долг работникам стал меньше, долг бюджету на ЕНС вырос).",
+        expected: { salary: -1, ens: 1 },
+        type: "2",
+        ok: "Браво! Тип 2 (А = П − Х + Х) — как заменить долг по шоколадным печенькам на овсяные! Активы вообще не тронуты, просто одно обязательство сменило другое, итог остался 1 300 000 ₽."
+      },
+      {
+        amount: 150000,
+        text: "Перечислили с расчётного счёта заводу 150 000 ₽ в частичное погашение долга за стройматериалы.",
+        expected: { bank: -1, suppliers: -1 },
+        type: "4",
+        ok: "Отлично! Тип 4 (А − Х = П − Х): как вернуть другу печеньки! Денег на счёте стало меньше, но и долг заводу уменьшился. Итог баланса синхронно снизился до 1 150 000 ₽."
+      },
+      {
+        amount: 100000,
+        text: "Покупатель-застройщик погасил свой старый долг перед ООО «тчк баланса» — перевёл 100 000 ₽ на наш расчётный счёт.",
+        expected: { receiv: -1, bank: 1 },
+        type: "1",
+        ok: "Блестяще! Помните ловушку ФСБУ 9/2025 из Раздела 3? Возврат долга покупателя — это НЕ доход, а Тип 1 (А − Х + Х = П): один актив (долг клиента) превратился в другой актив (деньги на счёте)!"
+      },
+      {
+        amount: 100000,
+        text: "Банк напрямую (за счёт нового кредита, минуя наш расчётный счёт) оплатил за нас 100 000 ₽ долга заводу-поставщику.",
+        expected: { suppliers: -1, loan: 1 },
+        type: "2",
+        ok: "Верно! Классический Тип 2 (А = П − Х + Х): долг поставщику исчез на 100 000 ₽, но на те же 100 000 ₽ вырос долг банку. Активы и итог баланса (1 150 000 ₽) не изменились!"
+      },
+      {
+        amount: 70000,
+        text: "Выдали сотрудникам из офисной кассы 70 000 ₽ оставшейся к выплате зарплаты по платёжной ведомости.",
+        expected: { cash: -1, salary: -1 },
+        type: "4",
+        ok: "Точно! Тип 4 (А − Х = П − Х): из кассы ушли 70 000 ₽ (Актив вниз) и полностью закрылся долг перед сотрудниками (Пассив вниз). Итог баланса — ровно 1 080 000 ₽!"
+      },
+      {
+        amount: 120000,
+        text: "Учредители решили усилить ООО «тчк баланса» и внесли 120 000 ₽ на расчётный счёт компании в качестве вклада в собственный капитал.",
+        expected: { bank: 1, capital: 1 },
+        type: "3",
+        ok: "Финальный аккорд — идеально! Тип 3 (А + Х = П + Х): денег на счёте стало больше на 120 000 ₽ и собственный капитал вырос на 120 000 ₽. Итоговый баланс идеально сошёлся на 1 200 000 ₽!"
+      }
+    ];
+
+    let state = null;
+    let opIdx = 0;
+    let deltas = {};
+    let selectedType = null;
+    let hadMistakeOnCurrent = false;
+    let firstTryScore = 0;
+    let solvedCurrent = false;
+
+    const opNumEl = document.getElementById("opNum");
+    const firstTryNumEl = document.getElementById("firstTryNum");
+    const progressBar = document.getElementById("progressBar");
+    const opLabel = document.getElementById("opLabel");
+    const opAmount = document.getElementById("opAmount");
+    const opText = document.getElementById("opText");
+    const scaleBeam = document.getElementById("scaleBeam");
+    const scaleStatus = document.getElementById("scaleStatus");
+    const assetsList = document.getElementById("assetsList");
+    const passivesList = document.getElementById("passivesList");
+    const totalAssetsEl = document.getElementById("totalAssets");
+    const totalPassivesEl = document.getElementById("totalPassives");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetMoveBtn = document.getElementById("resetMoveBtn");
+    const typeBtns = document.querySelectorAll(".type-btn");
+    const gameScreen = document.getElementById("gameScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    function fmt(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+    }
+
+    function initGame() {
+      state = {
+        assets: INITIAL_STATE.assets.map(x => ({ ...x })),
+        passives: INITIAL_STATE.passives.map(x => ({ ...x }))
+      };
+      opIdx = 0;
+      firstTryScore = 0;
+      firstTryNumEl.textContent = "0";
+      gameScreen.style.display = "block";
+      resultScreen.style.display = "none";
+      loadOperation();
+    }
+
+    function loadOperation() {
+      deltas = {};
+      selectedType = null;
+      hadMistakeOnCurrent = false;
+      solvedCurrent = false;
+
+      const op = OPERATIONS[opIdx];
+      opNumEl.textContent = opIdx + 1;
+      progressBar.style.width = ((opIdx / OPERATIONS.length) * 100) + "%";
+      opLabel.textContent = `Операция ${opIdx + 1} из ${OPERATIONS.length} · ООО «тчк баланса»`;
+      opAmount.textContent = `Сумма: ${fmt(op.amount)}`;
+      opText.textContent = op.text;
+
+      feedbackBox.className = "feedback";
+      feedbackBox.innerHTML = "";
+      checkBtn.style.display = "inline-block";
+      nextBtn.style.display = "none";
+      resetMoveBtn.disabled = false;
+
+      typeBtns.forEach(b => {
+        b.classList.remove("selected");
+        b.disabled = false;
+      });
+
+      renderBalance();
+    }
+
+    function toggleDelta(id, dir) {
+      if (solvedCurrent) return;
+      const cur = deltas[id] || 0;
+      if (cur === dir) {
+        delete deltas[id];
+      } else {
+        deltas[id] = dir;
+      }
+      renderBalance();
+    }
+
+    function renderSide(items, containerEl) {
+      const op = OPERATIONS[opIdx];
+      containerEl.innerHTML = "";
+      let sum = 0;
+
+      items.forEach(item => {
+        const d = deltas[item.id] || 0;
+        const currentVal = item.val + d * op.amount;
+        sum += currentVal;
+
+        const row = document.createElement("div");
+        row.className = "line-row" + (d === 1 ? " changed-plus" : d === -1 ? " changed-minus" : "");
+
+        const deltaHtml = d === 1
+          ? `<span class="delta-tag plus">+${fmt(op.amount)}</span>`
+          : d === -1
+          ? `<span class="delta-tag minus">−${fmt(op.amount)}</span>`
+          : "";
+
+        row.innerHTML = `
+          <div class="line-info">
+            <div class="line-name">${item.name}</div>
+            <div class="line-val-wrap">
+              <span class="line-val">${fmt(currentVal)}</span>
+              ${deltaHtml}
+            </div>
+          </div>
+          <div class="line-btns">
+            <button class="pm-btn minus ${d === -1 ? "active-minus" : ""}" data-id="${item.id}" data-dir="-1" title="Уменьшить на ${fmt(op.amount)}" ${solvedCurrent ? "disabled" : ""}>−</button>
+            <button class="pm-btn plus ${d === 1 ? "active-plus" : ""}" data-id="${item.id}" data-dir="1" title="Увеличить на ${fmt(op.amount)}" ${solvedCurrent ? "disabled" : ""}>+</button>
+          </div>
+        `;
+        containerEl.appendChild(row);
+      });
+
+      containerEl.querySelectorAll(".pm-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          toggleDelta(btn.dataset.id, parseInt(btn.dataset.dir, 10));
+        });
+      });
+
+      return sum;
+    }
+
+    function renderBalance() {
+      const sumA = renderSide(state.assets, assetsList);
+      const sumP = renderSide(state.passives, passivesList);
+
+      totalAssetsEl.textContent = fmt(sumA);
+      totalPassivesEl.textContent = fmt(sumP);
+
+      const diff = sumA - sumP;
+      if (diff === 0) {
+        scaleBeam.style.transform = "rotate(0deg)";
+        scaleStatus.className = "scale-status balanced";
+        scaleStatus.textContent = `⚖️ РАВНОВЕСИЕ: Активы = Пассивы (${fmt(sumA)})`;
+      } else if (diff > 0) {
+        scaleBeam.style.transform = "rotate(-7deg)";
+        scaleStatus.className = "scale-status tilted";
+        scaleStatus.textContent = `⚠️ ПЕРЕКОС! Актив больше Пассива на ${fmt(diff)} — уравновесьте весы!`;
+      } else {
+        scaleBeam.style.transform = "rotate(7deg)";
+        scaleStatus.className = "scale-status tilted";
+        scaleStatus.textContent = `⚠️ ПЕРЕКОС! Пассив больше Актива на ${fmt(Math.abs(diff))} — уравновесьте весы!`;
+      }
+    }
+
+    typeBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (solvedCurrent) return;
+        selectedType = btn.dataset.type;
+        typeBtns.forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      });
+    });
+
+    resetMoveBtn.addEventListener("click", () => {
+      if (solvedCurrent) return;
+      deltas = {};
+      selectedType = null;
+      typeBtns.forEach(b => b.classList.remove("selected"));
+      feedbackBox.className = "feedback";
+      renderBalance();
+    });
+
+    checkBtn.addEventListener("click", () => {
+      const op = OPERATIONS[opIdx];
+      const deltaKeys = Object.keys(deltas);
+
+      if (deltaKeys.length === 0) {
+        feedbackBox.className = "feedback err";
+        feedbackBox.innerHTML = "<strong>👆 Сначала внесите изменения в Баланс!</strong> Нажмите кнопки <strong>−</strong> и <strong>+</strong> на нужных строках выше.";
+        return;
+      }
+
+      const sumA = state.assets.reduce((acc, x) => acc + x.val + (deltas[x.id] || 0) * op.amount, 0);
+      const sumP = state.passives.reduce((acc, x) => acc + x.val + (deltas[x.id] || 0) * op.amount, 0);
+
+      if (sumA !== sumP) {
+        hadMistakeOnCurrent = true;
+        feedbackBox.className = "feedback err";
+        feedbackBox.innerHTML = "<strong>⚖️ Весы сейчас перекошены!</strong> Активы не равны Пассивам. Вспомните правило: каждая операция меняет баланс минимум в двух местах так, чтобы равенство А = П сохранилось!";
+        return;
+      }
+
+      if (!selectedType) {
+        feedbackBox.className = "feedback err";
+        feedbackBox.innerHTML = "<strong>🧩 Выберите тип операции!</strong> Нажмите одну из 4 кнопок «Шаг 2» под таблицей баланса.";
+        return;
+      }
+
+      const expKeys = Object.keys(op.expected);
+      const linesMatch = deltaKeys.length === expKeys.length && expKeys.every(k => deltas[k] === op.expected[k]);
+
+      if (!linesMatch) {
+        hadMistakeOnCurrent = true;
+        feedbackBox.className = "feedback err";
+        feedbackBox.innerHTML = "<strong>🔍 Баланс сошёлся, но изменены не те строки!</strong> Перечитайте условие операции: что именно увеличилось, а что уменьшилось (и нажмите ↺ Сбросить выбор, если запутались).";
+        return;
+      }
+
+      if (selectedType !== op.type) {
+        hadMistakeOnCurrent = true;
+        feedbackBox.className = "feedback err";
+        feedbackBox.innerHTML = "<strong>🎯 Строки Баланса вы изменили безупречно!</strong> Но проверьте <em>Тип изменения</em>: посмотрите, изменились только Активы, только Пассивы или обе стороны вместе (и вырос ли итог баланса).";
+        return;
+      }
+
+      // Solved! Commit values permanently
+      solvedCurrent = true;
+      if (!hadMistakeOnCurrent) {
+        firstTryScore++;
+        firstTryNumEl.textContent = firstTryScore;
+      }
+
+      state.assets.forEach(x => { if (deltas[x.id]) x.val += deltas[x.id] * op.amount; });
+      state.passives.forEach(x => { if (deltas[x.id]) x.val += deltas[x.id] * op.amount; });
+      deltas = {};
+      renderBalance();
+
+      typeBtns.forEach(b => b.disabled = true);
+      resetMoveBtn.disabled = true;
+      checkBtn.style.display = "none";
+      nextBtn.style.display = "inline-block";
+      nextBtn.textContent = opIdx === OPERATIONS.length - 1 ? "Показать итоги 🏁" : "Следующая операция →";
+
+      feedbackBox.className = "feedback ok";
+      feedbackBox.innerHTML = `<strong>✅ Верно! Операция проведена в Главную книгу!</strong><br />${op.ok}`;
+    });
+
+    nextBtn.addEventListener("click", () => {
+      opIdx++;
+      if (opIdx < OPERATIONS.length) {
+        loadOperation();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      progressBar.style.width = "100%";
+      gameScreen.style.display = "none";
+      resultScreen.style.display = "block";
+
+      const passed = firstTryScore >= 6;
+      document.getElementById("resEmoji").textContent = passed ? "🏆" : "⚖️";
+      document.getElementById("resTitle").textContent = passed
+        ? `Баланс идеально сошёлся! (${firstTryScore} из 8 с 1-й попытки)`
+        : `Вы дошли до конца! (${firstTryScore} из 8 с 1-й попытки)`;
+
+      document.getElementById("resSub").textContent = passed
+        ? "Вы провели все 8 операций ООО «тчк баланса» от 1 100 000 ₽ до итоговых 1 200 000 ₽ и ни разу не позволили весам потерять равновесие!"
+        : "Все 8 операций пройдены, но для открытия кодового слова нужно решить минимум 6 из 8 с первой попытки. Теперь вы знаете логику всех 4 типов — со второго захода пройдёте играючи!";
+
+      const rewardEl = document.getElementById("resReward");
+      if (passed) {
+        rewardEl.innerHTML = `
+          <div class="code-box">
+            <div class="code-label">🔑 Ваше кодовое слово для Stepik:</div>
+            <div class="code-word">ВЕСЫ-БАЛАНСА-2027</div>
+            <button class="btn-copy" id="copyBtn">📋 Скопировать кодовое слово</button>
+          </div>
+        `;
+        document.getElementById("copyBtn").addEventListener("click", function() {
+          const text = "ВЕСЫ-БАЛАНСА-2027";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => { this.textContent = "✅ Скопировано!"; });
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            this.textContent = "✅ Скопировано!";
+          }
+        });
+      } else {
+        rewardEl.innerHTML = `
+          <div class="fail-box">
+            💡 <strong>Шпаргалка перед реваншем:</strong><br />
+            • Обе строки в Активе → <strong>Тип 1</strong> &nbsp;|&nbsp; Обе в Пассиве → <strong>Тип 2</strong><br />
+            • «+» в Активе и «+» в Пассиве → <strong>Тип 3</strong> &nbsp;|&nbsp; «−» в Активе и «−» в Пассиве → <strong>Тип 4</strong>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", initGame);
+    initGame();
+  </script>
+</body>
+</html>
