@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Архивариус: в сейф, в архив или в шредер? — ООО «тчк баланса»</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .app { max-width: 1020px; margin: 0 auto; padding: 14px; }
+
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #78350f 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 15px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    margin-bottom: 14px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #fef3c7; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.24); }
+
+  /* Progress Bar */
+  .prog-track {
+    background: #e2e8f0;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #d97706, #16a34a);
+    transition: width 0.3s ease;
+  }
+
+  /* Active Document Folder Card */
+  .stage-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    margin-bottom: 14px;
+  }
+  .folder-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .date-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: #92400e;
+    background: var(--amber-soft);
+    border: 1px solid #fde68a;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .card-num { font-size: 12.5px; font-weight: 700; color: #64748b; }
+
+  .doc-folder {
+    background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 18px;
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .doc-folder.emergency {
+    background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+    border-color: #ef4444;
+  }
+  .doc-emoji { font-size: 30px; margin-bottom: 6px; }
+  .doc-title { margin: 0 0 6px; font-size: 18px; font-weight: 800; color: var(--ink); }
+  .doc-meta {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .doc-desc { margin: 0; font-size: 14px; color: #1e293b; }
+
+  /* 4 Sorting Bins */
+  .bins-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 10px;
+  }
+  .bins {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 780px) {
+    .bins { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 460px) {
+    .bins { grid-template-columns: 1fr; }
+  }
+  .bin-btn {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: #f8fafc;
+    padding: 13px 11px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .bin-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08); }
+  .bin-btn.perm:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-soft); }
+  .bin-btn.keep:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+  .bin-btn.shred:hover:not(:disabled) { border-color: var(--amber); background: var(--amber-soft); }
+  .bin-btn.sos:hover:not(:disabled) { border-color: var(--red); background: var(--red-soft); }
+
+  .bin-btn.correct { border-color: var(--green) !important; background: var(--green-soft) !important; }
+  .bin-btn.wrong { border-color: var(--red) !important; background: var(--red-soft) !important; opacity: 0.72; }
+
+  .bin-ico { font-size: 26px; }
+  .bin-name { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+  .bin-sub { font-size: 11.5px; color: #64748b; line-height: 1.3; }
+  .bin-cnt {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #334155;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .fb {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    display: none;
+  }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--green-soft); border-left: 4px solid var(--green); color: #14532d; }
+  .fb.err { background: var(--red-soft); border-left: 4px solid var(--red); color: #7f1d1d; }
+
+  .next-btn {
+    margin-top: 12px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+  }
+  .next-btn:hover { background: #1d4ed8; }
+
+  /* Victory */
+  .victory {
+    display: none;
+    background: linear-gradient(135deg, #f0fdf4 0%, #fffbeb 100%);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 26px 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(22, 163, 74, 0.14);
+  }
+  .victory.show { display: block; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 720px;
+    margin: 14px auto;
+  }
+  @media (max-width: 620px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .sum-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+  .sum-box strong { display: block; font-size: 18px; color: var(--ink); }
+
+  .code-card {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #0f172a; color: #fff; padding: 12px 22px; border-radius: 12px;
+    margin: 12px 0; font-size: 20px; font-weight: 800; letter-spacing: 0.08em;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .copy-btn {
+    background: var(--green); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .footer { text-align: center; font-size: 12px; color: #64748b; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="topbar">
+    <div>
+      <span class="brand-tag">ООО «тчк баланса» • Финал Тома 2 «Документы»</span>
+      <h1>🏛️ Архивариус 2027: в сейф, в архив, в шредер или в реанимацию?</h1>
+      <p>Проведите ежегодную <strong>январскую ревизию архива (15 января 2027 г.)</strong> и безошибочно рассортируйте 10 дел!</p>
+    </div>
+    <div class="stats">
+      <div class="pill" id="progPill">Разобрано: 0 / 10</div>
+      <div class="pill" id="errPill">Ошибок: 0</div>
+      <button class="btn-reset" onclick="location.reload()">Сброс</button>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+
+  <!-- Active Card Area -->
+  <div class="stage-card" id="gameCard">
+    <div class="folder-top">
+      <span class="date-badge">📅 Дата ревизии: 15 января 2027 года</span>
+      <span class="card-num" id="cardCounter">Дело 1 из 10</span>
+    </div>
+
+    <div class="doc-folder" id="docFolder">
+      <div class="doc-emoji" id="docEmoji">📊</div>
+      <div class="doc-meta" id="docMeta">Бухгалтерия • 2020 год</div>
+      <h2 class="doc-title" id="docTitle"></h2>
+      <p class="doc-desc" id="docDesc"></p>
+    </div>
+
+    <div class="bins-title">👇 Куда направляем это дело на ревизии 15 января 2027 года?</div>
+    <div class="bins" id="binsRow">
+      <button class="bin-btn perm" id="bin-perm" onclick="pick('perm')">
+        <span class="bin-ico">🔐</span>
+        <span class="bin-name">Сейф: Постоянно</span>
+        <span class="bin-sub">Хранить весь срок жизни компании</span>
+        <span class="bin-cnt" id="cnt-perm">0 дел</span>
+      </button>
+      <button class="bin-btn keep" id="bin-keep" onclick="pick('keep')">
+        <span class="bin-ico">📦</span>
+        <span class="bin-name">Хранить дальше</span>
+        <span class="bin-sub">Срок 5 / 6 / 50 лет ещё НЕ истёк!</span>
+        <span class="bin-cnt" id="cnt-keep">0 дел</span>
+      </button>
+      <button class="bin-btn shred" id="bin-shred" onclick="pick('shred')">
+        <span class="bin-ico">🔥</span>
+        <span class="bin-name">В шредер по Акту</span>
+        <span class="bin-sub">Срок истёк — уничтожить через комиссию</span>
+        <span class="bin-cnt" id="cnt-shred">0 дел</span>
+      </button>
+      <button class="bin-btn sos" id="bin-sos" onclick="pick('sos')">
+        <span class="bin-ico">🧯</span>
+        <span class="bin-name">Срочная реанимация</span>
+        <span class="bin-sub">ЧП — спасаем по плану Росархива!</span>
+        <span class="bin-cnt" id="cnt-sos">0 дел</span>
+      </button>
+    </div>
+
+    <div class="fb" id="fbBox"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextCard()">Следующее дело →</button>
+  </div>
+
+  <!-- Victory -->
+  <div class="victory" id="victoryBox">
+    <div style="font-size:46px; margin-bottom:4px;">🏛️🏆🎉</div>
+    <h2 style="margin:0 0 8px; color:#14532d;">Январская ревизия 2027 года пройдена блестяще!</h2>
+    <p style="margin:0 auto 10px; max-width:620px; font-size:14px; color:#334155;">
+      Поздравляем! Вы не попались ни на одну архивную ловушку (ни на погрузчик 2020 года, ни на 6 лет по взносам, ни на 50 лет по вредному цеху, ни на перенос убытков по ст. 283 НК РФ!), законно списали просроченные дела по Акту и спасли залитые папки в окно 48 часов!
+    </p>
+    <div class="summary-grid">
+      <div class="sum-box"><strong id="fin-perm">2</strong>🔐 Постоянно</div>
+      <div class="sum-box"><strong id="fin-keep">4</strong>📦 Хранить дальше</div>
+      <div class="sum-box"><strong id="fin-shred">3</strong>🔥 В шредер по Акту</div>
+      <div class="sum-box"><strong id="fin-sos">1</strong>🧯 Реанимация</div>
+    </div>
+    <div style="font-size:13px; color:#475569;">Введите финальное кодовое слово Тома 2 в поле ответа на Stepik:</div>
+    <div class="code-card">
+      <span id="secretCode">АРХИВ-2027</span>
+      <button class="copy-btn" onclick="copyCode()">Скопировать</button>
+    </div>
+    <div id="copyMsg" style="font-size:12.5px; color:#16a34a; min-height:18px; font-weight:600;"></div>
+    <button class="btn-reset" style="background:#0f172a; margin-top:6px;" onclick="location.reload()">Пройти ревизию ещё раз</button>
+  </div>
+
+  <div class="footer">© тчк баланса • Бухгалтерская энциклопедия, Том 2 «Документы»</div>
+</div>
+
+<script>
+const CARDS = [
+  {
+    emoji: "📊",
+    meta: "Дело 05-02 • Годовая бухотчётность • 2020 год",
+    title: "Годовой Бухгалтерский баланс и ОФР ООО «тчк баланса» за 2020 год",
+    desc: "Отчётность давно сдана, с 2020 года прошло уже 6 полных лет. Стажёр спрашивает: «5 лет прошло, можно пустить в шредер?»",
+    ans: "perm",
+    ok: "Верно! Годовая бухгалтерская отчётность хранится ПОСТОЯННО (ст. 268 Перечня Росархива № 236) — весь срок жизни компании до ликвидации!",
+    err: "Осторожно! Это не обычная первичка на 5 лет — вспомните срок хранения ГОДОВОЙ бухгалтерской отчётности по ст. 268 Перечня № 236!"
+  },
+  {
+    emoji: "🧱",
+    meta: "Дело 05-03 • Обычная первичка • 2020 год",
+    title: "Бумажные УПД и ТОРГ-12 за 2020 год (обычные разовые поставки кирпича)",
+    desc: "Сделки закрыты в 2020 году, споров, судов, покупок ОС и переноса налоговых убытков в этой папке точно нет.",
+    ans: "shred",
+    ok: "Точно! Отсчёт 5 лет шёл с 01.01.2021 по 31.12.2025 — на 15 января 2027 года срок полностью истёк! Создаём комиссию, оформляем Акт по Приказу № 77 и законно уничтожаем!",
+    err: "Посчитайте 5 лет с 01.01.2021: 2021, 2022, 2023, 2024, 2025! К январю 2027 года срок хранения обычной первички за 2020 год уже полностью истёк!"
+  },
+  {
+    emoji: "🚜",
+    meta: "Дело 05-08 • Основные средства • Март 2020 года",
+    title: "Накладная и Акт ОС-1 на покупку вилочного погрузчика (март 2020 г.)",
+    desc: "С даты покупки прошло почти 7 лет, НО погрузчик до сих пор работает на складе ООО «тчк баланса» и амортизируется до 2028 года!",
+    ans: "keep",
+    ok: "Браво — не попались в ловушку! Первичку по покупке ОС храним 5 лет ПОСЛЕ ВЫБЫТИЯ (продажи/списания) основного средства, а не после покупки (минимум до 31.12.2033)!",
+    err: "Ловушка точки отсчёта! Погрузчик всё ещё амортизируется и формирует расходы в 2027 году — 5 лет начнут тикать ТОЛЬКО после его выбытия!"
+  },
+  {
+    emoji: "🏖️",
+    meta: "Отдел кадров • 2022 год",
+    title: "График отпусков «ООО тчк баланса — Розница» на 2022 год",
+    desc: "Все сотрудники отгуляли отпуска в 2022 году, трудовых споров нет. На дворе 15 января 2027 года.",
+    ans: "shred",
+    ok: "В яблочко! По ст. 453 Перечня Росархива № 236 графики отпусков хранятся 3 года (с 01.01.2023 по 31.12.2025) — к 2027 году срок истёк! Уничтожаем по Акту (и не забудем Акт по ПДн по Приказу РКН № 179!).",
+    err: "Проверьте срок хранения Графика отпусков по ст. 453 Перечня № 236 — он составляет 3 года (2023–2025), к январю 2027 года срок уже истёк!"
+  },
+  {
+    emoji: "🧾",
+    meta: "Дело 05-06 • Страховые взносы • 2021 год",
+    title: "Расчёты по страховым взносам (РСВ) и карточки взносов за 2021 год",
+    desc: "Лицевые счета работников по зарплате ведутся отдельно. Прошло 5 полных лет (2022–2026) — можно ли уничтожить РСВ за 2021 год 15 января 2027 года?",
+    ans: "keep",
+    ok: "Орлиный глаз! По пп. 6 п. 3.4 ст. 23 НК РФ документы по СТРАХОВЫМ ВЗНОСАМ хранятся НЕ 5, а 6 ЛЕТ (с 01.01.2022 по 31.12.2027)! Уничтожать в январе 2027 года РАНО — ждём до 2028 года!",
+    err: "Коварная ловушка 5 vs 6 лет! По пп. 6 п. 3.4 ст. 23 НК РФ срок хранения документов по страховым взносам — 6 лет (до 31.12.2027), в январе 2027-го уничтожать рано!"
+  },
+  {
+    emoji: "👷",
+    meta: "Кадры • 2018 год",
+    title: "Приказы о приёме/увольнении и табели вредного цеха за 2018 год",
+    desc: "Прошло почти 9 лет с 2018 года, сотрудники из этого списка давно уволились.",
+    ans: "keep",
+    ok: "Точно! Документы по личному составу и табели работников с вредными/опасными условиями труда (ст. 402, 434 Перечня № 236), законченные с 2003 года, хранятся 50 ЛЕТ (до 2068 года — в архиве, а при ликвидации сдаются в госархив)!",
+    err: "Ни в коем случае! Кадровые приказы по личному составу и табели вредных производств хранятся 50 ЛЕТ (с 2003 г.), чтобы люди смогли подтвердить стаж для пенсии!"
+  },
+  {
+    emoji: "🌊",
+    meta: "ЧП в офисе • Декабрь 2026 года",
+    title: "Коробка свежих бумажных актов за декабрь 2026 года — залило из батареи 2 часа назад!",
+    desc: "Ночью в кабинете прорвало трубу: папка насквозь мокрая, чернила ещё держатся, но бумага может склеиться и заплесневеть!",
+    emergency: true,
+    ans: "sos",
+    ok: "Спасено! Укладываемся в критическое окно 48 часов: раскладываем по 1 листу, сушим вентилятором с 2 метров (без фена и батарей!), берём акт управляющей компании и при необходимости запрашиваем дубликаты по п. 27 ФСБУ 27/2021!",
+    err: "Тревога! Папка прямо сейчас насквозь мокрая — если ничего не делать, через 48 часов пойдёт плесень и 90% текста погибнет! Нужна срочная реанимация!"
+  },
+  {
+    emoji: "📜",
+    meta: "Корпоративный сейф • 2019 год",
+    title: "Устав ООО «тчк баланса» и протоколы общих собраний участников 2019 года",
+    desc: "Устав действующий, с момента регистрации прошло почти 8 лет.",
+    ans: "perm",
+    ok: "Безупречно! Учредительные документы и протоколы общих собраний ООО хранятся в сейфе ПОСТОЯННО (ст. 50 Закона № 14-ФЗ — за их нехранение грозит штраф до 300 000 ₽ по ст. 13.25 КоАП РФ!).",
+    err: "Опасно! За отсутствие Устава и протоколов собраний ООО грозит штраф 200–300 тыс. ₽ по ст. 13.25 КоАП РФ — их хранят ПОСТОЯННО!"
+  },
+  {
+    emoji: "📉",
+    meta: "Дело 05-09 • Налоговый убыток • 2020 год",
+    title: "Первичка (УПД и акты) за 2020 год, подтверждающая переносимый налоговый убыток",
+    desc: "В 2020 году компания получила крупный убыток, на который уменьшает налог на прибыль 25% в 2025, 2026 и 2027 годах!",
+    ans: "keep",
+    ok: "Супер! По п. 4 ст. 283 НК РФ первичку, подтверждающую сумму убытка, нужно хранить ВЕСЬ срок переноса этого убытка + 5 лет! Выбросить её сейчас = потерять миллионы на доначислениях ФНС!",
+    err: "Осторожно — ловушка ст. 283 НК РФ! Пока компания уменьшает прибыль на убыток 2020 года (и ещё 5 лет после!), уничтожать первичку за 2020 год КАТЕГОРИЧЕСКИ НЕЛЬЗЯ!"
+  },
+  {
+    emoji: "🧾",
+    meta: "Касса ККТ • Октябрь 2020 года",
+    title: "Отработавший Фискальный накопитель (ФН) ККТ, закрытый в октябре 2020 года",
+    desc: "ФН «ООО тчк баланса — Розница» был штатно закрыт, все чеки переданы в ОФД, с даты окончания использования прошло более 6 лет!",
+    ans: "shred",
+    ok: "Отлично! По п. 2 ст. 5 Закона № 54-ФЗ отработавший ФН хранится 5 лет с даты окончания его использования (срок истёк ещё в 2025 году!). В январе 2027 года можно законно списать и утилизировать его по Акту!",
+    err: "Вспомните срок хранения ФН по Закону № 54-ФЗ — 5 лет с даты окончания использования! С октября 2020 года прошло уже больше 6 лет — срок полностью истёк!"
+  }
+];
+
+let idx = 0;
+let mistakes = 0;
+let answered = false;
+const counts = { perm: 0, keep: 0, shred: 0, sos: 0 };
+
+function renderCard() {
+  answered = false;
+  const c = CARDS[idx];
+  document.getElementById("cardCounter").textContent = `Дело ${idx + 1} из ${CARDS.length}`;
+  document.getElementById("progPill").textContent = `Разобрано: ${idx} / ${CARDS.length}`;
+  document.getElementById("progFill").style.width = `${(idx / CARDS.length) * 100}%`;
+
+  const folder = document.getElementById("docFolder");
+  folder.className = "doc-folder" + (c.emergency ? " emergency" : "");
+  document.getElementById("docEmoji").textContent = c.emoji;
+  document.getElementById("docMeta").textContent = c.meta;
+  document.getElementById("docTitle").textContent = c.title;
+  document.getElementById("docDesc").textContent = c.desc;
+
+  document.querySelectorAll(".bin-btn").forEach(b => {
+    b.disabled = false;
+    b.classList.remove("correct", "wrong");
+  });
+  document.getElementById("fbBox").className = "fb";
+  document.getElementById("nextBtn").style.display = "none";
+}
+
+function pick(choice) {
+  if (answered) return;
+  const c = CARDS[idx];
+  const btn = document.getElementById("bin-" + choice);
+  const fb = document.getElementById("fbBox");
+
+  if (choice === c.ans) {
+    answered = true;
+    btn.classList.add("correct");
+    document.querySelectorAll(".bin-btn").forEach(b => b.disabled = true);
+    counts[choice]++;
+    document.getElementById("cnt-" + choice).textContent = `${counts[choice]} дел`;
+
+    fb.className = "fb show ok";
+    fb.innerHTML = `<strong>✅ ${c.ok}</strong>`;
+
+    const nb = document.getElementById("nextBtn");
+    nb.style.display = "inline-block";
+    nb.textContent = idx < CARDS.length - 1 ? "Следующее дело →" : "Завершить ревизию и получить кодовое слово 🏆";
+    document.getElementById("progPill").textContent = `Разобрано: ${idx + 1} / ${CARDS.length}`;
+    document.getElementById("progFill").style.width = `${((idx + 1) / CARDS.length) * 100}%`;
+  } else {
+    mistakes++;
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    fb.className = "fb show err";
+    fb.innerHTML = `<strong>❌ Не туда!</strong> ${c.err}`;
+    document.getElementById("errPill").textContent = `Ошибок: ${mistakes}`;
+  }
+}
+
+function nextCard() {
+  idx++;
+  if (idx < CARDS.length) {
+    renderCard();
+  } else {
+    document.getElementById("gameCard").style.display = "none";
+    document.getElementById("fin-perm").textContent = counts.perm;
+    document.getElementById("fin-keep").textContent = counts.keep;
+    document.getElementById("fin-shred").textContent = counts.shred;
+    document.getElementById("fin-sos").textContent = counts.sos;
+    document.getElementById("victoryBox").classList.add("show");
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById("secretCode").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById("copyMsg").textContent = "✓ Кодовое слово «АРХИВ-2027» скопировано!";
+    });
+  } else {
+    document.getElementById("copyMsg").textContent = "Скопируйте вручную: " + code;
+  }
+}
+
+renderCard();
+</script>
+</body>
+</html>
